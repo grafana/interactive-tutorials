@@ -1,4 +1,4 @@
-# Facts: intro-to-assistant-watchers-lj
+# Facts: intro-to-watchers-lj
 
 Every product fact this path states, and where it comes from. Nothing under `assets/` is rendered or shipped. Format and rules: [claim-check policy](../../.cursor/skills/review-learning-path/claim-check.md#facts-file).
 
@@ -8,7 +8,7 @@ Verified 2026-10-15 against branch head `eeb1cb53`.
 
 The Watchers docs are changing in pull requests that haven't merged yet, so each row names both versions:
 
-- **Published:** the live page, [Use Assistant Watchers](https://grafana.com/docs/grafana-cloud/platform/grafana-assistant/platform/watchers/). It matches `grafana-assistant-app` `main` @ `f52fafc430`, `docs/sources/platform/watchers.md`. Anchors are the live page's headings.
+- **Published:** the live page, [Use Watchers](https://grafana.com/docs/grafana-cloud/platform/grafana-assistant/platform/watchers/). It matches `grafana-assistant-app` `main` @ `f52fafc430`, `docs/sources/platform/watchers.md`. Anchors are the live page's headings.
 - **GA draft:** [grafana-assistant-app#12772](https://github.com/grafana/grafana-assistant-app/pull/12772) @ `74445b4fe4`, **approved but unmerged** on 2026-10-16. Rows were first checked against `7276c0a17a` on 2026-10-15; the 2026-10-16 recheck covered the later commits (automatic recalibration, additional data sources, permissions). The last commit, a merge of `main`, changed one sentence (calibrated checks are read-only; to change them, pause scanning and recalibrate), which no row depends on. This is the version the path ships against: its doc links and side journeys use the GA draft headings. "Not stated" means the GA draft drops the fact.
 - **Folded in:** [grafana-assistant-app#12981](https://github.com/grafana/grafana-assistant-app/pull/12981) (automatic recalibration and corrected permissions) is closed, and its content now lives in #12772.
 - **RBAC:** [Manage Assistant access with RBAC](https://grafana.com/docs/grafana-cloud/platform/grafana-assistant/privacy-and-security/rbac/), `docs/sources/privacy-and-security/rbac.md` @ `f52fafc430`.
@@ -71,7 +71,7 @@ Source type **Docs** means the published page or the GA draft states the fact. *
 | 49 | **Delete watcher** is on the same tab and can't be undone | Published and GA draft: **Delete watcher** on **Configuration**. App source: `WatcherLifecycleSection.tsx` ("This cannot be undone.") | Docs | 2026-10-15 | `end-journey/content.json` |
 | 50 | To recalibrate, update the goal with what changed, then click **Recalibrate** | Published: #recalibrate-a-watcher. GA draft: #calibrate-a-watcher | Docs | 2026-10-15 | `end-journey/content.json` |
 | 51 | If Assistant isn't enabled, follow Set up Grafana Assistant in Grafana Cloud; on stacks that require supplemental AI terms, an administrator must enable Assistant from plugin settings | Docs: [Set up Grafana Assistant in Grafana Cloud](https://grafana.com/docs/grafana-cloud/platform/grafana-assistant/get-started/grafana-cloud/) #enable-assistant-in-grafana-cloud | Docs | 2026-10-21 | `content.json` |
-| 52 | The **Assistant User** role includes Assistant Watchers | RBAC: Assistant-specific roles table ("Assistant User ... and Assistant Watchers") | Docs | 2026-10-21 | `content.json` |
+| 52 | The **Assistant User** role includes Watchers | RBAC: Assistant-specific roles table ("Assistant User ... and Watchers") | Docs | 2026-10-21 | `content.json` |
 | 53 | Assistant is billed based on usage; watcher runs and calibration use tokens from the organization's shared system-initiated allowance under the pricing plan | Docs: [Understand Grafana Assistant pricing and usage](https://grafana.com/docs/grafana-cloud/platform/grafana-assistant/pricing/) page intro and #understand-watcher-usage | Docs | 2026-10-21 | `content.json` |
 | 54 | The **Ongoing issues** tab lists the issues the watcher is tracking, with the evidence behind each one | GA draft: #review-watcher-results ("Open a watcher's **Ongoing issues** tab to review the issues it's tracking. Expand an issue's evidence to inspect the queries and data behind it."). Opening a watcher from the list lands on **Overview** (selector notes, default tab since #12920) | Docs | 2026-10-26 | `review-results/content.json` |
 
