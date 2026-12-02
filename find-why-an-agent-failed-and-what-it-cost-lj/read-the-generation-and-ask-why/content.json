@@ -45,9 +45,16 @@
           "doIt": false
         },
         {
-          "type": "image",
-          "src": "https://grafana.com/media/docs/learning-journey/agent-observability/agent-context-popup.png",
-          "alt": "The generation's agent name, sigil.demo.data-analyst, highlighted, with the Generation context popup open beside it showing the agent version, system prompt, and tools"
+          "type": "conditional",
+          "conditions": ["renderer:website"],
+          "whenTrue": [
+            {
+              "type": "image",
+              "src": "https://grafana.com/media/docs/learning-journey/agent-observability/agent-context-popup.png",
+              "alt": "The generation's agent name, sigil.demo.data-analyst, highlighted, with the Generation context popup open beside it showing the agent version, system prompt, and tools"
+            }
+          ],
+          "whenFalse": []
         }
       ]
     },
@@ -71,7 +78,9 @@
           "reftarget": "textarea[placeholder='For example: Why did you choose this action?']",
           "targetvalue": "Why did this query time out, and what would you change about it?",
           "content": "Scroll to **Debug this agent response** at the bottom of the generation and type in question `Why did this query time out, and what would you change about it?`.\n\nThe follow-up is a one-off request that uses the system prompt and the conversation history captured up to this step. It goes to the original model when that model is available, or to a configured fallback.",
-          "requirements": ["on-page:/a/grafana-agento11y-app/conversations/sigil.demo.conv.data-analysis", "exists-reftarget"]
+          "requirements": ["on-page:/a/grafana-agento11y-app/conversations/sigil.demo.conv.data-analysis", "exists-reftarget"],
+          "skippable": true,
+          "hint": "**Debug this agent response** is not on the page? The follow-up needs evaluation write permission as well as conversation read, and the Reader role has only the second. Read the question above as the one you would ask, then skip this step and the next. Nothing later in the path depends on them."
         },
         {
           "type": "interactive",
@@ -81,7 +90,7 @@
           "requirements": ["on-page:/a/grafana-agento11y-app/conversations/sigil.demo.conv.data-analysis", "exists-reftarget"],
           "doIt": false,
           "skippable": true,
-          "hint": "**Debug this agent response** is not on the page? Your role lacks evaluation write permission, which the follow-up needs. Read the question above as the one you would ask, and skip this step. The follow-up also calls the original model or a configured fallback, so if it reports an error on your stack, skip it too. Nothing later in the path depends on it."
+          "hint": "The follow-up calls the original model or a configured fallback. If it reports an error on your stack, or you skipped the question because **Debug this agent response** is not on the page, skip this step too. Nothing later in the path depends on it."
         }
       ]
     },
