@@ -1,4 +1,4 @@
-# Selector notes: intro-to-assistant-watchers-lj
+# Selector notes: intro-to-watchers-lj
 
 Live DOM checks on `learn.grafana.net` (2026-09-17). Empty fleet had no Watcher detail page. **Start scanning** and **Run now** were confirmed later on a calibrated Watcher.
 
