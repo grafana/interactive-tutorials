@@ -8,11 +8,11 @@ on:
   workflow_dispatch:
     inputs:
       catalogue:
-        description: Catalogue to publish from reviewed main
+        description: Catalogue to publish (dev-v2 from any branch, shared-v2 from main only)
         type: choice
         required: true
         options:
-          - dev-v1
+          - dev-v2
           - shared-v2
   push:
     branches: [main]
@@ -26,19 +26,21 @@ permissions:
 jobs:
   catalogue:
     strategy:
+      fail-fast: false
       matrix:
         include:
-          - name: dev-v1
-            version: v1
+          - name: dev-v2
             environment: dev
-            source: achievements/dev-v1/catalog
-            reader: c78fc5e8bd0fc6d154a419c2caa001a6c120cfc8
+            source: achievements/dev-v2/catalog
+            strict: false
           - name: shared-v2
-            version: v2
             environment: prod
             source: achievements/catalog
-            reader: 834e0e9839648fe935e0cad82c3470e22ae9d053
+            strict: true
     runs-on: ubuntu-latest
+    env:
+      VERSION: v2
+      READER: 35d66f093bc9a2359e936f7dc90f3734605c924c
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -46,7 +48,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: grafana/grafana-pathfinder-app
-          ref: ${{ matrix.reader }}
+          ref: ${{ env.READER }}
           path: pathfinder-app
           persist-credentials: false
       - name: Build publisher
@@ -54,12 +56,23 @@ jobs:
         run: go build -o "$RUNNER_TEMP/achievements-check" ./pkg/achievements/cmd/achievements-check
       - name: Build catalogue and check published identities
         env:
-          VERSION: ${{ matrix.version }}
           SOURCE: ${{ matrix.source }}
+          STRICT: ${{ matrix.strict }}
+          SELECTED: ${{ github.event_name == 'workflow_dispatch' && inputs.catalogue == matrix.name }}
           BUCKET: interactive-learning-${{ matrix.environment }}
         run: |
+          # achievements-check refuses a source tree with no definitions.
+          if [[ -z "$(find "$SOURCE" -maxdepth 1 -name '*.json' -print -quit 2>/dev/null)" ]]; then
+            if [[ "$SELECTED" == true ]]; then
+              echo "::error::$SOURCE has no achievements to publish"
+              exit 1
+            fi
+            echo "::notice::$SOURCE has no achievements yet; nothing to build"
+            exit 0
+          fi
           mkdir -p "staging/achievements/$VERSION" "$RUNNER_TEMP/source"
-          cp -R "$SOURCE" achievements/events achievements/art "$RUNNER_TEMP/source/"
+          cp -R "$SOURCE" "$RUNNER_TEMP/source/catalog"
+          cp -R achievements/events achievements/art "$RUNNER_TEMP/source/"
           cp -R achievements/art staging/achievements/
           next="staging/achievements/$VERSION/definitions.json"
           "$RUNNER_TEMP/achievements-check" build -src "$RUNNER_TEMP/source" -repo "$GITHUB_REPOSITORY" -commit "$GITHUB_SHA" -o "$next"
@@ -67,7 +80,16 @@ jobs:
           status=$(curl --silent --show-error --compressed --dump-header "$RUNNER_TEMP/headers" --output "$RUNNER_TEMP/live.json" --write-out '%{http_code}' "$url")
           case "$status" in
             200)
-              "$RUNNER_TEMP/achievements-check" compat "$RUNNER_TEMP/live.json" "$next"
+              if ! "$RUNNER_TEMP/achievements-check" compat "$RUNNER_TEMP/live.json" "$next" 2> "$RUNNER_TEMP/compat.txt"; then
+                cat "$RUNNER_TEMP/compat.txt" >&2
+                if [[ "$STRICT" == true ]]; then
+                  exit 1
+                fi
+                # The dev sandbox may drop demo achievements, so a break there only warns.
+                while IFS= read -r line; do
+                  echo "::warning title=Achievement compat ($BUCKET)::$line"
+                done < "$RUNNER_TEMP/compat.txt"
+              fi
               generation=$(awk 'tolower($1) == "x-goog-generation:" {print $2}' "$RUNNER_TEMP/headers" | tr -d '\r')
               [[ "$generation" =~ ^[0-9]+$ ]]
               ;;
@@ -84,11 +106,15 @@ jobs:
           retention-days: 1
 
   publish:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    # !cancelled() lets the selected leg publish when the other leg fails; the
+    # artifact download fails unless the selected leg passed and uploaded.
+    if: >-
+      !cancelled() && github.event_name == 'workflow_dispatch' &&
+      (inputs.catalogue == 'dev-v2' || github.ref == 'refs/heads/main')
     needs: catalogue
     env:
-      BUCKET: ${{ inputs.catalogue == 'dev-v1' && 'interactive-learning-dev' || 'interactive-learning-prod' }}
-      VERSION: ${{ inputs.catalogue == 'dev-v1' && 'v1' || 'v2' }}
+      BUCKET: ${{ inputs.catalogue == 'dev-v2' && 'interactive-learning-dev' || 'interactive-learning-prod' }}
+      VERSION: v2
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -101,7 +127,7 @@ jobs:
       - uses: grafana/shared-workflows/actions/login-to-gcs@1f02013f3a8a0c29e3cb7dc6793158defe914569 # login-to-gcs/v0.3.1
         with:
           bucket: ${{ env.BUCKET }}
-          environment: ${{ inputs.catalogue == 'dev-v1' && 'dev' || 'prod' }}
+          environment: ${{ inputs.catalogue == 'dev-v2' && 'dev' || 'prod' }}
           service_account: github-interactive-learning@grafanalabs-workload-identity.iam.gserviceaccount.com
       - name: Publish art and compatible catalogue
         working-directory: staging
