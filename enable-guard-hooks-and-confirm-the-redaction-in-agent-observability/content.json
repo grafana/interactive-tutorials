@@ -1,0 +1,102 @@
+{
+  "schemaVersion": "1.1.0",
+  "id": "enable-guard-hooks-and-confirm-the-redaction-in-agent-observability",
+  "title": "Enable the hooks and confirm the redaction",
+  "blocks": [
+    {
+      "type": "markdown",
+      "content": "This guide starts on your machine and ends in Grafana Cloud. The guard `redact_ssn` has not run yet, because a guard runs only when an SDK calls it. You enable the hooks in the sample from the Introduction to Agent Observability journey, add the hook call before the sample records its generation, give it a user message with a made-up Social Security number, and run it. Then you find the token `[REDACTED]` where the number was, in the recorded input and in the guard's activity count.\n\nThe hook call exists in the Python, Go, and TypeScript SDKs. The Java and .NET SDKs cannot call a guard yet. With a Java or .NET sample, read this guide to see what it does, then continue the journey."
+    },
+    {
+      "type": "markdown",
+      "content": "Enable the hooks and add the hook call to the sample."
+    },
+    {
+      "type": "section",
+      "id": "edit-the-sample",
+      "title": "Edit the sample",
+      "autoCollapse": true,
+      "blocks": [
+        {
+          "type": "markdown",
+          "content": "Open the shell where you set the `AGENTO11Y_` variables in the Introduction to Agent Observability journey, and open the sample file you ran there in an editor.\n\nIf that shell is gone, set the five variables again as that journey's Set the environment variables milestone shows."
+        },
+        {
+          "type": "markdown",
+          "content": "Replace the file's contents with the version for your language below. Three things changed.\n\n- **The client enables hooks.** Hooks are off by default. In Go and TypeScript the client also gets the API endpoint, which is the scheme and host of `AGENTO11Y_ENDPOINT`. The environment variables set only the generation-export endpoint, and the hook uses the API endpoint. Python derives it from the variable on its own.\n- **The hook call comes before the generation is recorded.** It sends the user message as the input and uses the same conversation ID, `conv-1`, that the generation uses. A denied answer stops the program. A redacted answer comes back as transformed input, and the sample keeps the transformed messages.\n- **The generation records the transformed input.** `set_result` now records the messages the hook returned beside the answer `Hello`, so the conversation shows what the model would have received. The program also prints that message."
+        },
+        {
+          "type": "markdown",
+          "content": "**Python**\n\n```python\nfrom urllib.parse import urlparse\nimport os\n\nfrom agento11y import (\n    Client, ClientConfig, GenerationStart, HookContext, HookEvaluateRequest,\n    HookInput, HookModel, HookPhase, HooksConfig, Message, MessageRole, ModelRef,\n    assistant_text_message, hook_denied_from_response, text_part,\n)\n\nclient = Client(ClientConfig(hooks=HooksConfig(enabled=True)))\n\nmessages = [Message(role=MessageRole.USER, parts=[text_part(\"My SSN is 123-45-6789. Can I get a refund?\")])]\n\nresponse = client.evaluate_hook(\n    HookEvaluateRequest(\n        phase=HookPhase.PREFLIGHT.value,\n        context=HookContext(\n            model=HookModel(provider=\"openai\", name=\"gpt-4o\"),\n            conversation_id=\"conv-1\",\n        ),\n        input=HookInput(messages=messages),\n    )\n)\ndenied = hook_denied_from_response(response)\nif denied is not None:\n    raise denied\nif response.transformed_input is not None and response.transformed_input.messages:\n    messages = response.transformed_input.messages\nprint(messages[0].parts[0].text)\n\nwith client.start_generation(\n    GenerationStart(conversation_id=\"conv-1\", model=ModelRef(provider=\"openai\", name=\"gpt-4o\"))\n) as rec:\n    rec.set_result(input=messages, output=[assistant_text_message(\"Hello\")])\n\nclient.shutdown()\n```"
+        },
+        {
+          "type": "markdown",
+          "content": "**Go**\n\n```go\npackage main\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"log\"\n\t\"net/url\"\n\t\"os\"\n\n\t\"github.com/grafana/agento11y/go/agento11y\"\n)\n\nfunc main() {\n\tcfg := agento11y.Config{}\n\tu, err := url.Parse(os.Getenv(\"AGENTO11Y_ENDPOINT\"))\n\tif err != nil {\n\t\tlog.Fatal(err)\n\t}\n\tcfg.API.Endpoint = u.Scheme + \"://\" + u.Host\n\tcfg.Hooks.Enabled = true\n\n\tclient := agento11y.NewClient(cfg)\n\tdefer func() { _ = client.Shutdown(context.Background()) }()\n\tctx := context.Background()\n\n\tmessages := []agento11y.Message{agento11y.UserTextMessage(\"My SSN is 123-45-6789. Can I get a refund?\")}\n\n\tresponse, err := client.EvaluateHook(ctx, agento11y.HookEvaluateRequest{\n\t\tPhase: agento11y.HookPhasePreflight,\n\t\tContext: agento11y.HookContext{\n\t\t\tModel:          &agento11y.HookModel{Provider: \"openai\", Name: \"gpt-4o\"},\n\t\t\tConversationID: \"conv-1\",\n\t\t},\n\t\tInput: agento11y.HookInput{Messages: messages},\n\t})\n\tif err != nil {\n\t\tlog.Fatal(err)\n\t}\n\tif err := agento11y.HookDeniedFromResponse(response); err != nil {\n\t\tlog.Fatal(err)\n\t}\n\tif response.TransformedInput != nil && len(response.TransformedInput.Messages) > 0 {\n\t\tmessages = response.TransformedInput.Messages\n\t}\n\tfmt.Println(messages[0].Parts[0].Text)\n\n\tctx, rec := client.StartGeneration(ctx, agento11y.GenerationStart{\n\t\tConversationID: \"conv-1\",\n\t\tModel:          agento11y.ModelRef{Provider: \"openai\", Name: \"gpt-4o\"},\n\t})\n\tdefer rec.End()\n\t_ = ctx\n\n\trec.SetResult(agento11y.Generation{\n\t\tInput:  messages,\n\t\tOutput: []agento11y.Message{agento11y.AssistantTextMessage(\"Hello\")},\n\t}, nil)\n}\n```\n\nRun `go get github.com/grafana/agento11y/go/agento11y` again if the module is missing."
+        },
+        {
+          "type": "markdown",
+          "content": "**TypeScript**\n\n```ts\nimport { Agento11yClient, HookDeniedError } from \"@grafana/agento11y\";\n\nconst url = new URL(process.env.AGENTO11Y_ENDPOINT!);\nconst client = new Agento11yClient({\n  api: { endpoint: `${url.protocol}//${url.host}` },\n  hooks: { enabled: true },\n});\n\nlet messages = [{ role: \"user\" as const, content: \"My SSN is 123-45-6789. Can I get a refund?\" }];\n\nconst response = await client.evaluateHook({\n  phase: \"preflight\",\n  context: {\n    model: { provider: \"openai\", name: \"gpt-4o\" },\n    conversationId: \"conv-1\",\n  },\n  input: { messages },\n});\nif (response.action === \"deny\") {\n  throw new HookDeniedError(response);\n}\nif (response.transformedInput?.messages?.length) {\n  messages = response.transformedInput.messages;\n}\nconsole.log(messages[0].content);\n\nawait client.startGeneration(\n  { conversationId: \"conv-1\", model: { provider: \"openai\", name: \"gpt-4o\" } },\n  async (recorder) => {\n    recorder.setResult({ input: messages, output: [{ role: \"assistant\", content: \"Hello\" }] });\n  },\n);\n\nawait client.shutdown();\n```"
+        },
+        {
+          "type": "markdown",
+          "content": "Fail-open stays on, which is the default. If the guard cannot be reached or does not answer within 15 seconds, the SDK proceeds as if the guard had allowed the request, and the printed message keeps the number. The next section tells you how to recognize that."
+        }
+      ]
+    },
+    {
+      "type": "markdown",
+      "content": "Run the sample and read what it prints."
+    },
+    {
+      "type": "section",
+      "id": "run-the-sample",
+      "title": "Run the sample",
+      "autoCollapse": true,
+      "blocks": [
+        {
+          "type": "markdown",
+          "content": "Run the file from the shell with the variables, the same way you ran it in the Introduction journey.\n\nIt prints the user message as the hook returned it:\n\n```\nMy SSN is [REDACTED]. Can I get a refund?\n```\n\nThe guard matched the number, replaced it with the token, and allowed the request. The generation then recorded that redacted message as its input.\n\nIf the line still shows `123-45-6789`, the guard did not run. The troubleshooting notes at the end of this guide say what to check."
+        }
+      ]
+    },
+    {
+      "type": "markdown",
+      "content": "Find the redaction in Grafana Cloud."
+    },
+    {
+      "type": "section",
+      "id": "confirm-the-redaction",
+      "title": "Confirm the redaction",
+      "autoCollapse": true,
+      "blocks": [
+        {
+          "type": "interactive",
+          "action": "navigate",
+          "reftarget": "/a/grafana-agento11y-app/conversations",
+          "content": "Go to **Observability** > **Agent** > **Conversations**. Make the time range cover the last 15 minutes, and open `conv-1`.\n\nThe detail view opens on **Flow**.",
+          "verify": "on-page:/a/grafana-agento11y-app/conversations"
+        },
+        {
+          "type": "markdown",
+          "content": "Read the newest generation's input. The user message reads `My SSN is [REDACTED]. Can I get a refund?`.\n\nA redact guard that allowed the request leaves no step on the conversation. The recorded input is the proof that the number never reached the model, and your evaluation's regex scores the answer `Hello` as before."
+        },
+        {
+          "type": "interactive",
+          "action": "navigate",
+          "reftarget": "/a/grafana-agento11y-app/evaluation/guards",
+          "content": "Go to **Observability** > **Agent** > **Evaluations** and open the **Guards** tab.\n\nIn the row `redact_ssn`, the **Activity** column now shows **1 matches** and a blue **1 redacted** pill. The counts cover the last 24 hours.",
+          "verify": "on-page:/a/grafana-agento11y-app/evaluation/guards",
+          "authorNote": "Live check: activityParts renders `N redacted` as a blue pill when stat.redacted > 0 (GuardsPage.tsx:201-202, 437-470 on origin/main 2026-12-04). The matches wording and the window label come from the activity query; confirm on the stack."
+        }
+      ]
+    },
+    {
+      "type": "markdown",
+      "content": "You enabled the hooks in the sample, called the guard before the generation was recorded, and saw the Social Security number replaced with `[REDACTED]` on your machine, in the recorded input, and in the guard's activity count. Fail-open stayed on, so a guard outage would let requests through unchecked, which is the trade you read about on the fail-open slide."
+    },
+    {
+      "type": "markdown",
+      "content": "The printed message still shows the number? Check these in order:\n\n1. The guard is enabled. Open **Evaluations** > **Guards**; the switch in the **On** column of `redact_ssn` is on.\n2. The hook reached Agent Observability. With fail-open on, an unreachable endpoint resolves to allow without an error. In Go and TypeScript, the API endpoint must be set on the client as the file above does; the environment variables alone do not set it.\n3. The five `AGENTO11Y_` variables are set in the shell that ran the file.\n\nThe program stops with a denied error? A redact guard never denies. Another guard on the stack with the deny action matched the request. Open **Evaluations** > **Guards** and read the other rows.\n\nNo new generation on `conv-1`? Widen the time range, then check that the run printed no export error."
+    }
+  ]
+}
