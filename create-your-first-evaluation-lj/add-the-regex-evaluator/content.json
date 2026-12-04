@@ -1,0 +1,94 @@
+{
+  "schemaVersion": "1.1.0",
+  "id": "create-your-first-evaluation-add-the-regex-evaluator",
+  "title": "Add a regex evaluator",
+  "blocks": [
+    {
+      "type": "markdown",
+      "content": "This milestone fills in **What to evaluate**, the second part of the builder. You create a regex evaluator, which checks the agent's answer against a pattern and returns true or false, and you set which result passes. The pattern tests that the answer has at least three words."
+    },
+    {
+      "type": "markdown",
+      "content": "Create the regex evaluator and attach it to the evaluation."
+    },
+    {
+      "type": "section",
+      "id": "add-the-evaluator",
+      "title": "Add the regex evaluator",
+      "autoCollapse": true,
+      "blocks": [
+        {
+          "type": "interactive",
+          "action": "button",
+          "reftarget": "Add evaluator",
+          "content": "Under **What to evaluate**, click **Add evaluator**.\n\nA panel opens with two choices, **Use existing evaluator** and **Create new evaluator**.",
+          "requirements": ["on-page:/a/grafana-agento11y-app/evaluation/new", "exists-reftarget"]
+        },
+        {
+          "type": "interactive",
+          "action": "button",
+          "reftarget": "Create new evaluator",
+          "content": "Click **Create new evaluator**.\n\nThe form for a new evaluator opens inside the panel, with a **Draft** badge.",
+          "requirements": ["on-page:/a/grafana-agento11y-app/evaluation/new", "exists-reftarget"],
+          "authorNote": "Live check: the option is a <button> whose text sits in nested <div>s (AddEvaluatorSection.tsx:425-438)."
+        },
+        {
+          "type": "interactive",
+          "action": "formfill",
+          "reftarget": "input[placeholder='e.g. custom.helpfulness']",
+          "targetvalue": "answer.has_three_words",
+          "content": "Type `answer.has_three_words` in **Evaluator ID**.\n\nAn evaluator has its own ID because it lives in your evaluator library, and any evaluation can reuse it.",
+          "requirements": ["on-page:/a/grafana-agento11y-app/evaluation/new", "exists-reftarget"]
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "[aria-label='Evaluator kind']",
+          "content": "Set **Evaluator kind** to **Regex**.\n\nThe kinds offered are **LLM Judge**, **JSON Schema**, **Regex**, and **Heuristic**. A regex evaluator calls no model, so it needs no judge provider and spends none of the allowance.",
+          "requirements": ["on-page:/a/grafana-agento11y-app/evaluation/new", "exists-reftarget"],
+          "doIt": false,
+          "authorNote": "Live check: Grafana Select places aria-label on its inner input (EvaluatorForm.tsx:1943-1944). The learner picks Regex by hand."
+        },
+        {
+          "type": "markdown",
+          "content": "Leave **Generation field** at **Agent response** under **Content to check**. The regex then reads the text of the answer, not the user's message or the system prompt."
+        },
+        {
+          "type": "markdown",
+          "content": "Paste the pattern into **Pattern** under **Regex check**.\n\n```\n\\S+\\s+\\S+\\s+\\S+\n```\n\nIt matches three words in a row, each separated from the next by whitespace. An answer of one or two words does not match. If the field offers to generate a regex from a description, paste the pattern as it is."
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "[aria-label='Reject matches']",
+          "content": "Leave **Reject matches** off.\n\nOff means the check returns true when the pattern matches. On turns it around, so a match returns false.",
+          "requirements": ["on-page:/a/grafana-agento11y-app/evaluation/new", "exists-reftarget"],
+          "doIt": false
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "[role='group'][aria-label='Passing boolean value'] button[aria-label='true']",
+          "content": "Leave **true** selected under **Passing result** in **Output**.\n\nThe evaluator returns true or false and stores it under the output key `regex_match`. With **true** as the passing result, a three-word answer passes and a shorter one fails. Without a passing result, the score would be recorded with no verdict.",
+          "requirements": ["on-page:/a/grafana-agento11y-app/evaluation/new", "exists-reftarget"],
+          "doIt": false
+        },
+        {
+          "type": "interactive",
+          "action": "button",
+          "reftarget": "Create and add",
+          "content": "Click **Create and add**.\n\nThe evaluator is saved to your library and attached to the evaluation. It appears under **What to evaluate** as `answer.has_three_words` with the badges **Regex**, **bool**, and **New**.",
+          "requirements": ["on-page:/a/grafana-agento11y-app/evaluation/new", "exists-reftarget"]
+        }
+      ]
+    },
+    {
+      "type": "markdown",
+      "content": "You created a regex evaluator with a pass condition and attached it. Each answer it checks gets `true` or `false` and, from that, a pass or a fail."
+    },
+    {
+      "type": "markdown",
+      "content": "**Create and add** does nothing or shows an error? Check these in order:\n\n1. **Evaluator ID** is filled in and no evaluator in your library has the same ID. The form says so under the field.\n2. **Pattern** is not empty and compiles. The form shows the error under the field."
+    }
+  ]
+}
