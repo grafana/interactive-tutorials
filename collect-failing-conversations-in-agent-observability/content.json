@@ -1,0 +1,158 @@
+{
+  "schemaVersion": "1.1.0",
+  "id": "collect-failing-conversations-in-agent-observability",
+  "title": "Collect the failing conversations",
+  "blocks": [
+    {
+      "type": "markdown",
+      "content": "This guide adds an action to the evaluation you built. An action adds a conversation to a collection when the verdicts on it meet a condition. You create the collection as you go, choose the condition **When fails**, and save. From then on, every conversation with a failing verdict gathers in that collection."
+    },
+    {
+      "type": "markdown",
+      "content": "Open the evaluation you built."
+    },
+    {
+      "type": "section",
+      "id": "open-your-evaluation",
+      "title": "Open your evaluation",
+      "autoCollapse": true,
+      "blocks": [
+        {
+          "type": "interactive",
+          "action": "navigate",
+          "reftarget": "/a/grafana-agento11y-app/evaluation",
+          "content": "Go to **Observability** > **Agent** > **Evaluations**.\n\nThe list holds `sigil.demo.quality_rule` and your `learning.first_evaluation`.",
+          "verify": "on-page:/a/grafana-agento11y-app/evaluation"
+        },
+        {
+          "type": "interactive",
+          "action": "navigate",
+          "reftarget": "/a/grafana-agento11y-app/evaluation/evaluations/learning.first_evaluation",
+          "content": "Open `learning.first_evaluation`. Click its row in the list.\n\nThe evaluation's own page opens, with the badge **Enabled** and the line **100% sample · 1 evaluator** under the name.",
+          "verify": "on-page:/a/grafana-agento11y-app/evaluation/evaluations/learning.first_evaluation"
+        },
+        {
+          "type": "interactive",
+          "action": "button",
+          "reftarget": "Edit evaluation",
+          "content": "Click **Edit evaluation** at the top right.\n\nThe builder opens on your saved settings. This time you change one thing and save.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/evaluations/learning.first_evaluation",
+            "exists-reftarget"
+          ],
+          "verify": "on-page:/a/grafana-agento11y-app/evaluation/evaluations/learning.first_evaluation/configure",
+          "skippable": true,
+          "hint": "No **Edit evaluation** button, only **View evaluation**? Editing needs evaluation write permission, which the Agent Observability Admin role has."
+        }
+      ]
+    },
+    {
+      "type": "markdown",
+      "content": "Add an action that collects failing conversations."
+    },
+    {
+      "type": "section",
+      "id": "add-the-action",
+      "title": "Add the action",
+      "autoCollapse": true,
+      "blocks": [
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "section[aria-label='What happens with the results?']",
+          "content": "Scroll to **What happens with the results?**, the third part of the form.\n\nIt holds **Alerts**, **SLO**, and **Actions**.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/evaluations/learning.first_evaluation/configure",
+            "exists-reftarget"
+          ],
+          "skippable": true,
+          "authorNote": "Live check: the section landmark aria-label follows the FormSection title (RuleBuilder.tsx:1213). If the selector misses, fall back to a markdown step."
+        },
+        {
+          "type": "interactive",
+          "action": "button",
+          "reftarget": "Add action",
+          "content": "Under **Actions**, click **Add action**.\n\nA card named **New action** opens with a **Trigger**, an **Action**, and a **Collections** field.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/evaluations/learning.first_evaluation/configure",
+            "exists-reftarget"
+          ]
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "input[type='radio'][aria-label='When fails']",
+          "content": "Set **Trigger** to **When fails**.\n\n**When passes** is the default. **When fails** fires only when every evaluator on the evaluation produces a failing verdict. Your evaluation has one evaluator, so one failing regex result is enough. **Action** reads **Add to collection** and cannot be changed.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/evaluations/learning.first_evaluation/configure",
+            "exists-reftarget"
+          ],
+          "doIt": false,
+          "authorNote": "Live check: RadioButtonGroup options render as radio inputs whose accessible name is the option label (ActionSection.tsx:51-53, 225-234). If aria-label is not set, target the label text instead."
+        },
+        {
+          "type": "markdown",
+          "content": "Type `Failing answers` in **Collections** and choose the create option that appears.\n\nNo collection exists yet, so the field reads **No collections yet — type a name to create one**. Choosing the option creates the collection on your stack at once and selects it. A conversation is added to every collection you select here."
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "input[aria-label='Limit conversations']",
+          "content": "Leave **Limit conversations** off under **Max conversations**.\n\nSwitched on, it caps how many conversations the action adds to the collection, so a busy agent cannot flood a review set. Your evaluation collects one conversation in this journey, so no cap is needed.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/evaluations/learning.first_evaluation/configure",
+            "exists-reftarget"
+          ],
+          "doIt": false,
+          "authorNote": "Live check: the Switch carries aria-label 'Limit conversations' and the number input appears only when it is on (ActionSection.tsx:170-215 on origin/main 2026-12-04)."
+        },
+        {
+          "type": "interactive",
+          "action": "button",
+          "reftarget": "Save changes",
+          "content": "Click **Save changes** at the top right.\n\nThe button is greyed out until the action has at least one collection. After the save, the evaluation's own page opens.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/evaluations/learning.first_evaluation/configure",
+            "exists-reftarget"
+          ],
+          "verify": "on-page:/a/grafana-agento11y-app/evaluation/evaluations/learning.first_evaluation"
+        }
+      ]
+    },
+    {
+      "type": "markdown",
+      "content": "Confirm the action is attached."
+    },
+    {
+      "type": "section",
+      "id": "confirm-the-action",
+      "title": "Confirm the action",
+      "autoCollapse": true,
+      "blocks": [
+        {
+          "type": "markdown",
+          "content": "Read the line under the evaluation's name. It now ends in **· 1 action**.\n\nThe action is stored with the evaluation and fires on the next failing verdict. It collects nothing from conversations that were already on your stack."
+        },
+        {
+          "type": "interactive",
+          "action": "button",
+          "reftarget": "Edit evaluation",
+          "content": "Click **Edit evaluation** and scroll to **Actions**.\n\nThe attached action reads **When fails** and **Add to collection Failing answers**. Leave the page without saving when you have read it.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/evaluations/learning.first_evaluation",
+            "exists-reftarget"
+          ],
+          "doIt": false
+        }
+      ]
+    },
+    {
+      "type": "markdown",
+      "content": "You added an action that sends every conversation with a failing verdict to the collection **Failing answers**, and you saved the evaluation. The collection is empty until your evaluation scores an answer that fails."
+    },
+    {
+      "type": "markdown",
+      "content": "**Save changes** stays greyed out? Check these in order:\n\n1. The **New action** card has a collection selected under **Collections**. The field is required.\n2. **Trigger** is set. The default **When passes** also allows a save, so check which one you picked.\n\nThe create option does not appear when you type a name? Check these in order:\n\n1. You typed in the **Collections** field on the action card, not in a filter above the list.\n2. Your role on the stack. Creating a collection needs write permission, which the Agent Observability Admin role has."
+    }
+  ]
+}

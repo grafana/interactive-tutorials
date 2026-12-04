@@ -1,0 +1,287 @@
+{
+  "schemaVersion": "1.1.0",
+  "id": "build-your-first-evaluation-in-agent-observability",
+  "title": "Build your first evaluation",
+  "blocks": [
+    {
+      "type": "markdown",
+      "content": "This guide happens in Grafana Cloud, on the stack that has the demo data. You open the evaluation builder, which is the form where every setting of an evaluation is chosen. You set when the evaluation runs and which traffic it scores, add a regex evaluator with a pass condition, and save the evaluation. It is enabled from the moment you save it and scores new answers only."
+    },
+    {
+      "type": "markdown",
+      "content": "Open the Evaluations list and start a new evaluation by hand."
+    },
+    {
+      "type": "section",
+      "id": "open-the-builder",
+      "title": "Open the builder",
+      "autoCollapse": true,
+      "blocks": [
+        {
+          "type": "interactive",
+          "action": "navigate",
+          "reftarget": "/a/grafana-agento11y-app/evaluation",
+          "content": "Go to **Observability** > **Agent** > **Evaluations**.\n\nThe list holds `sigil.demo.quality_rule`, the evaluation the demo seeded.",
+          "verify": "on-page:/a/grafana-agento11y-app/evaluation"
+        },
+        {
+          "type": "interactive",
+          "action": "button",
+          "reftarget": "New evaluation",
+          "content": "Click **New evaluation**.\n\nA start screen opens. It offers **Build with Assistant** and **Create a new evaluation manually**.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation",
+            "exists-reftarget"
+          ],
+          "verify": "on-page:/a/grafana-agento11y-app/evaluation/new",
+          "skippable": true,
+          "hint": "No **New evaluation** on the page? Creating an evaluation needs the Agent Observability Admin role. Ask an administrator for the role, then start again."
+        },
+        {
+          "type": "interactive",
+          "action": "button",
+          "reftarget": "Create a new evaluation manually",
+          "content": "Click **Create a new evaluation manually**.\n\nThe builder opens with the title **Create evaluation**. The form on the left has three parts, **When to evaluate**, **What to evaluate**, and **What happens with the results?**. The **Playground** sits on the right.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/new",
+            "exists-reftarget"
+          ],
+          "verify": "on-page:/a/grafana-agento11y-app/evaluation/new",
+          "authorNote": "Live check: the option is a <button> whose text sits in nested <div>s (CreateEvaluationStart.tsx:263-271). If the button action does not match it, fall back to a navigate to /a/grafana-agento11y-app/evaluation/new?start=blank (CreateEvaluationPage.tsx:21-26, 89-91)."
+        }
+      ]
+    },
+    {
+      "type": "markdown",
+      "content": "Set the ID, the trigger, the match conditions, and the sample rate under **When to evaluate**."
+    },
+    {
+      "type": "section",
+      "id": "when-to-evaluate",
+      "title": "Choose when and which traffic",
+      "autoCollapse": true,
+      "blocks": [
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "section[aria-label='When to evaluate']",
+          "content": "Find **When to evaluate** at the top of the form. Its four settings are **Rule ID**, **Trigger**, **Matching conditions**, and **Sample rate**.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/new",
+            "exists-reftarget"
+          ],
+          "doIt": false
+        },
+        {
+          "type": "interactive",
+          "action": "formfill",
+          "reftarget": "section[aria-label='When to evaluate'] input[placeholder='e.g. agent.quality']",
+          "targetvalue": "learning.first_evaluation",
+          "content": "Type `learning.first_evaluation` in **Rule ID**.\n\nThe ID is required and permanent. It appears in URLs, API calls, alerts, and actions, and it cannot be changed after you create the evaluation. Letters, digits, `_`, and `.` are allowed.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/new",
+            "exists-reftarget"
+          ]
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "input[type='radio'][aria-label='End of each turn']",
+          "content": "Leave **End of each turn** selected under **Trigger**. It is the default.\n\nThe evaluation then runs after each turn and scores the answer the user sees. The other triggers sit under **Advanced triggers**.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/new",
+            "exists-reftarget"
+          ],
+          "doIt": false
+        },
+        {
+          "type": "markdown",
+          "content": "Leave **Matching conditions** as it is. It reads **Matches all agent traffic**, and you add no filter.\n\nThe sample from the Introduction to Agent Observability journey sends no agent name, so a filter on agent name would leave it out. Later in this journey you rerun that sample, and its answer has to be scored."
+        },
+        {
+          "type": "interactive",
+          "action": "formfill",
+          "reftarget": "section[aria-label='When to evaluate'] input[type='number']",
+          "targetvalue": "100",
+          "content": "Set **Sample rate** to `100`. The default is 20.\n\nThe rate is the share of matching conversations that gets scored. At 100% every matching answer is scored, so one rerun of your sample is enough to see a score.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/new",
+            "exists-reftarget"
+          ],
+          "authorNote": "Live check: the only type=number input inside the When to evaluate section should be the sample rate (NumberInput.tsx:70-72 via SampleRateInput.tsx:52-59). The idle-window slider appears only for Whole conversation and the tag picker sits under Advanced settings, collapsed."
+        }
+      ]
+    },
+    {
+      "type": "markdown",
+      "content": "Create the regex evaluator and attach it to the evaluation."
+    },
+    {
+      "type": "section",
+      "id": "add-the-evaluator",
+      "title": "Add the regex evaluator",
+      "autoCollapse": true,
+      "blocks": [
+        {
+          "type": "interactive",
+          "action": "button",
+          "reftarget": "Add evaluator",
+          "content": "Under **What to evaluate**, click **Add evaluator**.\n\nA panel opens with two choices, **Use existing evaluator** and **Create new evaluator**.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/new",
+            "exists-reftarget"
+          ]
+        },
+        {
+          "type": "interactive",
+          "action": "button",
+          "reftarget": "Create new evaluator",
+          "content": "Click **Create new evaluator**.\n\nThe form for a new evaluator opens inside the panel, with a **Draft** badge.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/new",
+            "exists-reftarget"
+          ],
+          "authorNote": "Live check: the option is a <button> whose text sits in nested <div>s (AddEvaluatorSection.tsx:425-438)."
+        },
+        {
+          "type": "interactive",
+          "action": "formfill",
+          "reftarget": "input[placeholder='e.g. custom.helpfulness']",
+          "targetvalue": "answer.has_three_words",
+          "content": "Type `answer.has_three_words` in **Evaluator ID**.\n\nAn evaluator has its own ID because it lives in your evaluator library, and any evaluation can reuse it.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/new",
+            "exists-reftarget"
+          ]
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "[aria-label='Evaluator kind']",
+          "content": "Set **Evaluator kind** to **Regex**.\n\nThe kinds offered are **LLM Judge**, **JSON Schema**, **Regex**, and **Heuristic**. A regex evaluator calls no model, so it needs no judge provider and spends none of the allowance.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/new",
+            "exists-reftarget"
+          ],
+          "doIt": false,
+          "authorNote": "Live check: Grafana Select places aria-label on its inner input (EvaluatorForm.tsx:1943-1944). The learner picks Regex by hand."
+        },
+        {
+          "type": "markdown",
+          "content": "Leave **Generation field** at **Agent response** under **Content to check**. The regex then reads the text of the answer, not the user's message or the system prompt."
+        },
+        {
+          "type": "markdown",
+          "content": "Paste the pattern into **Pattern** under **Regex check**.\n\n```\n\\S+\\s+\\S+\\s+\\S+\n```\n\nIt matches three words in a row, each separated from the next by whitespace. An answer of one or two words does not match. If the field offers to generate a regex from a description, paste the pattern as it is."
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "[aria-label='Reject matches']",
+          "content": "Leave **Reject matches** off.\n\nOff means the check returns true when the pattern matches. On turns it around, so a match returns false.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/new",
+            "exists-reftarget"
+          ],
+          "doIt": false
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "[role='group'][aria-label='Passing boolean value'] button[aria-label='true']",
+          "content": "Leave **true** selected under **Passing result** in **Output**.\n\nThe evaluator returns true or false and stores it under the output key `regex_match`. With **true** as the passing result, a three-word answer passes and a shorter one fails. Without a passing result, the score would be recorded with no verdict.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/new",
+            "exists-reftarget"
+          ],
+          "doIt": false
+        },
+        {
+          "type": "interactive",
+          "action": "button",
+          "reftarget": "Create and add",
+          "content": "Click **Create and add**.\n\nThe evaluator is saved to your library and attached to the evaluation. It appears under **What to evaluate** as `answer.has_three_words` with the badges **Regex**, **bool**, and **New**.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/new",
+            "exists-reftarget"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "markdown",
+      "content": "Create the evaluation."
+    },
+    {
+      "type": "section",
+      "id": "create-the-evaluation",
+      "title": "Create the evaluation",
+      "autoCollapse": true,
+      "blocks": [
+        {
+          "type": "interactive",
+          "action": "button",
+          "reftarget": "Create evaluation",
+          "content": "Click **Create evaluation** at the top right of the builder.\n\nIf the button is greyed out, hover over it. The tooltip names the missing setting, such as **Rule ID** or **Evaluators**.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/new",
+            "exists-reftarget"
+          ],
+          "doIt": false
+        },
+        {
+          "type": "markdown",
+          "content": "Read the summary in **Create this evaluation?** before you confirm.\n\n**Rule** reads `learning.first_evaluation`, **Agents** reads **all agents**, **Extra criteria** reads **none**, **Sample rate** reads **100%**, and **Evaluators** reads `answer.has_three_words`. The note above them says scoring starts on new traffic and older generations are not backfilled."
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "[role='dialog'] button:contains('Create evaluation')",
+          "content": "Click **Create evaluation** in the dialog.\n\nThe evaluation's own page opens.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/new",
+            "exists-reftarget"
+          ],
+          "doIt": false,
+          "verify": "on-page:/a/grafana-agento11y-app/evaluation/evaluations/learning.first_evaluation",
+          "authorNote": "Live check: the dialog's confirm button shares its text with the header button (CreateConfirmationModal.tsx:87-89, RuleBuilder.tsx:1010-1017), so this step targets the one inside the Grafana Modal (role=dialog) with :contains."
+        }
+      ]
+    },
+    {
+      "type": "markdown",
+      "content": "Confirm the evaluation's settings on its page and in the list."
+    },
+    {
+      "type": "section",
+      "id": "confirm-the-evaluation",
+      "title": "Confirm the evaluation",
+      "autoCollapse": true,
+      "blocks": [
+        {
+          "type": "markdown",
+          "content": "Read the header of the page that opened, `learning.first_evaluation`.\n\nThe badge reads **Enabled**. The line under the name reads **100% sample · 1 evaluator**. No agent badge is shown, because the evaluation matches all agent traffic. The charts below have nothing to show until an answer is scored."
+        },
+        {
+          "type": "interactive",
+          "action": "navigate",
+          "reftarget": "/a/grafana-agento11y-app/evaluation",
+          "content": "Go to **Observability** > **Agent** > **Evaluations**.\n\nThe list now has two rows, `sigil.demo.quality_rule` and `learning.first_evaluation`.",
+          "verify": "on-page:/a/grafana-agento11y-app/evaluation"
+        },
+        {
+          "type": "markdown",
+          "content": "Read the row `learning.first_evaluation`.\n\nThe dot before the name is green, which means enabled. **Matcher** reads **—**, because no filter narrows the traffic. **Evaluators** reads `answer.has_three_words`. **Executions**, **Est. cost**, **Pass rate**, and **Pass Rate Trend** read **—** until the evaluation has scored something. The trigger and the sample rate are not columns of this list. They are on the evaluation's own page."
+        }
+      ]
+    },
+    {
+      "type": "markdown",
+      "content": "You built and saved your first evaluation. It is enabled, it runs after each turn on all agent traffic at a 100% sample rate, and it scores every answer with your regex evaluator from now on. Later guides open this evaluation by its ID, `learning.first_evaluation`, and change one thing at a time."
+    },
+    {
+      "type": "markdown",
+      "content": "No **New evaluation** on the page? Check these in order:\n\n1. You are on **Evaluations**, not **Guards** or **Reviews**. The tabs sit under the page title.\n2. Your role on the stack. Creating an evaluation needs evaluation write permission, which the Agent Observability Admin role has.\n\n**Rule ID** shows an error? Check these in order:\n\n1. The ID uses only letters, digits, `_`, and `.`. Spaces and hyphens are refused.\n2. The field is not empty. **Create evaluation** stays greyed out until it has a valid ID.\n\n**Create and add** does nothing or shows an error? Check these in order:\n\n1. **Evaluator ID** is filled in and no evaluator in your library has the same ID. The form says so under the field.\n2. **Pattern** is not empty and compiles. The form shows the error under the field.\n\n**Create evaluation** stays greyed out? Check these in order:\n\n1. **Rule ID** is filled in with letters, digits, `_`, or `.` only.\n2. At least one evaluator is attached under **What to evaluate**.\n\nNo `learning.first_evaluation` row in **Evaluations**? Clear the **Evaluator**, **Agent**, and **Evaluator kind** filters above the list."
+    }
+  ]
+}
