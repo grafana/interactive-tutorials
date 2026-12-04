@@ -7,13 +7,13 @@ on:
       - '.github/workflows/achievement-catalogue.yml'
   workflow_dispatch:
     inputs:
-      catalogue:
-        description: Catalogue to publish (dev-v2 from any branch, shared-v2 from main only)
+      environment:
+        description: Where to publish (dev from any branch, prod from main only)
         type: choice
         required: true
         options:
-          - dev-v2
-          - shared-v2
+          - dev
+          - prod
   push:
     branches: [main]
     paths:
@@ -25,23 +25,18 @@ permissions:
 
 jobs:
   catalogue:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - name: dev-v2
-            environment: dev
-            source: achievements/dev-v2/catalog
-            strict: false
-          - name: shared-v2
-            environment: prod
-            source: achievements/catalog
-            strict: true
     runs-on: ubuntu-latest
     env:
       VERSION: v2
       READER: 35d66f093bc9a2359e936f7dc90f3734605c924c
+      # Pull requests and pushes to main check against prod, where the catalogue ships.
+      ENVIRONMENT: ${{ inputs.environment || 'prod' }}
     steps:
+      - name: Refuse a prod publish from another branch
+        if: github.event_name == 'workflow_dispatch' && inputs.environment == 'prod' && github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::prod publishes only from main"
+          exit 1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -55,39 +50,29 @@ jobs:
         working-directory: pathfinder-app
         run: go build -o "$RUNNER_TEMP/achievements-check" ./pkg/achievements/cmd/achievements-check
       - name: Build catalogue and check published identities
-        env:
-          SOURCE: ${{ matrix.source }}
-          STRICT: ${{ matrix.strict }}
-          SELECTED: ${{ github.event_name == 'workflow_dispatch' && inputs.catalogue == matrix.name }}
-          BUCKET: interactive-learning-${{ matrix.environment }}
         run: |
-          # achievements-check refuses a source tree with no definitions.
-          if [[ -z "$(find "$SOURCE" -maxdepth 1 -name '*.json' -print -quit 2>/dev/null)" ]]; then
-            if [[ "$SELECTED" == true ]]; then
-              echo "::error::$SOURCE has no achievements to publish"
-              exit 1
-            fi
-            echo "::notice::$SOURCE has no achievements yet; nothing to build"
-            exit 0
+          bucket="interactive-learning-$ENVIRONMENT"
+          mkdir -p "staging/achievements/$VERSION" "$RUNNER_TEMP/source/events"
+          cp -R achievements/catalog achievements/art "$RUNNER_TEMP/source/"
+          # achievements-check requires an events directory; grant-only badges declare no events.
+          if [[ -d achievements/events ]]; then
+            cp -R achievements/events/. "$RUNNER_TEMP/source/events/"
           fi
-          mkdir -p "staging/achievements/$VERSION" "$RUNNER_TEMP/source"
-          cp -R "$SOURCE" "$RUNNER_TEMP/source/catalog"
-          cp -R achievements/events achievements/art "$RUNNER_TEMP/source/"
           cp -R achievements/art staging/achievements/
           next="staging/achievements/$VERSION/definitions.json"
           "$RUNNER_TEMP/achievements-check" build -src "$RUNNER_TEMP/source" -repo "$GITHUB_REPOSITORY" -commit "$GITHUB_SHA" -o "$next"
-          url="https://storage.googleapis.com/$BUCKET/achievements/$VERSION/definitions.json"
+          url="https://storage.googleapis.com/$bucket/achievements/$VERSION/definitions.json"
           status=$(curl --silent --show-error --compressed --dump-header "$RUNNER_TEMP/headers" --output "$RUNNER_TEMP/live.json" --write-out '%{http_code}' "$url")
           case "$status" in
             200)
               if ! "$RUNNER_TEMP/achievements-check" compat "$RUNNER_TEMP/live.json" "$next" 2> "$RUNNER_TEMP/compat.txt"; then
                 cat "$RUNNER_TEMP/compat.txt" >&2
-                if [[ "$STRICT" == true ]]; then
+                if [[ "$ENVIRONMENT" == prod ]]; then
                   exit 1
                 fi
-                # The dev sandbox may drop demo achievements, so a break there only warns.
+                # Dev is a sandbox that may drop test achievements, so a break there only warns.
                 while IFS= read -r line; do
-                  echo "::warning title=Achievement compat ($BUCKET)::$line"
+                  echo "::warning title=Achievement compat ($bucket)::$line"
                 done < "$RUNNER_TEMP/compat.txt"
               fi
               generation=$(awk 'tolower($1) == "x-goog-generation:" {print $2}' "$RUNNER_TEMP/headers" | tr -d '\r')
@@ -98,22 +83,20 @@ jobs:
           esac
           echo "$generation" > staging/generation
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: github.event_name == 'workflow_dispatch' && inputs.catalogue == matrix.name
+        if: github.event_name == 'workflow_dispatch'
         with:
-          name: achievement-catalogue-${{ matrix.name }}
+          name: achievement-catalogue
           path: staging/
           if-no-files-found: error
           retention-days: 1
 
   publish:
-    # !cancelled() lets the selected leg publish when the other leg fails; the
-    # artifact download fails unless the selected leg passed and uploaded.
     if: >-
-      !cancelled() && github.event_name == 'workflow_dispatch' &&
-      (inputs.catalogue == 'dev-v2' || github.ref == 'refs/heads/main')
+      github.event_name == 'workflow_dispatch' &&
+      (inputs.environment == 'dev' || github.ref == 'refs/heads/main')
     needs: catalogue
     env:
-      BUCKET: ${{ inputs.catalogue == 'dev-v2' && 'interactive-learning-dev' || 'interactive-learning-prod' }}
+      BUCKET: interactive-learning-${{ inputs.environment }}
       VERSION: v2
     runs-on: ubuntu-latest
     permissions:
@@ -122,12 +105,12 @@ jobs:
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: achievement-catalogue-${{ inputs.catalogue }}
+          name: achievement-catalogue
           path: staging
       - uses: grafana/shared-workflows/actions/login-to-gcs@1f02013f3a8a0c29e3cb7dc6793158defe914569 # login-to-gcs/v0.3.1
         with:
           bucket: ${{ env.BUCKET }}
-          environment: ${{ inputs.catalogue == 'dev-v2' && 'dev' || 'prod' }}
+          environment: ${{ inputs.environment }}
           service_account: github-interactive-learning@grafanalabs-workload-identity.iam.gserviceaccount.com
       - name: Publish art and compatible catalogue
         working-directory: staging
