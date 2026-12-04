@@ -81,18 +81,25 @@
         {
           "type": "interactive",
           "action": "highlight",
-          "reftarget": "input[type='radio'][aria-label='When fails']",
+          "reftarget": "input[type='radio'][title='When fails']",
           "content": "Set **Trigger** to **When fails**.\n\n**When passes** is the default. **When fails** fires only when every evaluator on the evaluation produces a failing verdict. Your evaluation has one evaluator, so one failing regex result is enough. **Action** reads **Add to collection** and cannot be changed.",
           "requirements": [
             "on-page:/a/grafana-agento11y-app/evaluation/evaluations/learning.first_evaluation/configure",
             "exists-reftarget"
           ],
-          "doIt": false,
-          "authorNote": "Live check: RadioButtonGroup options render as radio inputs whose accessible name is the option label (ActionSection.tsx:51-53, 225-234). If aria-label is not set, target the label text instead."
+          "authorNote": "Live run 2026-12-04: Grafana RadioButtonGroup inputs carry title=<label> and data-testid 'radio-button-option <value>', no aria-label."
         },
         {
-          "type": "markdown",
-          "content": "Type `Failing answers` in **Collections** and choose the create option that appears.\n\nNo collection exists yet, so the field reads **No collections yet — type a name to create one**. Choosing the option creates the collection on your stack at once and selects it. A conversation is added to every collection you select here."
+          "type": "interactive",
+          "action": "formfill",
+          "reftarget": "input[aria-label='collections']",
+          "targetvalue": "Failing answers",
+          "content": "Type `Failing answers` in **Collections** and choose the create option that appears.\n\nNo collection exists yet, so the field reads **No collections yet — type a name to create one**. Choosing the option creates the collection on your stack at once and selects it. A conversation is added to every collection you select here.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/evaluations/learning.first_evaluation/configure",
+            "exists-reftarget"
+          ],
+          "authorNote": "The Collections MultiSelect input has aria-label 'collections' (CollectionPicker default). Creating the option from typed text needs the create option to be chosen; check on the stack that the formfill's token entry does it, else the learner picks it by hand."
         },
         {
           "type": "interactive",
@@ -104,18 +111,20 @@
             "exists-reftarget"
           ],
           "doIt": false,
-          "authorNote": "Live check: the Switch carries aria-label 'Limit conversations' and the number input appears only when it is on (ActionSection.tsx:170-215 on origin/main 2026-12-04)."
+          "authorNote": "Live check: the Switch carries aria-label 'Limit conversations' and the number input appears only when it is on (ActionSection.tsx:170-215 on origin/main 2026-12-04).",
+          "skippable": true
         },
         {
           "type": "interactive",
           "action": "button",
           "reftarget": "Save changes",
-          "content": "Click **Save changes** at the top right.\n\nThe button is greyed out until the action has at least one collection. After the save, the evaluation's own page opens.",
+          "content": "Click **Save changes** at the top right.\n\nThe button is greyed out until the action has at least one collection. After the save, the button disappears and the builder stays open on your saved settings.",
           "requirements": [
             "on-page:/a/grafana-agento11y-app/evaluation/evaluations/learning.first_evaluation/configure",
             "exists-reftarget"
           ],
-          "verify": "on-page:/a/grafana-agento11y-app/evaluation/evaluations/learning.first_evaluation"
+          "verify": "on-page:/a/grafana-agento11y-app/evaluation/evaluations/learning.first_evaluation/configure",
+          "authorNote": "Live run 2026-12-04: in edit mode, Save changes stores the rule and stays on the configure page; only create navigates to the detail page."
         }
       ]
     },
@@ -130,14 +139,17 @@
       "autoCollapse": true,
       "blocks": [
         {
-          "type": "markdown",
-          "content": "Read the line under the evaluation's name. It now ends in **· 1 action**.\n\nThe action is stored with the evaluation and fires on the next failing verdict. It collects nothing from conversations that were already on your stack."
+          "type": "interactive",
+          "action": "navigate",
+          "reftarget": "/a/grafana-agento11y-app/evaluation/evaluations/learning.first_evaluation",
+          "content": "Open the evaluation's own page. Go to **Observability** > **Agent** > **Evaluations** and click the row `learning.first_evaluation`.\n\nThe line under the name now ends in **· 1 action**. The action is stored with the evaluation and fires on the next failing verdict. It collects nothing from conversations that were already on your stack.",
+          "verify": "on-page:/a/grafana-agento11y-app/evaluation/evaluations/learning.first_evaluation"
         },
         {
           "type": "interactive",
           "action": "button",
           "reftarget": "Edit evaluation",
-          "content": "Click **Edit evaluation** and scroll to **Actions**.\n\nThe attached action reads **When fails** and **Add to collection Failing answers**. Leave the page without saving when you have read it.",
+          "content": "Click **Edit evaluation** and scroll to **Actions** under **What happens with the results?**.\n\nThe attached action reads **When fails** and **Add to collection Failing answers**. Leave the page without saving when you have read it.",
           "requirements": [
             "on-page:/a/grafana-agento11y-app/evaluation/evaluations/learning.first_evaluation",
             "exists-reftarget"

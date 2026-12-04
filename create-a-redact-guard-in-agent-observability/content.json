@@ -70,14 +70,13 @@
         {
           "type": "interactive",
           "action": "highlight",
-          "reftarget": "input[type='radio'][aria-label='Redact']",
+          "reftarget": "input[type='radio'][title='Redact']",
           "content": "Set **Guard type** to **Redact**.\n\nThe other types are **Evaluator**, which runs evaluators and denies or warns, and **Tool filter**, which blocks tool calls by name. A **Redact patterns** field appears.",
           "requirements": [
             "on-page:/a/grafana-agento11y-app/evaluation/guards/new",
             "exists-reftarget"
           ],
-          "doIt": false,
-          "authorNote": "Live check: the Guard type RadioButtonGroup options come from GUARD_TYPE_OPTIONS with labels Evaluator, Redact, Tool filter (GuardDetailPage.tsx:778-790, guardTypes.ts GUARD_TYPE_LABELS). If the radio has no aria-label, target the label text."
+          "authorNote": "Live run 2026-12-04: the Guard type radios carry title=Redact and data-testid 'radio-button-option redact', no aria-label."
         },
         {
           "type": "interactive",
@@ -101,8 +100,16 @@
           ]
         },
         {
-          "type": "markdown",
-          "content": "Paste the pattern into the pattern field beside it, as it is.\n\n```\n\\b\\d{3}-\\d{2}-\\d{4}\\b\n```\n\nIt matches three digits, two digits, and four digits joined by hyphens, with a word boundary on each side. If the field offers to generate a regex from a description, paste the pattern instead of describing it. Every match is replaced with the fixed token `[REDACTED]`."
+          "type": "interactive",
+          "action": "formfill",
+          "reftarget": "input[placeholder='e.g. \\\\bsk-[a-zA-Z0-9]{20,}'], input[placeholder^='Describe what to redact']",
+          "targetvalue": "\\b\\d{3}-\\d{2}-\\d{4}\\b",
+          "content": "Paste the pattern into the pattern field beside it, as it is.\n\n```\n\\b\\d{3}-\\d{2}-\\d{4}\\b\n```\n\nIt matches three digits, two digits, and four digits joined by hyphens, with a word boundary on each side. If the field offers to generate a regex from a description, paste the pattern instead of describing it. Every match is replaced with the fixed token `[REDACTED]`.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/guards/new",
+            "exists-reftarget"
+          ],
+          "authorNote": "Plain input without the Assistant, AI text input with it; the selector names both placeholders."
         },
         {
           "type": "interactive",

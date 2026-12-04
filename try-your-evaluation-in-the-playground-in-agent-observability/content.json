@@ -5,16 +5,16 @@
   "blocks": [
     {
       "type": "markdown",
-      "content": "This guide uses the **Playground**, the panel beside the evaluation form. Its first tab counts what the evaluation would have scored in the last 6 hours. Its second tab runs one evaluator on one generation. You open the evaluation you built, run the regex on the demo conversation you saved, then try an LLM judge from the template library and remove it again. You leave without saving."
+      "content": "This guide uses the **Playground**, the panel beside the evaluation form. Its first tab counts what an evaluation would have scored in the last 6 hours. Its second tab runs one evaluator on one generation. You open a new evaluation that you will not save, attach the regex evaluator you created, run it on the demo conversation you saved, then try an LLM judge from the template library on the same answer. At the end you leave without saving, so the evaluation you built stays as it is."
     },
     {
       "type": "markdown",
-      "content": "Open the evaluation you built."
+      "content": "Open a new evaluation and attach your regex evaluator."
     },
     {
       "type": "section",
-      "id": "open-your-evaluation",
-      "title": "Open your evaluation",
+      "id": "open-a-new-evaluation",
+      "title": "Open a new evaluation",
       "autoCollapse": true,
       "blocks": [
         {
@@ -26,23 +26,56 @@
         },
         {
           "type": "interactive",
-          "action": "navigate",
-          "reftarget": "/a/grafana-agento11y-app/evaluation/evaluations/learning.first_evaluation",
-          "content": "Open `learning.first_evaluation`. Click its row in the list.\n\nThe evaluation's own page opens, with the badge **Enabled** and the line **100% sample · 1 evaluator** under the name.",
-          "verify": "on-page:/a/grafana-agento11y-app/evaluation/evaluations/learning.first_evaluation"
+          "action": "button",
+          "reftarget": "New evaluation",
+          "content": "Click **New evaluation**, then **Create a new evaluation manually**.\n\nA blank builder opens. You give it no ID, because you will not save it.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation",
+            "exists-reftarget"
+          ],
+          "verify": "on-page:/a/grafana-agento11y-app/evaluation/new"
         },
         {
           "type": "interactive",
           "action": "button",
-          "reftarget": "Edit evaluation",
-          "content": "Click **Edit evaluation** at the top right.\n\nThe builder opens on your saved settings, with the **Playground** on the right. Nothing you do here is stored until you click **Save**, and this guide never clicks it.",
+          "reftarget": "Create a new evaluation manually",
+          "content": "Click **Create a new evaluation manually**.\n\nThe builder opens with the **Playground** on the right.",
           "requirements": [
-            "on-page:/a/grafana-agento11y-app/evaluation/evaluations/learning.first_evaluation",
+            "on-page:/a/grafana-agento11y-app/evaluation/new",
             "exists-reftarget"
           ],
-          "verify": "on-page:/a/grafana-agento11y-app/evaluation/evaluations/learning.first_evaluation/configure",
-          "skippable": true,
-          "hint": "No **Edit evaluation** button, only **View evaluation**? Editing needs evaluation write permission, which the Agent Observability Admin role has."
+          "skippable": true
+        },
+        {
+          "type": "interactive",
+          "action": "button",
+          "reftarget": "Add evaluator",
+          "content": "Under **What to evaluate**, click **Add evaluator**, then keep **Use existing evaluator**.\n\nThe list shows your library and the built-in templates.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/new",
+            "exists-reftarget"
+          ]
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "button:has(a[aria-label='View evaluator answer.has_three_words in a new tab'])",
+          "content": "Click the row `answer.has_three_words`, the regex evaluator you created in the last guide.\n\nClick the row, not the name. Its configuration opens in the panel.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/new",
+            "exists-reftarget"
+          ],
+          "authorNote": "Live run 2026-12-04: library rows are <button> elements wrapping an <a aria-label='View evaluator <id> in a new tab'>."
+        },
+        {
+          "type": "interactive",
+          "action": "button",
+          "reftarget": "Add to evaluation",
+          "content": "Click **Add to evaluation**.\n\nThe evaluator is listed under **What to evaluate**. An evaluator from your library attaches as it is; only a template needs a copy.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/new",
+            "exists-reftarget"
+          ]
         }
       ]
     },
@@ -60,15 +93,15 @@
           "type": "interactive",
           "action": "button",
           "reftarget": "What gets evaluated",
-          "content": "Click **What gets evaluated** at the top of the **Playground**.\n\nThe tab counts the generations from the last 6 hours that your trigger, match conditions, and sample rate would have selected.",
+          "content": "Click **What gets evaluated** at the top of the **Playground**.\n\nThe tab counts the generations from the last 6 hours that the trigger, match conditions, and sample rate would have selected. The defaults here are End of each turn, all agent traffic, and a 20% sample.",
           "requirements": [
-            "on-page:/a/grafana-agento11y-app/evaluation/evaluations/learning.first_evaluation/configure",
+            "on-page:/a/grafana-agento11y-app/evaluation/new",
             "exists-reftarget"
           ]
         },
         {
           "type": "markdown",
-          "content": "Read the two figures, **Projected / hour** and **Projected / day**, and the line under them.\n\nWith traffic in the last 6 hours, the line counts the generations the evaluation would have scored. For example, **3 of 6 generations would have been evaluated in the last 6 hours**. Without traffic in those hours, the figures read 0 and the list reads **No matching generations in the window**. Demo data older than 6 hours is not counted, which is why the saved conversation matters."
+          "content": "Read the two figures, **Projected / hour** and **Projected / day**, and the line under them.\n\nWith traffic in the last 6 hours, the line counts the generations the evaluation would have scored. Without traffic in those hours, the figures read 0 and the list reads **No matching generations in the window**. Demo data older than 6 hours is not counted, which is why the saved conversation matters."
         }
       ]
     },
@@ -86,35 +119,46 @@
           "type": "interactive",
           "action": "button",
           "reftarget": "How it's evaluated",
-          "content": "Click **How it's evaluated**.\n\nThe tab has an **Evaluator** picker, a **Source** picker, and a **Generation** picker.",
+          "content": "Click **How it's evaluated**.\n\nThe tab has an **Evaluator** picker, a **Source** picker, a **Conversation** picker, and a **Generation** picker.",
           "requirements": [
-            "on-page:/a/grafana-agento11y-app/evaluation/evaluations/learning.first_evaluation/configure",
+            "on-page:/a/grafana-agento11y-app/evaluation/new",
             "exists-reftarget"
           ]
         },
         {
-          "type": "markdown",
-          "content": "Leave **Evaluator** at `answer.has_three_words`. It is the only evaluator attached."
-        },
-        {
-          "type": "markdown",
-          "content": "Set **Source** to **Saved conversations**.\n\n**Matched traffic** offers generations from the last 6 hours. **Saved conversations** offers any conversation you saved, however old it is. A **Collection** picker appears. Leave it empty, which means all saved conversations."
+          "type": "interactive",
+          "action": "formfill",
+          "reftarget": "input[data-testid='data-testid Select container-input']:nth-match(2)",
+          "content": "Set **Source** to **Saved conversations**.\n\n**Matched traffic** offers generations from the last 6 hours. **Saved conversations** offers any conversation you saved, however old it is. A **Collection** picker may appear; leave it empty, which means all saved conversations.",
+          "targetvalue": "Saved conversations",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/new",
+            "exists-reftarget"
+          ],
+          "authorNote": "The playground selects carry no accessible names; they are the 1st (Evaluator), 2nd (Source), 3rd (Conversation, aria-label 'Search by conversation ID') and last (Generation) Grafana Select inputs on the page. Live check: nth-match order."
         },
         {
           "type": "interactive",
-          "action": "highlight",
-          "reftarget": "[aria-label='Search by conversation ID']",
+          "action": "formfill",
+          "reftarget": "input[aria-label='Search by conversation ID']",
           "content": "Select **API Rate Limiter** in **Conversation**. Its ID is `sigil.demo.conv.lazy-coding`.\n\nIt is the conversation you saved in the Open the demo evaluation guide.",
+          "targetvalue": "API Rate",
           "requirements": [
-            "on-page:/a/grafana-agento11y-app/evaluation/evaluations/learning.first_evaluation/configure",
+            "on-page:/a/grafana-agento11y-app/evaluation/new",
             "exists-reftarget"
-          ],
-          "doIt": false,
-          "authorNote": "Live check: the picker labels a saved conversation by its saved name and ID (EvaluatorPreviewSection.tsx:271-277, 553-555). What name Save in the conversation header stores was not read in code, so the label may read the title, the ID, or both."
+          ]
         },
         {
-          "type": "markdown",
-          "content": "Select **step 1** in **Generation**. Its ID ends in `gen.017`, and its answer is the two words *Use Redis.*\n\nThe picker offers only the generations the trigger would score. Step 2 is the other one."
+          "type": "interactive",
+          "action": "formfill",
+          "reftarget": "input[data-testid='data-testid Select container-input']:nth-match(5)",
+          "content": "Select **step 1** in **Generation**. Its ID ends in `gen.017`, and its answer is the two words *Use Redis.*\n\nThe picker offers only the generations the trigger would score. Step 2 is the other one.",
+          "targetvalue": "step 1",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/new",
+            "exists-reftarget"
+          ],
+          "authorNote": "Live run 2026-12-04: once Source is Saved conversations a Collection picker appears, so the Selects run Evaluator, Source, Collection, Conversation, Generation; Generation is the 5th."
         },
         {
           "type": "interactive",
@@ -122,10 +166,9 @@
           "reftarget": "Run evaluator",
           "content": "Click **Run evaluator**.\n\nThe result appears under the button. `regex_match` reads **false** with the badge **FAIL**, because *Use Redis.* has two words and the pattern needs three. A regex evaluator gives no written explanation.",
           "requirements": [
-            "on-page:/a/grafana-agento11y-app/evaluation/evaluations/learning.first_evaluation/configure",
+            "on-page:/a/grafana-agento11y-app/evaluation/new",
             "exists-reftarget"
-          ],
-          "doIt": false
+          ]
         }
       ]
     },
@@ -143,23 +186,30 @@
           "type": "interactive",
           "action": "button",
           "reftarget": "Add evaluator",
-          "content": "Under **What to evaluate**, click **Add evaluator**, then keep **Use existing evaluator**.\n\nThe list shows your library and the built-in templates. Templates carry a **Template** badge and sit first.",
+          "content": "Under **What to evaluate**, click **Add evaluator**, then keep **Use existing evaluator**.\n\nTemplates carry a **Template** badge and sit first.",
           "requirements": [
-            "on-page:/a/grafana-agento11y-app/evaluation/evaluations/learning.first_evaluation/configure",
+            "on-page:/a/grafana-agento11y-app/evaluation/new",
             "exists-reftarget"
           ]
         },
         {
-          "type": "markdown",
-          "content": "Set **Filter by evaluator kind** to **LLM Judge**, then click the row **template.helpfulness**.\n\nClick the row, not the name. The name opens the template in a new tab. The template rates how helpful and complete an answer is, from 1 to 10, and passes at 7."
+          "type": "interactive",
+          "action": "formfill",
+          "reftarget": "input[aria-label='Filter by evaluator kind']",
+          "content": "Set **Filter by evaluator kind** to **LLM Judge**.\n\nThe list narrows to the judge templates and any judges in your library.",
+          "targetvalue": "LLM Judge",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/new",
+            "exists-reftarget"
+          ]
         },
         {
           "type": "interactive",
-          "action": "button",
-          "reftarget": "Create from template",
-          "content": "Click **Create from template**.\n\nA template cannot be attached as it is. The builder copies it into your library under a new ID, which is why the button reads **Create from template**.",
+          "action": "highlight",
+          "reftarget": "button:has(a[aria-label='View template template.helpfulness in a new tab'])",
+          "content": "Click the row **template.helpfulness**.\n\nClick the row, not the name. The template's configuration opens in the panel. **Provider** and **Model** read **Default**, which is the judge model Grafana configures for your stack. The **System prompt** holds the criteria, and the **User prompt** wraps two variables, `{{latest_user_message}}` and `{{agent_response}}`, which the playground fills from the conversation you pick. The template rates how helpful and complete an answer is, from 1 to 10, and passes at 7.",
           "requirements": [
-            "on-page:/a/grafana-agento11y-app/evaluation/evaluations/learning.first_evaluation/configure",
+            "on-page:/a/grafana-agento11y-app/evaluation/new",
             "exists-reftarget"
           ]
         },
@@ -167,65 +217,85 @@
           "type": "interactive",
           "action": "button",
           "reftarget": "Create and add",
-          "content": "Leave **New evaluator ID** at `template.helpfulness_copy` and click **Create and add**.\n\nThis writes the copy to your library and attaches it. Two evaluators are now listed, and a choice between **Parallel** and **Sequential gate** appears above them. Leave it at **Parallel**.",
+          "content": "Leave **New evaluator ID** at `template.helpfulness_copy` and click **Create and add**.\n\nA template cannot be attached as it is. This writes a copy to your library and attaches it. Two evaluators are now listed, and a choice between **Parallel** and **Sequential gate** appears above them. Leave it at **Parallel**.",
           "requirements": [
-            "on-page:/a/grafana-agento11y-app/evaluation/evaluations/learning.first_evaluation/configure",
+            "on-page:/a/grafana-agento11y-app/evaluation/new",
             "exists-reftarget"
-          ],
-          "doIt": false
+          ]
         },
         {
-          "type": "markdown",
-          "content": "Select `template.helpfulness_copy` in **Evaluator** in the **Playground**.\n\n**How it's evaluated** opens on its own when an evaluator is added. If it did not, click it. **Source**, **Conversation**, and **Generation** keep your picks."
+          "type": "interactive",
+          "action": "formfill",
+          "reftarget": "input[data-testid='data-testid Select container-input']:nth-match(1)",
+          "content": "Select `template.helpfulness_copy` in **Evaluator** in the **Playground**.\n\n**Source** and **Conversation** keep your picks. **Generation** clears when the evaluator changes.",
+          "targetvalue": "template.helpfulness_copy",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/new",
+            "exists-reftarget"
+          ]
+        },
+        {
+          "type": "interactive",
+          "action": "formfill",
+          "reftarget": "input[data-testid='data-testid Select container-input']:nth-match(5)",
+          "targetvalue": "step 1",
+          "content": "Select **step 1** in **Generation** again.\n\nThe judge reads this generation, the same *Use Redis.* answer the regex scored.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/new",
+            "exists-reftarget"
+          ],
+          "authorNote": "Live run 2026-12-04: changing the Evaluator reset Generation to 'Select a generation', and the judge panel renders only with a generation selected."
         },
         {
           "type": "interactive",
           "action": "highlight",
           "reftarget": "[data-testid='judge-prompt-panel']",
-          "content": "Read **What the LLM judge receives**.\n\nIt is the exact text sent to the judge for this generation. The template's prompt wraps two variables, the latest user message and the agent response, and both are filled from *API Rate Limiter* step 1. The highlighted spans are the filled variables.",
+          "content": "Read **What the LLM judge receives**.\n\nIt is the exact text sent to the judge for this generation. The user prompt's two variables are filled from *API Rate Limiter* step 1: the user's rate limiter question inside the `latest_user_message` tags, and *Use Redis.* inside the `agent_response` tags. The highlighted spans are the filled variables.",
           "requirements": [
-            "on-page:/a/grafana-agento11y-app/evaluation/evaluations/learning.first_evaluation/configure",
-            "exists-reftarget"
-          ],
-          "doIt": false,
-          "authorNote": "TODO (open fact b, source-verification.md row 'path M4'): what the preview shows for this template on the saved demo conversation is derived from code only (prompt_render.go:43-73 returns the interpolated user prompt; EvaluatorPreviewSection.tsx:1836-1840 renders it; templates.go:12-19, 95-101 is the helpfulness user prompt). Not yet seen on a stack."
-        },
-        {
-          "type": "interactive",
-          "action": "button",
-          "reftarget": "Run evaluator",
-          "content": "Click **Run evaluator**.\n\nThe judge runs once on this answer with the judge model your stack is configured with, and the run counts toward your stack's LLM judge allowance. The result shows `helpfulness` with a number from 1 to 10, **PASS** at 7 or above or **FAIL** below it, and the judge's explanation.",
-          "requirements": [
-            "on-page:/a/grafana-agento11y-app/evaluation/evaluations/learning.first_evaluation/configure",
-            "exists-reftarget"
-          ],
-          "doIt": false,
-          "authorNote": "TODO (open fact a, source-verification.md row 'path M4'): that the playground runs a judge template on a saved conversation with the Grafana-configured default judge and no other setup is derived from code only (test_service.go:200-306 builds the evaluator from the request; llm_judge.go:283-320 falls back to the default model when provider and model are blank; config.go:68 default openai/gpt-4o-mini; templates.go:95-101 sets no provider or model). Not yet run on a stack; one run spends allowance (test_service.go:232-243, 263-264)."
-        },
-        {
-          "type": "interactive",
-          "action": "highlight",
-          "reftarget": "button[aria-label='Remove template.helpfulness_copy from evaluation']",
-          "content": "Remove the judge from the evaluation. Click the trash icon on the `template.helpfulness_copy` card under **What to evaluate**.\n\nThe evaluation keeps only the regex. The copy stays in your library under **Your Evaluators**, where you can delete it or reuse it.",
-          "requirements": [
-            "on-page:/a/grafana-agento11y-app/evaluation/evaluations/learning.first_evaluation/configure",
+            "on-page:/a/grafana-agento11y-app/evaluation/new",
             "exists-reftarget"
           ],
           "doIt": false
         },
         {
-          "type": "markdown",
-          "content": "Leave the builder without saving. Go back to **Observability** > **Agent** > **Evaluations**.\n\nThe judge copy was never saved to the evaluation, and the evaluation on your stack still has only the regex. If the page asks whether to leave with unsaved changes, confirm that you want to leave."
+          "type": "interactive",
+          "action": "button",
+          "reftarget": "Run evaluator",
+          "content": "Click **Run evaluator**.\n\nThe judge runs once on this answer with the judge model your stack is configured with, and the run counts toward your stack's LLM judge allowance. The result shows `helpfulness` with a number from 1 to 10, **PASS** at 7 or above or **FAIL** below it, and the judge's explanation. *Use Redis.* earns a low score and a FAIL, with an explanation that the answer is too terse to act on.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/new",
+            "exists-reftarget"
+          ]
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "button[aria-label='Remove template.helpfulness_copy from evaluation']",
+          "content": "Remove the judge from the evaluation. Click the trash icon on the `template.helpfulness_copy` card under **What to evaluate**.\n\nThe copy stays in your library under **Your Evaluators**, where you can delete it or reuse it.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/new",
+            "exists-reftarget"
+          ]
+        },
+        {
+          "type": "interactive",
+          "action": "button",
+          "reftarget": "Cancel",
+          "content": "Click **Cancel** at the top right to leave without saving.\n\nNothing you did here was stored on an evaluation. The evaluation you built in the last guide is unchanged. If the page asks whether to discard, confirm.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/new",
+            "exists-reftarget"
+          ]
         }
       ]
     },
     {
       "type": "markdown",
-      "content": "You read the playground's count, ran the regex on one saved answer and read its value and verdict, and ran an LLM judge once on the same answer and read its score, verdict, and explanation. The saved evaluation is unchanged."
+      "content": "You read the playground's count, ran the regex on one saved answer and read its value and verdict, and ran an LLM judge once on the same answer and read what it received, its score, its verdict, and its explanation. You left without saving."
     },
     {
       "type": "markdown",
-      "content": "No **API Rate Limiter** under **Saved conversations**? Check these in order:\n\n1. The conversation is saved. Open **Conversations** > **Saved** in a new browser tab. If it is not there, open **API Rate Limiter** there and click **Save** in its header, then switch **Source** away and back in the builder. The builder keeps your playground picks while its tab stays open.\n2. **Collection** is empty. A collection narrows the list to its members.\n\n**Run evaluator** fails for the judge? Check these in order:\n\n1. The error under the button. **Test failed** names the cause.\n2. The stack's LLM judge allowance for this month is not used up. A warning at the top of the page says when it is."
+      "content": "No **API Rate Limiter** under **Saved conversations**? Check these in order:\n\n1. The conversation is saved. Open **Conversations** > **Saved** in a new browser tab. If it is not there, open **API Rate Limiter** there and click **Save** in its header, then switch **Source** away and back in the builder.\n2. **Collection** is empty. A collection narrows the list to its members.\n\n**Run evaluator** fails for the judge? Check these in order:\n\n1. The error under the button. **Test failed** names the cause.\n2. The stack's LLM judge allowance for this month is not used up. A warning at the top of the page says when it is."
     }
   ]
 }

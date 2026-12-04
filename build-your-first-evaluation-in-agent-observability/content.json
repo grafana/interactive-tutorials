@@ -156,23 +156,31 @@
         },
         {
           "type": "interactive",
-          "action": "highlight",
-          "reftarget": "[aria-label='Evaluator kind']",
+          "action": "formfill",
+          "reftarget": "input[aria-label='Evaluator kind']",
+          "targetvalue": "Regex",
           "content": "Set **Evaluator kind** to **Regex**.\n\nThe kinds offered are **LLM Judge**, **JSON Schema**, **Regex**, and **Heuristic**. A regex evaluator calls no model, so it needs no judge provider and spends none of the allowance.",
           "requirements": [
             "on-page:/a/grafana-agento11y-app/evaluation/new",
             "exists-reftarget"
           ],
-          "doIt": false,
-          "authorNote": "Live check: Grafana Select places aria-label on its inner input (EvaluatorForm.tsx:1943-1944). The learner picks Regex by hand."
+          "authorNote": "Live run 2026-12-04: a highlight did not select Regex and a two-click multistep lost the open menu between clicks; a formfill on the combobox input selects the option."
         },
         {
           "type": "markdown",
           "content": "Leave **Generation field** at **Agent response** under **Content to check**. The regex then reads the text of the answer, not the user's message or the system prompt."
         },
         {
-          "type": "markdown",
-          "content": "Paste the pattern into **Pattern** under **Regex check**.\n\n```\n\\S+\\s+\\S+\\s+\\S+\n```\n\nIt matches three words in a row, each separated from the next by whitespace. An answer of one or two words does not match. If the field offers to generate a regex from a description, paste the pattern as it is."
+          "type": "interactive",
+          "action": "formfill",
+          "reftarget": "textarea[aria-label='Patterns, one per line'], input[placeholder^='Describe what to match']",
+          "targetvalue": "\\S+\\s+\\S+\\s+\\S+",
+          "content": "Paste the pattern into **Pattern** under **Regex check**, as it is.\n\n```\n\\S+\\s+\\S+\\s+\\S+\n```\n\nIt matches three words in a row, each separated from the next by whitespace. An answer of one or two words does not match. If the field offers to generate a regex from a description, paste the pattern as it is.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/new",
+            "exists-reftarget"
+          ],
+          "authorNote": "The field is a text area without the Assistant and a one-line AI input with it; the selector names both."
         },
         {
           "type": "interactive",
@@ -227,7 +235,7 @@
             "on-page:/a/grafana-agento11y-app/evaluation/new",
             "exists-reftarget"
           ],
-          "doIt": false
+          "authorNote": "Live run 2026-12-04: doIt false (inherited from the path draft) made the runner only highlight the button; the save is a real click."
         },
         {
           "type": "markdown",
@@ -242,7 +250,6 @@
             "on-page:/a/grafana-agento11y-app/evaluation/new",
             "exists-reftarget"
           ],
-          "doIt": false,
           "verify": "on-page:/a/grafana-agento11y-app/evaluation/evaluations/learning.first_evaluation",
           "authorNote": "Live check: the dialog's confirm button shares its text with the header button (CreateConfirmationModal.tsx:87-89, RuleBuilder.tsx:1010-1017), so this step targets the one inside the Grafana Modal (role=dialog) with :contains."
         }
