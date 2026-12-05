@@ -35,6 +35,7 @@ jobs:
         with:
           persist-credentials: false
           submodules: false
+          fetch-depth: 2
 
       - name: Validate website.yaml syntax
         run: |
@@ -81,6 +82,8 @@ jobs:
 
 
       - name: Validate guide catalog contract and package references
+        env:
+          CATALOG_BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           python3 -m venv --system-site-packages "${RUNNER_TEMP}/catalog-venv"
           "${RUNNER_TEMP}/catalog-venv/bin/pip" install jsonschema==4.25.1 PyYAML==6.0.3

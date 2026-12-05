@@ -1,6 +1,8 @@
 """Validate standalone guide catalog metadata from the repository root."""
 
 import json
+import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -37,6 +39,49 @@ def required_host(match):
     return next(iter(hosts), None) if len(hosts) <= 1 else "?"
 
 
+def editorial_drift(catalog, manifest, content):
+    fields = [
+        ("title", catalog.get("title"), "content.json title", content.get("title")),
+        ("summary", catalog.get("summary"), "manifest.json description", manifest.get("description")),
+        ("topic", catalog.get("topic"), "manifest.json category", manifest.get("category")),
+    ]
+    headings = {b.get("id"): b.get("title") for b in sections(content.get("blocks", []))}
+    for section in catalog.get("sections", []):
+        key = section["id"]
+        fields.append((f"section {key} heading", section["heading"], f"content.json section {key} title", headings.get(key)))
+    return [field for field in fields if field[3] is not None and field[1] != field[3]]
+
+
+def prior_drift(directory, revision):
+    """Compare against the PR base only for guides that currently have drift."""
+    files = []
+    for name in ("website.yaml", "manifest.json", "content.json"):
+        result = subprocess.run(["git", "show", f"{revision}:{directory / name}"], capture_output=True, text=True)
+        if result.returncode:
+            return []
+        files.append(yaml.safe_load(result.stdout) if name.endswith(".yaml") else json.loads(result.stdout))
+    catalog = (files[0] or {}).get("catalog", {})
+    return editorial_drift(catalog, *files[1:]) if catalog.get("schemaVersion") == 1 and catalog.get("visibility") == "public" else []
+
+
+def warn_drift(directory, catalog, manifest, content):
+    changes = editorial_drift(catalog, manifest, content)
+    base = os.getenv("CATALOG_BASE_SHA")
+    previous = prior_drift(directory, base) if changes and base else []
+    for field in changes:
+        if field in previous:
+            continue
+        name, authored, source, native = field
+        message = f"website.yaml {name} = {authored!r}; {source} = {native!r}"
+        path = str(directory / "website.yaml")
+        if os.getenv("GITHUB_ACTIONS") == "true":
+            path = path.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A").replace(":", "%3A").replace(",", "%2C")
+            message = message.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+            print(f"::warning file={path}::{message}")
+        else:
+            print(f"warning: {path}: {message}", file=sys.stderr)
+
+
 def validate_package(directory, manifest, validator):
     content = json.loads((directory / "content.json").read_text())
     blocks = list(sections(content.get("blocks", [])))
@@ -51,10 +96,13 @@ def validate_package(directory, manifest, validator):
         details = errors[0].context or errors
         yield "invalid catalog: " + " | ".join(e.message for e in details)
         return
+    if not manifest.get("id") or content.get("id") != manifest.get("id"):
+        yield f"guide ID mismatch: manifest.json {manifest.get('id')!r}, content.json {content.get('id')!r}"
     if catalog["visibility"] == "internal":
         return
-    if catalog["id"] != manifest["id"] or content.get("id") != manifest["id"]:
-        yield "guide IDs must agree"
+    if catalog["id"] != manifest.get("id"):
+        yield f"guide ID mismatch: website.yaml {catalog['id']!r}, manifest.json {manifest.get('id')!r}"
+    warn_drift(directory, catalog, manifest, content)
     ids = [b.get("id") for b in blocks]
     if len(set(ids)) != len(ids) or ids != [s["id"] for s in catalog["sections"]]:
         yield "catalog section IDs must match unique content section IDs in order"
