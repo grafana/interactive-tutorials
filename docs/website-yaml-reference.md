@@ -163,3 +163,13 @@ cta:
   type: success
 description: Learn how to configure Grafana Alloy to collect IIS request rates, error codes, and worker process metrics.
 ```
+
+## Standalone guide catalog
+
+A guide-local `catalog` mapping supplies the website display record. The [version 1 JSON Schema](schemas/website-catalog-v1.json) defines its required fields and the permitted public and internal shapes. Internal packages need only the version and visibility. Sectionless packages without a sidecar remain unlisted. Keep a nested standalone package's declaration independent of its parent's.
+
+For a public guide, choose a launch target and attribution explicitly. Use the current content section IDs in reading order and preserve them when renaming a section. Supply a guide summary, whole-guide learning objectives, ordered product IDs, skill level, and a reader-facing outcome for every section. Ask for skill level during authoring and save Beginner if no level is chosen. Optional keywords add searchable vocabulary. Source links and related package IDs are optional. Keep the complete related list in author order. Colors, featured placement and reading-time estimates belong to the website.
+
+See [the RSS dashboard guide](../first-dashboard-rss/website.yaml) for a complete example. From the repository root, run `python3 scripts/validate-website-catalog.py` with PyYAML and jsonschema installed. Package targeting and section ID checks run in addition to schema validation.
+
+On guide PRs, mismatched guide IDs or section IDs fail validation. Differences in titles, summaries, topics, and section headings produce warnings. The PR check reports new or changed differences against its base revision and identifies both values so the author can decide when to reconcile the copy.
