@@ -46,6 +46,12 @@ class TeamFilesTest(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "standalone"):
                     build(root, catalog)
 
+    def test_schema_ties_version_to_pop_out(self):
+        schema = json.loads((Path(__file__).parents[2] / "docs/spotlight-index-v1.schema.json").read_text())
+        spotlight = schema["$defs"]["spotlight"]
+        self.assertEqual(spotlight["if"], {"required": ["popOutVersion"]})
+        self.assertEqual(spotlight["then"], {"required": ["popOut"], "properties": {"popOut": {"const": True}}})
+
     def test_expired_claim_warns(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
