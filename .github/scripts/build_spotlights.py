@@ -15,7 +15,7 @@ TEST_PACKAGES = {"json-guide-demo", "e2e-framework-test"}
 
 
 def validate(item, catalog, members, owners, source):
-    if not isinstance(item, dict) or item.keys() - {"path", "additionalPaths", "heading", "guides", "schedule"}:
+    if not isinstance(item, dict) or item.keys() - {"path", "additionalPaths", "heading", "guides", "schedule", "popOut", "popOutVersion"}:
         raise ValueError("expected a spotlight object with known fields")
     heading = item.get("heading")
     if not isinstance(heading, str) or not 1 <= len(heading) <= 80 or heading != heading.strip() or any(unicodedata.category(c) == "Cc" for c in heading):
@@ -39,6 +39,13 @@ def validate(item, catalog, members, owners, source):
         entry = catalog.get(guide, {})
         if entry.get("type") not in {"guide", "journey", "path"} or guide in members or entry.get("category") == TEST_CATEGORY or guide in TEST_PACKAGES:
             raise ValueError(f"{guide!r} is not a standalone guide or learning path")
+    if not isinstance(item.get("popOut", False), bool):
+        raise ValueError("popOut must be true or false")
+    version = item.get("popOutVersion", 1)
+    if isinstance(version, bool) or not isinstance(version, int) or version < 1:
+        raise ValueError("popOutVersion must be a whole number of 1 or more")
+    if "popOutVersion" in item and not item.get("popOut", False):
+        raise ValueError("popOutVersion needs popOut set to true")
     window = item.get("schedule", {})
     if not isinstance(window, dict) or window.keys() - {"startDate", "endDate"}:
         raise ValueError("invalid schedule")
