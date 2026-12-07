@@ -1,0 +1,74 @@
+{
+  "schemaVersion": "1.1.0",
+  "id": "open-the-helpfulness-template-in-agent-observability",
+  "title": "Open the helpfulness template",
+  "blocks": [
+    {
+      "type": "markdown",
+      "content": "This guide happens in Grafana Cloud and changes nothing. You open one LLM judge template from the evaluator library, the one a later guide copies into the playground, and read what it is made of: the prompt the judge model receives, the score it returns, and the threshold that turns the score into a pass or a fail."
+    },
+    {
+      "type": "markdown",
+      "content": "Open the template."
+    },
+    {
+      "type": "section",
+      "id": "open-the-template",
+      "title": "Open the template",
+      "autoCollapse": true,
+      "blocks": [
+        {
+          "type": "interactive",
+          "action": "navigate",
+          "reftarget": "/a/grafana-agento11y-app/evaluation/templates/template.helpfulness",
+          "content": "Go to **Observability** > **Agent** > **Evaluations** and open the template **template.helpfulness** from the built-in template library. This step opens its page directly.\n\nThe page is titled **Template template.helpfulness**. The badges under the title read **LLM Judge**, **global**, and the version.",
+          "verify": "on-page:/a/grafana-agento11y-app/evaluation/templates/template.helpfulness",
+          "authorNote": "Route from constants.ts buildTemplateRoute: evaluation/templates/<id> (origin/main 2026-12-07). The header and badges are PageHeader title `Template ${template_id}` and three Badges in TemplateDetailPage.tsx:319-325. Product check 2026-11-13 reached template pages from the evaluator list's name links.",
+          "requirements": [
+            "plugin-enabled:grafana-agento11y-app"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "markdown",
+      "content": "The template page is open."
+    },
+    {
+      "type": "markdown",
+      "content": "Read the three things that make the template."
+    },
+    {
+      "type": "section",
+      "id": "read-the-template",
+      "title": "Read the template",
+      "autoCollapse": true,
+      "blocks": [
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "code:contains('agent_response')",
+          "content": "Read **User prompt**.\n\nIt is the text the judge model receives for each answer, with two variables in it. The variable for the user's latest message and the variable for the agent's answer are filled from the conversation at run time, and the prompt asks how helpful and complete the answer is.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/templates/template.helpfulness",
+            "exists-reftarget"
+          ],
+          "doIt": false,
+          "authorNote": "TemplateConfigSummary.tsx:249-251 renders the user prompt in a code element with the template variables highlighted; the variable names were read on the stack on 2026-12-04 in the playground's judge panel (latest_user_message, agent_response). The step exists so the runner fails if the template's prompt no longer carries the agent_response variable."
+        },
+        {
+          "type": "markdown",
+          "content": "Read the output below the prompts.\n\nThe template returns one score named **helpfulness**, a number from **1** to **10**, and its **Pass threshold** is **7**. A score of 7 or more passes. When you copy this template into an evaluation, the copy starts with the same prompt, range, and threshold, and you can change any of them in your copy."
+        }
+      ]
+    },
+    {
+      "type": "markdown",
+      "content": "You opened the helpfulness template and read its user prompt, its score range of 1 to 10, and its default pass threshold of 7. Nothing was created or changed."
+    },
+    {
+      "type": "markdown",
+      "content": "The page says **Template not found**? The template library is built in, so the ID is the same on every stack. Check that the address ends in **template.helpfulness** and that your Agent Observability app is up to date."
+    }
+  ]
+}

@@ -5,7 +5,7 @@
   "blocks": [
     {
       "type": "markdown",
-      "content": "The Agent Observability demo data comes with one evaluation, `sigil.demo.quality_rule`, which has already scored the demo agents' answers. This guide opens that evaluation and reads its settings, opens the evaluator it runs, finds the one answer that failed, and saves that conversation for a later section."
+      "content": "The Agent Observability demo data comes with one evaluation, **sigil.demo.quality_rule**, which has already scored the demo agents' answers. This guide opens that evaluation and reads its settings, opens the evaluator it runs, finds the one answer that failed, and saves that conversation for a later section."
     },
     {
       "type": "markdown",
@@ -21,19 +21,22 @@
           "type": "interactive",
           "action": "navigate",
           "reftarget": "/a/grafana-agento11y-app/evaluation",
-          "content": "Go to **Observability** > **Agent** > **Evaluations**.\n\nThe list has one row, `sigil.demo.quality_rule`. Its **Matcher** column names the five demo agents it tests, and its **Evaluators** column names `sigil.demo.response_quality`.",
-          "verify": "on-page:/a/grafana-agento11y-app/evaluation"
+          "content": "Go to **Observability** > **Agent** > **Evaluations**.\n\nThe list has one row, **sigil.demo.quality_rule**. Its **Matcher** column names the five demo agents it tests, and its **Evaluators** column names **sigil.demo.response_quality**.",
+          "verify": "on-page:/a/grafana-agento11y-app/evaluation",
+          "requirements": [
+            "plugin-enabled:grafana-agento11y-app"
+          ]
         },
         {
           "type": "interactive",
           "action": "navigate",
           "reftarget": "/a/grafana-agento11y-app/evaluation/evaluations/sigil.demo.quality_rule?from=now-29d&to=now",
-          "content": "Open `sigil.demo.quality_rule`.\n\nRead the header under its name. **Enabled** says it is running. **agent:** lists the five demo agents whose answers it tests. **100% sample** means every one of their answers is tested, not a share. **1 evaluator** is the test it runs.",
+          "content": "Open **sigil.demo.quality_rule**.\n\nRead the header under its name. **Enabled** says it is running. **agent:** lists the five demo agents whose answers it tests. **100% sample** means every one of their answers is tested, not a share. **1 evaluator** is the test it runs.",
           "verify": "on-page:/a/grafana-agento11y-app/evaluation/evaluations/sigil.demo.quality_rule"
         },
         {
           "type": "markdown",
-          "content": "The **Executions** and **Pass rate** charts read 0 on demo data. The demo's scores are in the **Results** tab below the charts, which you read in a moment."
+          "content": "The **Executions** and **Pass rate** charts can read 0 on demo data, because the seed writes no metrics. The demo's scores are in the **Results** tab below the charts, which you read in a moment."
         }
       ]
     },
@@ -55,17 +58,17 @@
           "type": "interactive",
           "action": "navigate",
           "reftarget": "/a/grafana-agento11y-app/evaluation/evaluators",
-          "content": "Go to **Your Evaluators**.\n\nThe list has one row, `sigil.demo.response_quality`, with the **Demo** badge. Its **Kind** is **Heuristic**, it is used by **1 rule**, and its **Output keys** column reads `response_quality: bool`.",
+          "content": "Go to **Your Evaluators**.\n\nThe list has one row, **sigil.demo.response_quality**, with the **Demo** badge. Its **Kind** is **Heuristic**, it is used by **1 rule**, and its **Output keys** column reads **response_quality: bool**.",
           "verify": "on-page:/a/grafana-agento11y-app/evaluation/evaluators"
         },
         {
           "type": "interactive",
           "action": "navigate",
           "reftarget": "/a/grafana-agento11y-app/evaluation/evaluators/sigil.demo.response_quality/edit",
-          "content": "Open `sigil.demo.response_quality`.\n\nThe evaluator opens in its editor. Under **Conditions**, **All of** holds two conditions. **Agent response is not empty**, and **Agent response length is at least** 80. Under **Output**, the evaluator returns `true` or `false`, and **Passing result** is `true`.\n\nDo not change anything. When you have read it, click **Cancel**.",
+          "content": "Open **sigil.demo.response_quality**.\n\nThe evaluator opens in its editor. Under **Conditions**, **All of** holds two conditions. **Agent response is not empty**, and **Agent response length is at least** 80. Under **Output**, the evaluator returns **true** or **false**, and **Passing result** is **true**.\n\nDo not change anything. When you have read it, click **Cancel**.",
           "verify": "on-page:/a/grafana-agento11y-app/evaluation/evaluators/sigil.demo.response_quality",
           "skippable": true,
-          "hint": "The editor does not open? Opening an evaluator needs the Agent Observability Admin role. Read the conditions in the step above and skip this step."
+          "hint": "The editor does not open? Opening an evaluator needs evaluation or guards write permission, which the Agent Observability Admin role has. Read the conditions in the step above and skip this step."
         }
       ]
     },
@@ -87,12 +90,12 @@
           "type": "interactive",
           "action": "navigate",
           "reftarget": "/a/grafana-agento11y-app/evaluation/evaluations/sigil.demo.quality_rule?from=now-29d&to=now",
-          "content": "Go back to `sigil.demo.quality_rule` and open its **Results** tab.\n\nThe **Results** table lists every scored answer with its **Time**, **Agent**, the `response_quality` value, the **Result**, and a link to its **Conversation**. Ten rows, nine **Pass** and one **Fail**.",
+          "content": "Go back to **sigil.demo.quality_rule** and open its **Results** tab. If another tab is selected, click **Results**.\n\nThe **Results** table lists every scored answer with its **Time**, **Agent**, the **response_quality** value, the **Result**, and a link to its **Conversation**. Ten rows, nine **Pass** and one **Fail**.",
           "verify": "on-page:/a/grafana-agento11y-app/evaluation/evaluations/sigil.demo.quality_rule"
         },
         {
           "type": "markdown",
-          "content": "Set the **Result** filter above the table to **Failing**. One row remains. Its agent is `sigil.demo.code-reviewer`, its `response_quality` value is `False`, and its conversation is **API Rate Limiter**."
+          "content": "Set the **Result** filter above the table to **Failing**. One row remains. Its agent is **sigil.demo.code-reviewer**, its **response_quality** value is **False**, and its conversation is **API Rate Limiter**."
         },
         {
           "type": "interactive",
@@ -127,7 +130,8 @@
             "exists-reftarget"
           ],
           "hint": "No **Save** control? Saving a conversation needs write permission. Skip this step; the later section says what to do without a saved conversation.",
-          "authorNote": "Live run 2026-12-04: with doIt false the runner only highlighted Save and nothing was saved. Save is a real click for the learner."
+          "authorNote": "Live run 2026-12-04: with doIt false the runner only highlighted Save and nothing was saved. Save is a real click for the learner.",
+          "skippable": true
         }
       ]
     },
@@ -137,7 +141,7 @@
     },
     {
       "type": "markdown",
-      "content": "No `sigil.demo.quality_rule` in **Evaluations**? Check these in order:\n\n1. The demo data is on this stack. Demo conversations carry a **Demo** badge; if none does, complete the Seed the demo data guide first.\n2. The **Evaluator**, **Agent**, and **Evaluator kind** filters above the list are clear.\n\nFor the reference on evaluations and evaluators, refer to [Evaluation](https://grafana.com/docs/grafana-cloud/observe-and-act/agent-observability/evaluate-and-improve/evaluation/)."
+      "content": "No **sigil.demo.quality_rule** in **Evaluations**? Check these in order:\n\n1. The demo data is on this stack. Demo conversations carry a **Demo** badge; if none does, complete the Seed the demo data guide first.\n2. The **Evaluator**, **Agent**, and **Evaluator kind** filters above the list are clear.\n\nFor the reference on evaluations and evaluators, refer to [Evaluation](https://grafana.com/docs/grafana-cloud/observe-and-act/agent-observability/evaluate-and-improve/evaluation/)."
     }
   ]
 }

@@ -5,7 +5,7 @@
   "blocks": [
     {
       "type": "markdown",
-      "content": "This guide happens in Grafana Cloud, on the stack that has the demo data. You open the evaluation builder, which is the form where every setting of an evaluation is chosen. You set when the evaluation runs and which traffic it scores, add a regex evaluator with a pass condition, and save the evaluation. It is enabled from the moment you save it and scores new answers only."
+      "content": "This guide happens in Grafana Cloud, on the stack that has the demo data. You open the evaluation builder, which is the form where every setting of an evaluation is chosen. You set when the evaluation runs and which traffic it scores, add a regex evaluator with a pass condition, and save the evaluation. It is enabled from the moment you save it and scores new answers only. If you ran this guide before, the notes at the end say how to reuse what already exists."
     },
     {
       "type": "markdown",
@@ -21,8 +21,11 @@
           "type": "interactive",
           "action": "navigate",
           "reftarget": "/a/grafana-agento11y-app/evaluation",
-          "content": "Go to **Observability** > **Agent** > **Evaluations**.\n\nThe list holds `sigil.demo.quality_rule`, the evaluation the demo seeded.",
-          "verify": "on-page:/a/grafana-agento11y-app/evaluation"
+          "content": "Go to **Observability** > **Agent** > **Evaluations**.\n\nThe list holds **sigil.demo.quality_rule**, the evaluation the demo seeded.",
+          "verify": "on-page:/a/grafana-agento11y-app/evaluation",
+          "requirements": [
+            "plugin-enabled:grafana-agento11y-app"
+          ]
         },
         {
           "type": "interactive",
@@ -53,6 +56,10 @@
     },
     {
       "type": "markdown",
+      "content": "The builder is open."
+    },
+    {
+      "type": "markdown",
       "content": "Set the ID, the trigger, the match conditions, and the sample rate under **When to evaluate**."
     },
     {
@@ -77,7 +84,7 @@
           "action": "formfill",
           "reftarget": "section[aria-label='When to evaluate'] input[placeholder='e.g. agent.quality']",
           "targetvalue": "learning.first_evaluation",
-          "content": "Type `learning.first_evaluation` in **Rule ID**.\n\nThe ID is required and permanent. It appears in URLs, API calls, alerts, and actions, and it cannot be changed after you create the evaluation. Letters, digits, `_`, and `.` are allowed.",
+          "content": "Type `learning.first_evaluation` in **Rule ID**.\n\nThe ID is required. It identifies the evaluation in URLs, API calls, alerts, and actions. Letters, digits, underscores, and periods are allowed.",
           "requirements": [
             "on-page:/a/grafana-agento11y-app/evaluation/new",
             "exists-reftarget"
@@ -87,7 +94,7 @@
           "type": "interactive",
           "action": "highlight",
           "reftarget": "input[type='radio'][aria-label='End of each turn']",
-          "content": "Leave **End of each turn** selected under **Trigger**. It is the default.\n\nThe evaluation then runs after each turn and scores the answer the user sees. The other triggers sit under **Advanced triggers**.",
+          "content": "Leave **End of each turn** selected under **Trigger**. It is the default.\n\nThe evaluation then runs after each turn and scores the answer the user sees. **Whole conversation** is the other card. Three more triggers sit under **Advanced triggers**.",
           "requirements": [
             "on-page:/a/grafana-agento11y-app/evaluation/new",
             "exists-reftarget"
@@ -111,6 +118,10 @@
           "authorNote": "Live check: the only type=number input inside the When to evaluate section should be the sample rate (NumberInput.tsx:70-72 via SampleRateInput.tsx:52-59). The idle-window slider appears only for Whole conversation and the tag picker sits under Advanced settings, collapsed."
         }
       ]
+    },
+    {
+      "type": "markdown",
+      "content": "The evaluation knows when to run and which traffic to score."
     },
     {
       "type": "markdown",
@@ -197,7 +208,7 @@
           "type": "interactive",
           "action": "highlight",
           "reftarget": "[role='group'][aria-label='Passing boolean value'] button[aria-label='true']",
-          "content": "Leave **true** selected under **Passing result** in **Output**.\n\nThe evaluator returns true or false and stores it under the output key `regex_match`. With **true** as the passing result, a three-word answer passes and a shorter one fails. Without a passing result, the score would be recorded with no verdict.",
+          "content": "Leave **true** selected under **Passing result** in **Output**.\n\nThe evaluator returns true or false and stores it under the output key **regex_match**. With **true** as the passing result, a three-word answer passes and a shorter one fails. Without a passing result, the score would be recorded with no verdict.",
           "requirements": [
             "on-page:/a/grafana-agento11y-app/evaluation/new",
             "exists-reftarget"
@@ -208,13 +219,17 @@
           "type": "interactive",
           "action": "button",
           "reftarget": "Create and add",
-          "content": "Click **Create and add**.\n\nThe evaluator is saved to your library and attached to the evaluation. It appears under **What to evaluate** as `answer.has_three_words` with the badges **Regex**, **bool**, and **New**.",
+          "content": "Click **Create and add**.\n\nThe evaluator is saved to your library and attached to the evaluation. It appears under **What to evaluate** as **answer.has_three_words** with the badges **Regex**, **bool**, and **New**.",
           "requirements": [
             "on-page:/a/grafana-agento11y-app/evaluation/new",
             "exists-reftarget"
           ]
         }
       ]
+    },
+    {
+      "type": "markdown",
+      "content": "The regex evaluator is attached."
     },
     {
       "type": "markdown",
@@ -239,7 +254,7 @@
         },
         {
           "type": "markdown",
-          "content": "Read the summary in **Create this evaluation?** before you confirm.\n\n**Rule** reads `learning.first_evaluation`, **Agents** reads **all agents**, **Extra criteria** reads **none**, **Sample rate** reads **100%**, and **Evaluators** reads `answer.has_three_words`. The note above them says scoring starts on new traffic and older generations are not backfilled."
+          "content": "Read the summary in **Create this evaluation?** before you confirm.\n\n**Rule** reads **learning.first_evaluation**, **Agents** reads **all agents**, **Extra criteria** reads **none**, **Sample rate** reads **100%**, and **Evaluators** reads **answer.has_three_words**. The note above them says scoring starts on new traffic and older generations are not backfilled."
         },
         {
           "type": "interactive",
@@ -257,6 +272,10 @@
     },
     {
       "type": "markdown",
+      "content": "The evaluation exists and is enabled."
+    },
+    {
+      "type": "markdown",
       "content": "Confirm the evaluation's settings on its page and in the list."
     },
     {
@@ -267,28 +286,28 @@
       "blocks": [
         {
           "type": "markdown",
-          "content": "Read the header of the page that opened, `learning.first_evaluation`.\n\nThe badge reads **Enabled**. The line under the name reads **100% sample · 1 evaluator**. No agent badge is shown, because the evaluation matches all agent traffic. The charts below have nothing to show until an answer is scored."
+          "content": "Read the header of the page that opened, **learning.first_evaluation**.\n\nThe badge reads **Enabled**. The line under the name reads **100% sample · 1 evaluator**. No agent badge is shown, because the evaluation matches all agent traffic. The charts below have nothing to show until an answer is scored."
         },
         {
           "type": "interactive",
           "action": "navigate",
           "reftarget": "/a/grafana-agento11y-app/evaluation",
-          "content": "Go to **Observability** > **Agent** > **Evaluations**.\n\nThe list now has two rows, `sigil.demo.quality_rule` and `learning.first_evaluation`.",
+          "content": "Go to **Observability** > **Agent** > **Evaluations**.\n\nThe list now has two rows, **sigil.demo.quality_rule** and **learning.first_evaluation**.",
           "verify": "on-page:/a/grafana-agento11y-app/evaluation"
         },
         {
           "type": "markdown",
-          "content": "Read the row `learning.first_evaluation`.\n\nThe dot before the name is green, which means enabled. **Matcher** reads **—**, because no filter narrows the traffic. **Evaluators** reads `answer.has_three_words`. **Executions**, **Est. cost**, **Pass rate**, and **Pass Rate Trend** read **—** until the evaluation has scored something. The trigger and the sample rate are not columns of this list. They are on the evaluation's own page."
+          "content": "Read the row **learning.first_evaluation**.\n\nThe dot before the name is green, which means enabled. **Matcher** reads **—**, because no filter narrows the traffic. **Evaluators** reads **answer.has_three_words**. **Executions**, **Est. cost**, **Pass rate**, and **Pass Rate Trend** read **—** until the evaluation has scored something. The trigger and the sample rate are not columns of this list. They are on the evaluation's own page."
         }
       ]
     },
     {
       "type": "markdown",
-      "content": "You built and saved your first evaluation. It is enabled, it runs after each turn on all agent traffic at a 100% sample rate, and it scores every answer with your regex evaluator from now on. Later guides open this evaluation by its ID, `learning.first_evaluation`, and change one thing at a time."
+      "content": "You built and saved your first evaluation. It is enabled, it runs after each turn on all agent traffic at a 100% sample rate, and it scores every answer with your regex evaluator from now on. Later guides open this evaluation by its ID, **learning.first_evaluation**, and change one thing at a time."
     },
     {
       "type": "markdown",
-      "content": "No **New evaluation** on the page? Check these in order:\n\n1. You are on **Evaluations**, not **Guards** or **Reviews**. The tabs sit under the page title.\n2. Your role on the stack. Creating an evaluation needs evaluation write permission, which the Agent Observability Admin role has.\n\n**Rule ID** shows an error? Check these in order:\n\n1. The ID uses only letters, digits, `_`, and `.`. Spaces and hyphens are refused.\n2. The field is not empty. **Create evaluation** stays greyed out until it has a valid ID.\n\n**Create and add** does nothing or shows an error? Check these in order:\n\n1. **Evaluator ID** is filled in and no evaluator in your library has the same ID. The form says so under the field.\n2. **Pattern** is not empty and compiles. The form shows the error under the field.\n\n**Create evaluation** stays greyed out? Check these in order:\n\n1. **Rule ID** is filled in with letters, digits, `_`, or `.` only.\n2. At least one evaluator is attached under **What to evaluate**.\n\nNo `learning.first_evaluation` row in **Evaluations**? Clear the **Evaluator**, **Agent**, and **Evaluator kind** filters above the list."
+      "content": "No **New evaluation** on the page? Check these in order:\n\n1. You are on **Evaluations**, not **Guards** or **Reviews**. The tabs sit under the page title.\n2. Your role on the stack. Creating an evaluation needs evaluation write permission, which the Agent Observability Admin role has.\n\n**Rule ID** shows an error? Check these in order:\n\n1. The ID uses only letters, digits, underscores, and periods. Spaces and hyphens are refused.\n2. The ID is not already in use. If you ran this guide before, **learning.first_evaluation** exists. Open it from the list instead of creating it again, or delete it first.\n\n**Create and add** says the evaluator ID already exists? You created **answer.has_three_words** in an earlier run. Click **Use existing evaluator** instead, pick it in the list, and click **Add to evaluation**.\n2. The field is not empty. **Create evaluation** stays greyed out until it has a valid ID.\n\n**Create and add** does nothing or shows an error? Check these in order:\n\n1. **Evaluator ID** is filled in and no evaluator in your library has the same ID. The form says so under the field.\n2. **Pattern** is not empty and compiles. The form shows the error under the field.\n\n**Create evaluation** stays greyed out? Check these in order:\n\n1. **Rule ID** is filled in with letters, digits, **_**, or **.** only.\n2. At least one evaluator is attached under **What to evaluate**.\n\nNo **learning.first_evaluation** row in **Evaluations**? Clear the **Evaluator**, **Agent**, and **Evaluator kind** filters above the list."
     }
   ]
 }

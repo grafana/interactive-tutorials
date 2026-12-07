@@ -5,7 +5,7 @@
   "blocks": [
     {
       "type": "markdown",
-      "content": "This guide adds an action to the evaluation you built. An action adds a conversation to a collection when the verdicts on it meet a condition. You create the collection as you go, choose the condition **When fails**, and save. From then on, every conversation with a failing verdict gathers in that collection."
+      "content": "This guide adds an action to the evaluation you built. An action adds a conversation to a collection when the verdicts on it meet a condition. You create the collection as you go, choose the condition **When fails**, and save. From then on, every conversation with a failing verdict gathers in that collection. Editing an evaluation needs evaluation write permission, which the Agent Observability Admin role has."
     },
     {
       "type": "markdown",
@@ -21,15 +21,19 @@
           "type": "interactive",
           "action": "navigate",
           "reftarget": "/a/grafana-agento11y-app/evaluation",
-          "content": "Go to **Observability** > **Agent** > **Evaluations**.\n\nThe list holds `sigil.demo.quality_rule` and your `learning.first_evaluation`.",
-          "verify": "on-page:/a/grafana-agento11y-app/evaluation"
+          "content": "Go to **Observability** > **Agent** > **Evaluations**.\n\nThe list holds **sigil.demo.quality_rule** and your **learning.first_evaluation**.",
+          "verify": "on-page:/a/grafana-agento11y-app/evaluation",
+          "requirements": [
+            "plugin-enabled:grafana-agento11y-app"
+          ]
         },
         {
           "type": "interactive",
           "action": "navigate",
           "reftarget": "/a/grafana-agento11y-app/evaluation/evaluations/learning.first_evaluation",
-          "content": "Open `learning.first_evaluation`. Click its row in the list.\n\nThe evaluation's own page opens, with the badge **Enabled** and the line **100% sample · 1 evaluator** under the name.",
-          "verify": "on-page:/a/grafana-agento11y-app/evaluation/evaluations/learning.first_evaluation"
+          "content": "Open **learning.first_evaluation**. Click its row in the list.\n\nThe evaluation's own page opens, with the badge **Enabled** and the line **100% sample · 1 evaluator** under the name.",
+          "verify": "on-page:/a/grafana-agento11y-app/evaluation/evaluations/learning.first_evaluation",
+          "hint": "No **learning.first_evaluation** in the list? Complete the guide Build your first evaluation first."
         },
         {
           "type": "interactive",
@@ -42,9 +46,13 @@
           ],
           "verify": "on-page:/a/grafana-agento11y-app/evaluation/evaluations/learning.first_evaluation/configure",
           "skippable": true,
-          "hint": "No **Edit evaluation** button, only **View evaluation**? Editing needs evaluation write permission, which the Agent Observability Admin role has."
+          "hint": "No **Edit evaluation**, only **View evaluation**? Editing needs evaluation write permission, which the Agent Observability Admin role has."
         }
       ]
+    },
+    {
+      "type": "markdown",
+      "content": "The builder is open on your evaluation."
     },
     {
       "type": "markdown",
@@ -76,7 +84,9 @@
           "requirements": [
             "on-page:/a/grafana-agento11y-app/evaluation/evaluations/learning.first_evaluation/configure",
             "exists-reftarget"
-          ]
+          ],
+          "skippable": true,
+          "hint": "No **Add action**? You are not in the builder, which needs evaluation write permission. Read this section and skip its steps. A **New action** card already there? You added it in an earlier run. Leave it and skip to Confirm the action."
         },
         {
           "type": "interactive",
@@ -130,6 +140,10 @@
     },
     {
       "type": "markdown",
+      "content": "The action is saved with the evaluation."
+    },
+    {
+      "type": "markdown",
       "content": "Confirm the action is attached."
     },
     {
@@ -142,7 +156,7 @@
           "type": "interactive",
           "action": "navigate",
           "reftarget": "/a/grafana-agento11y-app/evaluation/evaluations/learning.first_evaluation",
-          "content": "Open the evaluation's own page. Go to **Observability** > **Agent** > **Evaluations** and click the row `learning.first_evaluation`.\n\nThe line under the name now ends in **· 1 action**. The action is stored with the evaluation and fires on the next failing verdict. It collects nothing from conversations that were already on your stack.",
+          "content": "Open the evaluation's own page. Go to **Observability** > **Agent** > **Evaluations** and click the row **learning.first_evaluation**.\n\nThe line under the name now ends in **· 1 action**. The action is stored with the evaluation and fires on the next failing verdict. It collects nothing from conversations that were already on your stack.",
           "verify": "on-page:/a/grafana-agento11y-app/evaluation/evaluations/learning.first_evaluation"
         },
         {
@@ -154,7 +168,9 @@
             "on-page:/a/grafana-agento11y-app/evaluation/evaluations/learning.first_evaluation",
             "exists-reftarget"
           ],
-          "doIt": false
+          "doIt": false,
+          "skippable": true,
+          "hint": "No **Edit evaluation**, only **View evaluation**? Editing needs evaluation write permission. Skip this step."
         }
       ]
     },

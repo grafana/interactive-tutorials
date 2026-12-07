@@ -5,7 +5,7 @@
   "blocks": [
     {
       "type": "markdown",
-      "content": "This guide starts on your machine and ends in Grafana Cloud. Your evaluation has scored nothing yet, because scoring starts on traffic that arrives after the evaluation exists. You run the sample from the Introduction to Agent Observability journey again, so your evaluation scores its one answer. The answer is the single word `Hello`, which fails the three-word regex, so your action adds the conversation to the collection **Failing answers**. You open it there and override the score with a note."
+      "content": "This guide starts on your machine and ends in Grafana Cloud. Your evaluation has scored nothing yet, because scoring starts on traffic that arrives after the evaluation exists. You run the sample from the Introduction to Agent Observability journey again, so your evaluation scores its one answer. The answer is the single word **Hello**, which fails the three-word regex, so your action adds the conversation to the collection **Failing answers**. You open it there and override the score with a note."
     },
     {
       "type": "markdown",
@@ -19,17 +19,21 @@
       "blocks": [
         {
           "type": "markdown",
-          "content": "Open the shell where you set the `AGENTO11Y_` variables in the Introduction to Agent Observability journey.\n\nIf that shell is gone, set the five variables again as that journey's Set the environment variables milestone shows, including the token."
+          "content": "Open the shell where you set the **AGENTO11Y_** variables in the Introduction to Agent Observability journey.\n\nIf that shell is gone, set the five variables again as that journey's Set the environment variables milestone shows, including the token."
         },
         {
           "type": "markdown",
-          "content": "Run the sample file again from that shell, the same way you ran it in that journey.\n\nIt records one more generation on conversation `conv-1` with the assistant message `Hello`. No LLM provider is called."
+          "content": "Run the sample file again from that shell, the same way you ran it in that journey.\n\nIt records one more generation on conversation **conv-1** with the assistant message **Hello**. No LLM provider is called."
         },
         {
           "type": "markdown",
-          "content": "Wait a minute. The generation reaches Agent Observability within seconds, and the evaluation scores it shortly after. The action then adds `conv-1` to **Failing answers**."
+          "content": "Wait a minute. The generation reaches Agent Observability within seconds, and the evaluation scores it shortly after. The action then adds **conv-1** to **Failing answers**."
         }
       ]
+    },
+    {
+      "type": "markdown",
+      "content": "The sample has sent one more generation."
     },
     {
       "type": "markdown",
@@ -46,13 +50,19 @@
           "action": "navigate",
           "reftarget": "/a/grafana-agento11y-app/conversations?tab=saved",
           "content": "Go to **Observability** > **Agent** > **Conversations** and open the **Saved** tab.\n\nSaved conversations and collections live here.",
-          "verify": "on-page:/a/grafana-agento11y-app/conversations"
+          "verify": "on-page:/a/grafana-agento11y-app/conversations",
+          "objectives": [
+            "on-page:/a/grafana-agento11y-app/conversations"
+          ],
+          "requirements": [
+            "plugin-enabled:grafana-agento11y-app"
+          ]
         },
         {
           "type": "interactive",
           "action": "highlight",
           "reftarget": "[aria-label='filter by collection']",
-          "content": "Set the **Collection** filter to **Failing answers**.\n\nThe list narrows to the conversations your action collected. One row, `conv-1`, is there. If it is not yet, wait a few seconds and reload.",
+          "content": "Set the **Collection** filter to **Failing answers**.\n\nThe list narrows to the conversations your action collected. One row, **conv-1**, is there. If it is not yet, wait a few seconds and reload.",
           "requirements": [
             "on-page:/a/grafana-agento11y-app/conversations",
             "exists-reftarget"
@@ -62,9 +72,13 @@
         },
         {
           "type": "markdown",
-          "content": "Click the `conv-1` row.\n\nThe detail view opens on **Flow**. The newest assistant message, `Hello`, carries a red score chip reading **regex_match: false**. That is your evaluation's score on this answer, and the header counts it as one failed evaluation."
+          "content": "Click the **conv-1** row.\n\nThe detail view opens on **Flow**. The newest assistant message, **Hello**, carries a red score chip reading **regex_match: false**. That is your evaluation's score on this answer, and the header counts it as one failed evaluation."
         }
       ]
+    },
+    {
+      "type": "markdown",
+      "content": "The collected conversation is open."
     },
     {
       "type": "markdown",
@@ -79,22 +93,24 @@
         {
           "type": "interactive",
           "action": "highlight",
-          "reftarget": "button[aria-label^='Failed evaluation: regex_match']",
-          "content": "Click the **regex_match: false** chip on the `Hello` message.\n\nThe **Annotations** drawer opens on **Override score**. At the top it shows **Original score** `false` and **Original outcome** **Failed**, the values your evaluation recorded.",
+          "reftarget": "button[aria-label^='Failed evaluation:']",
+          "content": "Click the **regex_match: false** chip on the **Hello** message.\n\nThe **Annotations** drawer opens on **Override score**. At the top it shows **Original score** **false** and **Original outcome** **Failed**, the values your evaluation recorded.",
           "requirements": [
             "on-page:/a/grafana-agento11y-app/conversations",
             "exists-reftarget"
           ],
           "doIt": false,
-          "authorNote": "Live check: the chip is a button with aria-label `Failed evaluation: regex_match false` (ChatThread.tsx:505, 551-553 on origin/main 2026-12-04). It opens the Annotations drawer at the override editor (AnnotationPanel.tsx:505-530)."
+          "authorNote": "Live check: the chip is a button with aria-label `Failed evaluation: regex_match false` (ChatThread.tsx:505, 551-553 on origin/main 2026-12-04). It opens the Annotations drawer at the override editor (AnnotationPanel.tsx:505-530).",
+          "skippable": true,
+          "hint": "No red chip? Open the **conv-1** row first. A chip with a person icon means the score was already overridden in an earlier run. Skip this step and read the drawer."
         },
         {
           "type": "markdown",
-          "content": "Under **Outcome**, choose **Passed**. Leave **Score value** at **False**.\n\nOnly the fields you change are overridden. The answer `Hello` has one word, so the regex result stays a true record. The outcome is what you are correcting, and the raw score is kept beside it."
+          "content": "Under **Outcome**, choose **Passed**. Leave **Score value** at **False**.\n\nOnly the fields you change are overridden. The answer **Hello** has one word, so the regex result stays a true record. The outcome is what you are correcting, and the raw score is kept beside it."
         },
         {
           "type": "markdown",
-          "content": "Type a reason in **Reason (optional)**, such as `Sample answer, reviewed by hand`.\n\nThe reason is stored with the override and shown to anyone who opens this score."
+          "content": "Type a reason in **Reason (optional)**, such as **Sample answer, reviewed by hand**.\n\nThe reason is stored with the override and shown to anyone who opens this score."
         },
         {
           "type": "interactive",
@@ -105,7 +121,9 @@
             "on-page:/a/grafana-agento11y-app/conversations",
             "exists-reftarget"
           ],
-          "doIt": false
+          "doIt": false,
+          "skippable": true,
+          "hint": "No **Save override**, or the control is greyed out? Overriding needs evaluation write permission, which the Agent Observability Admin role has. If the drawer has closed, click the chip again."
         }
       ]
     },
@@ -115,7 +133,7 @@
     },
     {
       "type": "markdown",
-      "content": "No `conv-1` row under **Failing answers**? Check these in order:\n\n1. The sample ran without an error and the shell had the five `AGENTO11Y_` variables. Open **Conversations** without the **Saved** tab and widen the time range to the last 15 minutes. If `conv-1` has no new generation, the run did not reach the stack.\n2. The evaluation scored the generation. Open `conv-1` and look for a score chip on the newest `Hello` message. Scoring takes a moment after the generation arrives.\n3. The action is attached. Open **Evaluations** > `learning.first_evaluation`. The line under the name ends in **· 1 action**.\n\nNo **Save override** button, only the original values? Overriding a score needs evaluation write permission, which the Agent Observability Admin role has."
+      "content": "No **conv-1** row under **Failing answers**? Check these in order:\n\n1. The sample ran without an error and the shell had the five **AGENTO11Y_** variables. Open **Conversations** without the **Saved** tab and widen the time range to the last 15 minutes. If **conv-1** has no new generation, the run did not reach the stack.\n2. The evaluation scored the generation. Open **conv-1** and look for a score chip on the newest **Hello** message. Scoring takes a moment after the generation arrives.\n3. The action is attached. Open **Evaluations** > **learning.first_evaluation**. The line under the name ends in **· 1 action**.\n\nNo **Save override** button, only the original values? Overriding a score needs evaluation write permission, which the Agent Observability Admin role has."
     }
   ]
 }
