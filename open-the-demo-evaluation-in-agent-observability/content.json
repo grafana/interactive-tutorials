@@ -21,7 +21,7 @@
           "type": "interactive",
           "action": "navigate",
           "reftarget": "/a/grafana-agento11y-app/evaluation",
-          "content": "Go to **Observability** > **Agent** > **Evaluations**.\n\nThe list has one row, **sigil.demo.quality_rule**. Its **Matcher** column names the five demo agents it tests, and its **Evaluators** column names **sigil.demo.response_quality**.",
+          "content": "Go to **Observability** > **Agent** > **Evaluations**.",
           "verify": "on-page:/a/grafana-agento11y-app/evaluation",
           "requirements": [
             "plugin-enabled:grafana-agento11y-app"
@@ -29,10 +29,36 @@
         },
         {
           "type": "interactive",
+          "action": "highlight",
+          "reftarget": "tr:contains('sigil.demo.quality_rule')",
+          "content": "Find the row **sigil.demo.quality_rule**. Its **Matcher** column names the five demo agents it tests, and its **Evaluators** column names **sigil.demo.response_quality**.",
+          "doIt": false,
+          "skippable": true,
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation",
+            "exists-reftarget"
+          ],
+          "authorNote": "Live probe 2026-12-07: one tr contains the evaluation ID; the cell is a link to its detail page."
+        },
+        {
+          "type": "interactive",
           "action": "navigate",
           "reftarget": "/a/grafana-agento11y-app/evaluation/evaluations/sigil.demo.quality_rule?from=now-29d&to=now",
-          "content": "Open **sigil.demo.quality_rule**.\n\nRead the header under its name. **Enabled** says it is running. **agent:** lists the five demo agents whose answers it tests. **100% sample** means every one of their answers is tested, not a share. **1 evaluator** is the test it runs.",
+          "content": "Open **sigil.demo.quality_rule**.",
           "verify": "on-page:/a/grafana-agento11y-app/evaluation/evaluations/sigil.demo.quality_rule"
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "span:contains('100% sample')",
+          "content": "Read the header under the evaluation's name. **Enabled** means it is running. **agent:** lists the five demo agents whose answers it tests. **100% sample** means every one of their answers is tested, not a share. **1 evaluator** is the test it runs.",
+          "doIt": false,
+          "skippable": true,
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/evaluations/sigil.demo.quality_rule",
+            "exists-reftarget"
+          ],
+          "authorNote": "Live probe 2026-12-07: the header badges are plain spans with hashed classes; '· 100% sample' is the one stable text in the row, so the outline lands on the sample badge in the middle of the header."
         },
         {
           "type": "markdown",
@@ -65,10 +91,23 @@
           "type": "interactive",
           "action": "navigate",
           "reftarget": "/a/grafana-agento11y-app/evaluation/evaluators/sigil.demo.response_quality/edit",
-          "content": "Open **sigil.demo.response_quality**.\n\nThe evaluator opens in its editor. Under **Conditions**, **All of** holds two conditions. **Agent response is not empty**, and **Agent response length is at least** 80. Under **Output**, the evaluator returns **true** or **false**, and **Passing result** is **true**.\n\nDo not change anything. When you have read it, click **Cancel**.",
+          "content": "Open **sigil.demo.response_quality**.\n\nThe evaluator opens in its editor.",
           "verify": "on-page:/a/grafana-agento11y-app/evaluation/evaluators/sigil.demo.response_quality",
           "skippable": true,
-          "hint": "The editor does not open? Opening an evaluator needs evaluation or guards write permission, which the Agent Observability Admin role has. Read the conditions in the step above and skip this step."
+          "hint": "The editor does not open? Opening an evaluator needs evaluation or guards write permission, which the Agent Observability Admin role has. Read the conditions in the next step and skip both."
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "div[data-testid='rule-group']",
+          "content": "Read the **Conditions** block. **All of** holds two conditions. **Agent response is not empty**, and **Agent response length is at least** 80. Under **Output**, the evaluator returns **true** or **false**, and **Passing result** is **true**.\n\nDo not change anything. When you have read it, click **Cancel**.",
+          "doIt": false,
+          "skippable": true,
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/evaluators/sigil.demo.response_quality",
+            "exists-reftarget"
+          ],
+          "authorNote": "Live probe 2026-12-07: the heuristic builder's condition group is div[data-testid='rule-group'] (title 'Query builder'); each condition is div[data-testid='rule']."
         }
       ]
     },
