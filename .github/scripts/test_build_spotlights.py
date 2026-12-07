@@ -16,11 +16,17 @@ class TeamFilesTest(unittest.TestCase):
             (root / "a.json").write_text(json.dumps([first]))
             (root / "b.json").write_text(json.dumps([second]))
             self.assertEqual(build(root, catalog), {"schemaVersion": 1, "spotlights": [first, second]})
-            for overrides in ({"path": "/b/"}, {"path": "/a/./"}, {"path": "/a/../b"}, {"guides": ["missing"]}, {"schedule": {"startDate": "tomorrow"}}):
+            for overrides in ({"path": "/b/"}, {"path": "/a/./"}, {"path": "/a/../b"}, {"guides": ["missing"]}, {"schedule": {"startDate": "tomorrow"}},
+                              {"popOut": "yes"}, {"popOutVersion": 2}, {"popOut": False, "popOutVersion": 2},
+                              {"popOut": True, "popOutVersion": 0}, {"popOut": True, "popOutVersion": True}, {"popOut": True, "popOutVersion": 1.5}):
                 with self.subTest(overrides=overrides):
                     (root / "b.json").write_text(json.dumps([second | overrides]))
                     with self.assertRaises(ValueError):
                         build(root, catalog)
+            for overrides in ({"popOut": False}, {"popOut": True}, {"popOut": True, "popOutVersion": 3}):
+                with self.subTest(overrides=overrides):
+                    (root / "b.json").write_text(json.dumps([second | overrides]))
+                    self.assertEqual(build(root, catalog)["spotlights"], [first, second | overrides])
             (root / "b.json").unlink()
             self.assertEqual(build(root, catalog)["spotlights"], [first])
 

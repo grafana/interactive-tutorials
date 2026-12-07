@@ -21,6 +21,15 @@ Use `additionalPaths` for other exact Grafana pages and an optional `schedule`
 with inclusive UTC `startDate` and/or `endDate` in YYYY-MM-DD format. Removing
 an object retires it after CDN publication and the next recommender reload.
 
+Set `"popOut": true` to open the sidebar automatically the first time a user
+lands on one of the spotlight's pages. It is off by default and each browser
+sees it once. To show it again, for example after changing the guides, add or
+increase `popOutVersion`:
+
+```json
+{ "popOut": true, "popOutVersion": 2 }
+```
+
 PR validation checks package IDs and page ownership. The deploy job combines
 the reviewed files into `packages/spotlights.json` beside `repository.json`.
 Only the aggregate is published. See the [spotlight reference](../docs/spotlight-reference.md) for ownership, validation and the CDN contract.
