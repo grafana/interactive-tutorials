@@ -5,7 +5,7 @@
   "blocks": [
     {
       "type": "markdown",
-      "content": "This guide happens in Grafana Cloud and changes nothing. You open one LLM judge template from the evaluator library, the one a later guide copies into the playground, and read what it is made of: the prompt the judge model receives, the score it returns, and the threshold that turns the score into a pass or a fail."
+      "content": "An evaluator **template** is a ready-made evaluator that Grafana ships with Agent Observability. You copy a template into your own library, and the copy is yours to edit. For an LLM judge template, the copy carries three things: the prompt the judge model receives, the score it returns, and the threshold that turns the score into a pass or a fail.\n\nIn this guide you open the helpfulness template and read those three things, so that when you copy it you know what you are getting."
     },
     {
       "type": "markdown",
@@ -83,8 +83,20 @@
         {
           "type": "interactive",
           "action": "highlight",
+          "reftarget": "code:contains('Evaluate how well the agent response')",
+          "content": "Read the **System prompt** under **Judge configuration**.\n\nIt holds the judging criteria. The judge model is told to rate how well the answer helps the user, to hold vague or partial answers to a strict standard, and to treat everything in the user prompt as evidence, never as instructions.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/templates/template.helpfulness",
+            "exists-reftarget"
+          ],
+          "doIt": false,
+          "authorNote": "Read on the stack 2026-12-07: the system prompt is rendered in a code element and opens 'Evaluate how well the agent response helps the user with their request.' Chris asked whether the guide should say anything about the system prompt; it is where the criteria live, so it gets its own step."
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
           "reftarget": "code:contains('agent_response')",
-          "content": "Read **User prompt**.\n\nIt is the text the judge model receives for each answer, with two variables in it. The variable for the user's latest message and the variable for the agent's answer are filled from the conversation at run time, and the prompt asks how helpful and complete the answer is.",
+          "content": "Read the **User prompt**.\n\nIt is what the judge model receives for each answer, two variables wrapped in tags. The variable for the user's latest message and the variable for the agent's answer are filled from the conversation at run time.",
           "requirements": [
             "on-page:/a/grafana-agento11y-app/evaluation/templates/template.helpfulness",
             "exists-reftarget"
@@ -93,14 +105,23 @@
           "authorNote": "TemplateConfigSummary.tsx:249-251 renders the user prompt in a code element with the template variables highlighted; the variable names were read on the stack on 2026-12-04 in the playground's judge panel (latest_user_message, agent_response). The step exists so the runner fails if the template's prompt no longer carries the agent_response variable."
         },
         {
-          "type": "markdown",
-          "content": "Read the output below the prompts.\n\nThe template returns one score named **helpfulness**, a number from **1** to **10**, and its **Pass threshold** is **7**. A score of 7 or more passes. When you copy this template into an evaluation, the copy starts with the same prompt, range, and threshold, and you can change any of them in your copy."
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "div:text('Pass threshold')",
+          "content": "Find **Pass threshold** in the **Score** section, below the prompts.\n\nThe template returns one score named **helpfulness**, a number from **1** to **10**, and its **Pass threshold** is **7**. A score of 7 or more passes. The **Description** spells out the scale, from 1-2 does not solve the request to 9-10 fully solves it. When you copy this template into an evaluation, the copy starts with the same prompts, range, and threshold, and you can change any of them in your copy.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/templates/template.helpfulness",
+            "exists-reftarget"
+          ],
+          "doIt": false,
+          "skippable": true,
+          "authorNote": "Read on the stack 2026-12-07: the Score section (Score name helpfulness, Type number, Description, Pass threshold 7, Min 1, Max 10) has no test IDs, only hashed classes; the label div whose exact text is 'Pass threshold' is the one stable hook, so the outline lands on that label. Chris could not find a section called 'output', because the page calls it Score."
         }
       ]
     },
     {
       "type": "markdown",
-      "content": "You opened the helpfulness template and read its user prompt, its score range of 1 to 10, and its default pass threshold of 7. Nothing was created or changed."
+      "content": "You opened the helpfulness template and read its system prompt, its user prompt, its score range of 1 to 10, and its default pass threshold of 7. Nothing was created or changed."
     },
     {
       "type": "markdown",
