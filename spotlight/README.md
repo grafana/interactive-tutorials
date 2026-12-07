@@ -30,12 +30,11 @@ increase `popOutVersion`:
 { "popOut": true, "popOutVersion": 2 }
 ```
 
-Add `popOutCohorts` to open the sidebar only for users in at least one of the
-listed cohorts. Everyone still sees the spotlight guides once they open the
-sidebar themselves.
+Add `cohorts` to show a spotlight only to users in at least one of the listed
+cohorts. Everyone else sees neither its guides nor its pop-out.
 
 ```json
-{ "popOut": true, "popOutCohorts": ["new-user"] }
+{ "cohorts": ["new-user"], "popOut": true }
 ```
 
 PR validation checks package IDs and page ownership. The deploy job combines

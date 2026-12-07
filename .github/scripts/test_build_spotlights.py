@@ -19,16 +19,14 @@ class TeamFilesTest(unittest.TestCase):
             for overrides in ({"path": "/b/"}, {"path": "/a/./"}, {"path": "/a/../b"}, {"guides": ["missing"]}, {"schedule": {"startDate": "tomorrow"}},
                               {"popOut": "yes"}, {"popOutVersion": 2}, {"popOut": False, "popOutVersion": 2},
                               {"popOut": True, "popOutVersion": 0}, {"popOut": True, "popOutVersion": True}, {"popOut": True, "popOutVersion": 1.5},
-                              {"popOutCohorts": ["a"]}, {"popOut": False, "popOutCohorts": ["a"]}, {"popOut": True, "popOutCohorts": []},
-                              {"popOut": True, "popOutCohorts": "a"}, {"popOut": True, "popOutCohorts": ["a", "a"]},
-                              {"popOut": True, "popOutCohorts": [" a"]}, {"popOut": True, "popOutCohorts": [""]},
-                              {"popOut": True, "popOutCohorts": [1]}, {"popOut": True, "popOutCohorts": [str(n) for n in range(21)]}):
+                              {"cohorts": []}, {"cohorts": "a"}, {"cohorts": ["a", "a"]}, {"cohorts": [" a"]}, {"cohorts": [""]},
+                              {"cohorts": [1]}, {"cohorts": [str(n) for n in range(21)]}):
                 with self.subTest(overrides=overrides):
                     (root / "b.json").write_text(json.dumps([second | overrides]))
                     with self.assertRaises(ValueError):
                         build(root, catalog)
             for overrides in ({"popOut": False}, {"popOut": True}, {"popOut": True, "popOutVersion": 3},
-                              {"popOut": True, "popOutCohorts": ["new-user", "k8s"]}):
+                              {"cohorts": ["new-user"]}, {"popOut": True, "cohorts": ["new-user", "k8s"]}):
                 with self.subTest(overrides=overrides):
                     (root / "b.json").write_text(json.dumps([second | overrides]))
                     self.assertEqual(build(root, catalog)["spotlights"], [first, second | overrides])
@@ -54,7 +52,7 @@ class TeamFilesTest(unittest.TestCase):
     def test_schema_ties_version_to_pop_out(self):
         schema = json.loads((Path(__file__).parents[2] / "docs/spotlight-index-v1.schema.json").read_text())
         spotlight = schema["$defs"]["spotlight"]
-        self.assertEqual(spotlight["if"], {"anyOf": [{"required": ["popOutVersion"]}, {"required": ["popOutCohorts"]}]})
+        self.assertEqual(spotlight["if"], {"required": ["popOutVersion"]})
         self.assertEqual(spotlight["then"], {"required": ["popOut"], "properties": {"popOut": {"const": True}}})
 
     def test_expired_claim_warns(self):
