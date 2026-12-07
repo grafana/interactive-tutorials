@@ -36,32 +36,56 @@
           "whenTrue": [
             {
               "type": "conditional",
-              "id": "synthetics-key-configured",
+              "id": "synthetics-key-slot-available",
               "conditions": [
                 "exists-reftarget"
               ],
-              "reftarget": "main section span:first-child:text('Synthetics')",
+              "reftarget": "[data-testid='synthetics-attribution-configure']",
               "whenTrue": [
                 {
-                  "type": "markdown",
-                  "content": "A Synthetics attribution key is already configured. Continue to label your check."
+                  "type": "conditional",
+                  "id": "synthetics-key-configured",
+                  "conditions": [
+                    "exists-reftarget"
+                  ],
+                  "reftarget": "section:has([data-testid='synthetics-attribution-configure']) h4",
+                  "whenTrue": [
+                    {
+                      "type": "markdown",
+                      "content": "A Synthetics attribution key is already configured. Continue to label your check."
+                    }
+                  ],
+                  "whenFalse": [
+                    {
+                      "type": "guided",
+                      "id": "configure-attribution-key",
+                      "content": "Create an attribution key named `team`. Click each highlighted control when prompted. You have up to **10 minutes per step**.",
+                      "stepTimeout": 600000,
+                      "requirements": [
+                        "on-page:/a/grafana-cmab-app/settings",
+                        "has-permission:grafana-cmab-app.costattribution:write"
+                      ],
+                      "skippable": true,
+                      "steps": [
+                        {
+                          "action": "button",
+                          "reftarget": "[data-testid='synthetics-attribution-configure']",
+                          "description": "Click **Configure an attribution label** to add a key for Synthetics."
+                        },
+                        {
+                          "action": "highlight",
+                          "reftarget": "[data-testid='synthetics-attribution-label-save'], [role='dialog'] button:not([aria-label]):not([data-testid])",
+                          "description": "Enter `team` in the label field and select it from the list, then click **Save Synthetics Label**."
+                        }
+                      ]
+                    }
+                  ]
                 }
               ],
               "whenFalse": [
                 {
-                  "type": "interactive",
-                  "id": "configure-attribution-key",
-                  "content": "Create an attribution key: enter `team` and choose **Save Synthetics Label**.",
-                  "requirements": [
-                    "exists-reftarget",
-                    "on-page:/a/grafana-cmab-app/settings",
-                    "has-permission:grafana-cmab-app.costattribution:write"
-                  ],
-                  "action": "highlight",
-                  "reftarget": "[data-testid='synthetics-attribution-configure']",
-                  "doIt": false,
-                  "showMe": true,
-                  "tooltip": "Add a key to group costs by team."
+                  "type": "markdown",
+                  "content": "Synthetics attribution keys are already configured. Continue to label your check."
                 }
               ]
             }
@@ -185,16 +209,12 @@
               "content": "Open the check’s **Labels** tab to enter its attribution value."
             }
           ]
-        },
-        {
-          "type": "markdown",
-          "content": "After saving, reopen the check and its **Labels** tab to confirm the attribution value was saved."
         }
       ]
     },
     {
       "type": "markdown",
-      "content": "New usage is attributed using the check’s saved value; historical usage is not backfilled."
+      "content": "Reopen the check’s **Labels** tab to confirm the saved value. New usage is attributed using that value; historical usage is not backfilled."
     }
   ]
 }

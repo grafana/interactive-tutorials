@@ -84,26 +84,27 @@
                 "exists-reftarget"
               ],
               "reftarget": "[data-testid='knowledgeGraph service-name']",
-              "whenTrue": [
-                {
-                  "type": "markdown",
-                  "content": "Review the service connection below."
-                }
-              ],
+              "whenTrue": [],
               "whenFalse": [
                 {
-                  "type": "interactive",
+                  "type": "multistep",
                   "id": "add-service-connection",
-                  "content": "Add a service: choose **Add connection → Service**.",
+                  "content": "Add a service connection: choose **Add connection → Service**.",
                   "requirements": [
-                    "exists-reftarget",
                     "on-page:/a/grafana-synthetic-monitoring-app/checks"
                   ],
-                  "action": "highlight",
-                  "reftarget": "[data-testid='knowledgeGraph add-connection']",
-                  "doIt": false,
-                  "showMe": true,
-                  "tooltip": "Choose the service connection type."
+                  "steps": [
+                    {
+                      "action": "button",
+                      "reftarget": "[data-testid='knowledgeGraph add-connection']",
+                      "tooltip": "Open the connection types."
+                    },
+                    {
+                      "action": "button",
+                      "reftarget": "[data-testid='knowledgeGraph add-service']",
+                      "tooltip": "Choose the service connection type."
+                    }
+                  ]
                 }
               ]
             }
@@ -174,28 +175,49 @@
           ]
         },
         {
-          "type": "interactive",
-          "action": "highlight",
-          "reftarget": "[data-testid=\"connected-services-section\"]",
-          "content": "Inspect **Connected entities** for the service and namespace you saved. Allow a few minutes, then refresh if needed.",
-          "tooltip": "Confirm that the displayed relationship matches the service this check monitors.",
-          "requirements": [
-            "exists-reftarget",
-            "on-page:/a/grafana-synthetic-monitoring-app/checks"
+          "type": "conditional",
+          "id": "check-dashboard-open",
+          "conditions": [
+            "exists-reftarget"
           ],
-          "doIt": false,
-          "showMe": true
-        },
-        {
-          "type": "markdown",
-          "content": "Check that the graph shows the intended service and namespace. If it stays empty after a few minutes, check your Knowledge Graph integration."
+          "reftarget": "[data-testid='connected-services-section']",
+          "whenTrue": [
+            {
+              "type": "interactive",
+              "action": "highlight",
+              "reftarget": "[data-testid='connected-services-section']",
+              "content": "Inspect **Connected entities** for the service and namespace you saved. A new connection can take a few minutes to appear.",
+              "tooltip": "Confirm that the displayed relationship matches the service this check monitors.",
+              "requirements": [
+                "exists-reftarget",
+                "on-page:/a/grafana-synthetic-monitoring-app/checks"
+              ],
+              "doIt": false,
+              "showMe": true
+            }
+          ],
+          "whenFalse": [
+            {
+              "type": "interactive",
+              "action": "highlight",
+              "reftarget": "a[href*='/a/grafana-synthetic-monitoring-app/checks/']:not([href$='/edit']):not([data-testid])",
+              "content": "Open the check’s dashboard from the breadcrumb.",
+              "tooltip": "The dashboard shows the entities connected to this check.",
+              "requirements": [
+                "exists-reftarget",
+                "on-page:/a/grafana-synthetic-monitoring-app/checks"
+              ],
+              "doIt": true,
+              "showMe": true
+            }
+          ]
         }
       ],
       "autoCollapse": false
     },
     {
       "type": "markdown",
-      "content": "A saved connection identifies the service; **Connected entities** shows whether Knowledge Graph has discovered the relationship."
+      "content": "A saved connection identifies the service; **Connected entities** shows whether Knowledge Graph has discovered the relationship. If it stays empty after a few minutes, check your Knowledge Graph integration."
     }
   ]
 }
