@@ -30,6 +30,13 @@ increase `popOutVersion`:
 { "popOut": true, "popOutVersion": 2 }
 ```
 
+Add `cohorts` to show a spotlight only to users in at least one of the listed
+cohorts. Everyone else sees neither its guides nor its pop-out.
+
+```json
+{ "cohorts": ["new-user"], "popOut": true }
+```
+
 PR validation checks package IDs and page ownership. The deploy job combines
 the reviewed files into `packages/spotlights.json` beside `repository.json`.
 Only the aggregate is published. See the [spotlight reference](../docs/spotlight-reference.md) for ownership, validation and the CDN contract.

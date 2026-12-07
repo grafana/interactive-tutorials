@@ -32,6 +32,17 @@ its index on a timer and browsers cache what they last read. Changing the primar
 fresh pop-out. Lowering the number or setting `popOut` to false never re-opens
 anything.
 
+Optional `cohorts` limits a spotlight to an audience. List 1 to 20 distinct
+cohort names. The recommender shows the spotlight's guides, and opens its
+pop-out when `popOut` is true, only for a user who belongs to at least one
+listed cohort. Everyone else, and anyone whose membership cannot be
+established (signed out, no cohort data, lookup unavailable), sees the page's
+ordinary recommendations and gets no pop-out. A cohort spotlight still
+reserves its pages for every user: another spotlight cannot claim them for
+the remaining audience. Cohort names are not checked against the cohort
+source, so a misspelled name matches nobody. This file is published to a
+public CDN, so treat cohort names as public.
+
 Rebuild the package index from the checkout before validating team files:
 
 ```sh
