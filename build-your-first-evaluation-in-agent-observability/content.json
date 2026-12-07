@@ -103,7 +103,7 @@
         },
         {
           "type": "markdown",
-          "content": "Leave **Matching conditions** as it is.\n\nIt reads **Matches all agent traffic**, and you add no filter.\n\nThe sample from the Introduction to Agent Observability journey sends no agent name, so a filter on agent name would leave it out. Later in this journey you rerun that sample, and its answer has to be scored."
+          "content": "Leave **Matching conditions** as it is.\n\nIt reads **Matches all agent traffic**. With no filter, every agent's answers are scored, including answers from an agent that sends no name, such as the sample from the Introduction to Agent Observability journey."
         },
         {
           "type": "interactive",
@@ -242,31 +242,33 @@
       "autoCollapse": true,
       "blocks": [
         {
-          "type": "interactive",
-          "action": "button",
-          "reftarget": "Create evaluation",
-          "content": "Click **Create evaluation** at the top right of the builder.\n\nIf the button is greyed out, hover over it. The tooltip names the missing setting, such as **Rule ID** or **Evaluators**.",
-          "requirements": [
-            "on-page:/a/grafana-agento11y-app/evaluation/new",
-            "exists-reftarget"
+          "type": "multistep",
+          "id": "create-and-confirm",
+          "content": "Click **Create evaluation** at the top right of the builder, then **Create evaluation** again in the dialog that opens.\n\nThe dialog, **Create this evaluation?**, summarizes what you set. **Rule** reads **learning.first_evaluation**, **Agents** reads **all agents**, **Extra criteria** reads **none**, **Sample rate** reads **100%**, and **Evaluators** reads **answer.has_three_words**. The note above them says scoring starts on new traffic and older generations are not backfilled. After the second click, the evaluation's own page opens.\n\nIf the header button is greyed out, hover over it. The tooltip names the missing setting, such as **Rule ID** or **Evaluators**.",
+          "steps": [
+            {
+              "action": "button",
+              "reftarget": "Create evaluation",
+              "requirements": [
+                "exists-reftarget",
+                "on-page:/a/grafana-agento11y-app/evaluation/new"
+              ],
+              "description": "Click **Create evaluation** in the header."
+            },
+            {
+              "action": "highlight",
+              "reftarget": "[role='dialog'] button:contains('Create evaluation')",
+              "requirements": [
+                "exists-reftarget",
+                "on-page:/a/grafana-agento11y-app/evaluation/new"
+              ],
+              "description": "Click **Create evaluation** in the dialog."
+            }
           ],
-          "authorNote": "Live run 2026-12-04: doIt false (inherited from the path draft) made the runner only highlight the button; the save is a real click."
-        },
-        {
-          "type": "markdown",
-          "content": "Read the summary in **Create this evaluation?** before you confirm.\n\n**Rule** reads **learning.first_evaluation**, **Agents** reads **all agents**, **Extra criteria** reads **none**, **Sample rate** reads **100%**, and **Evaluators** reads **answer.has_three_words**. The note above them says scoring starts on new traffic and older generations are not backfilled."
-        },
-        {
-          "type": "interactive",
-          "action": "highlight",
-          "reftarget": "[role='dialog'] button:contains('Create evaluation')",
-          "content": "Click **Create evaluation** in the dialog.\n\nThe evaluation's own page opens.",
-          "requirements": [
-            "on-page:/a/grafana-agento11y-app/evaluation/new",
-            "exists-reftarget"
+          "objectives": [
+            "on-page:/a/grafana-agento11y-app/evaluation/evaluations/learning.first_evaluation"
           ],
-          "verify": "on-page:/a/grafana-agento11y-app/evaluation/evaluations/learning.first_evaluation",
-          "authorNote": "Live check: the dialog's confirm button shares its text with the header button (CreateConfirmationModal.tsx:87-89, RuleBuilder.tsx:1010-1017), so this step targets the one inside the Grafana Modal (role=dialog) with :contains."
+          "authorNote": "Was two steps with a markdown between. Chris's walkthrough 2026-12-07: the dialog step failed with 'The target element must be visible', because the Grafana Modal closes on an outside click and clicking the Pathfinder sidebar is one. Both clicks now sit in one multistep. The dialog's confirm button shares its text with the header button (CreateConfirmationModal.tsx:87-89, RuleBuilder.tsx:1010-1017), so the second step scopes to role=dialog. The objective marks the step done when the learner clicks both by hand."
         }
       ]
     },
