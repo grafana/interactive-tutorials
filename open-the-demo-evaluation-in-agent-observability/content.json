@@ -87,9 +87,35 @@
         {
           "type": "interactive",
           "action": "navigate",
-          "reftarget": "/a/grafana-agento11y-app/evaluation/evaluators",
-          "content": "Go to **Your Evaluators**.\n\nThe list has one row, **sigil.demo.response_quality**, with the **Demo** badge. Its **Kind** is **Heuristic**, it is used by **1 rule**, and its **Output keys** column reads **response_quality: bool**.",
-          "verify": "on-page:/a/grafana-agento11y-app/evaluation/evaluators"
+          "reftarget": "/a/grafana-agento11y-app/evaluation?from=now-29d&to=now",
+          "content": "Go to **Observability** > **Agent** > **Evaluations**.\n\nYour evaluators have a page of their own, reached from this one.",
+          "verify": "on-page:/a/grafana-agento11y-app/evaluation"
+        },
+        {
+          "type": "multistep",
+          "id": "open-your-evaluators",
+          "content": "Click **More** at the top right, then **View evaluators**.\n\nThe **Your Evaluators** list opens. It has one row, **sigil.demo.response_quality**, with the **Demo** badge. Its **Kind** is **Heuristic**, it is used by **1 rule**, and its **Output keys** column reads **response_quality: bool**.",
+          "steps": [
+            {
+              "action": "highlight",
+              "reftarget": "button:contains('More')",
+              "requirements": [
+                "exists-reftarget",
+                "on-page:/a/grafana-agento11y-app/evaluation"
+              ],
+              "description": "Click **More**."
+            },
+            {
+              "action": "highlight",
+              "reftarget": "button[role='menuitem']:contains('View evaluators')",
+              "requirements": [
+                "exists-reftarget",
+                "on-page:/a/grafana-agento11y-app/evaluation"
+              ],
+              "description": "Click **View evaluators**."
+            }
+          ],
+          "authorNote": "Live probe 2026-12-07 (probe-nav-controls.js): the More menu's items are role=menuitem buttons; a Grafana Dropdown closes on an outside click, so both clicks sit in one multistep."
         },
         {
           "type": "interactive",
@@ -136,9 +162,19 @@
         {
           "type": "interactive",
           "action": "navigate",
-          "reftarget": "/a/grafana-agento11y-app/evaluation/evaluations/sigil.demo.quality_rule?from=now-29d&to=now",
-          "content": "Go back to **sigil.demo.quality_rule**.",
-          "verify": "on-page:/a/grafana-agento11y-app/evaluation/evaluations/sigil.demo.quality_rule"
+          "reftarget": "/a/grafana-agento11y-app/evaluation?from=now-29d&to=now",
+          "content": "Go to **Observability** > **Agent** > **Evaluations**.",
+          "verify": "on-page:/a/grafana-agento11y-app/evaluation"
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "a[href*='sigil.demo.quality_rule']",
+          "content": "Click **sigil.demo.quality_rule** in the **Evaluation** column.\n\nThe evaluation's page opens.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation",
+            "exists-reftarget"
+          ]
         },
         {
           "type": "interactive",

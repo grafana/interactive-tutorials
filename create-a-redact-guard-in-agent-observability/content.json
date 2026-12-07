@@ -20,24 +20,49 @@
         {
           "type": "interactive",
           "action": "navigate",
-          "reftarget": "/a/grafana-agento11y-app/evaluation/guards",
-          "content": "Go to **Observability** > **Agent** > **Evaluations** and open the **Guards** tab.\n\nThe list is empty until you create a guard, and the page offers guard templates below it.",
-          "verify": "on-page:/a/grafana-agento11y-app/evaluation/guards",
+          "reftarget": "/a/grafana-agento11y-app/evaluation",
+          "content": "Go to **Observability** > **Agent** > **Evaluations**.",
+          "verify": "on-page:/a/grafana-agento11y-app/evaluation",
           "requirements": [
             "plugin-enabled:grafana-agento11y-app"
           ]
         },
         {
           "type": "interactive",
-          "action": "navigate",
-          "reftarget": "/a/grafana-agento11y-app/evaluation/guards/new",
-          "content": "Click **New guard** at the top right, then **Create manually** in the menu that opens.\n\nThe builder opens with the title **New guard**. The other two choices, **Use a template** and **Use Assistant**, pre-fill the form; this guide fills it by hand.",
+          "action": "highlight",
+          "reftarget": "a[data-testid='data-testid Tab Guards']",
+          "content": "Open the **Guards** tab.\n\nThe list is empty until you create a guard, and the page offers guard templates below it.",
           "requirements": [
-            "on-page:/a/grafana-agento11y-app/evaluation/guards"
+            "on-page:/a/grafana-agento11y-app/evaluation",
+            "exists-reftarget"
           ],
-          "verify": "on-page:/a/grafana-agento11y-app/evaluation/guards/new",
-          "hint": "No **New guard** button? Creating a guard needs guards write permission, which the Agent Observability Admin role has.",
-          "authorNote": "Live check: New guard is a Dropdown trigger and Create manually is a role=menuitem (EvaluationPage.tsx:142-152, 190-196 on origin/main 2026-12-04). The step navigates to guards/new so a closed menu cannot strand the learner."
+          "authorNote": "Live probe 2026-12-07 (probe-nav-controls.js): the Evaluations page tabs are links with data-testid 'data-testid Tab Guards'; the click opens /evaluation/guards."
+        },
+        {
+          "type": "multistep",
+          "id": "new-guard-create-manually",
+          "content": "Click **New guard** at the top right, then **Create manually** in the menu that opens.\n\nThe builder opens with the title **New guard**. The other two choices, **Use a template** and **Use Assistant**, pre-fill the form; this guide fills it by hand.\n\nNo **New guard** button? Creating a guard needs guards write permission, which the Agent Observability Admin role has.",
+          "steps": [
+            {
+              "action": "highlight",
+              "reftarget": "button:contains('New guard')",
+              "requirements": [
+                "exists-reftarget",
+                "on-page:/a/grafana-agento11y-app/evaluation/guards"
+              ],
+              "description": "Click **New guard**."
+            },
+            {
+              "action": "highlight",
+              "reftarget": "button[role='menuitem']:contains('Create manually')",
+              "requirements": [
+                "exists-reftarget",
+                "on-page:/a/grafana-agento11y-app/evaluation/guards"
+              ],
+              "description": "Click **Create manually**."
+            }
+          ],
+          "authorNote": "New guard is a Dropdown trigger and Create manually a role=menuitem (EvaluationPage.tsx:142-152, 190-196, origin/main 2026-12-04). Live probe 2026-12-07 (probe-nav-controls.js): clicking both opens /evaluation/guards/new. Was a navigate so a closed menu could not strand the learner; the multistep keeps both clicks together."
         }
       ]
     },

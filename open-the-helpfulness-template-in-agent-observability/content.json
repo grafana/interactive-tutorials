@@ -20,13 +20,49 @@
         {
           "type": "interactive",
           "action": "navigate",
-          "reftarget": "/a/grafana-agento11y-app/evaluation/templates/template.helpfulness",
-          "content": "Go to **Observability** > **Agent** > **Evaluations** and open the template **template.helpfulness** from the built-in template library.\n\nThis step opens its page directly.\n\nThe page is titled **Template template.helpfulness**. The badges under the title read **LLM Judge**, **global**, and the version.",
-          "verify": "on-page:/a/grafana-agento11y-app/evaluation/templates/template.helpfulness",
-          "authorNote": "Route from constants.ts buildTemplateRoute: evaluation/templates/<id> (origin/main 2026-12-07). The header and badges are PageHeader title `Template ${template_id}` and three Badges in TemplateDetailPage.tsx:319-325. Product check 2026-11-13 reached template pages from the evaluator list's name links.",
+          "reftarget": "/a/grafana-agento11y-app/evaluation",
+          "content": "Go to **Observability** > **Agent** > **Evaluations**.",
+          "verify": "on-page:/a/grafana-agento11y-app/evaluation",
           "requirements": [
             "plugin-enabled:grafana-agento11y-app"
           ]
+        },
+        {
+          "type": "multistep",
+          "id": "open-the-template-library",
+          "content": "Click **More** at the top right, then **View evaluator templates**.\n\nThe built-in template library opens as a list.",
+          "steps": [
+            {
+              "action": "highlight",
+              "reftarget": "button:contains('More')",
+              "requirements": [
+                "exists-reftarget",
+                "on-page:/a/grafana-agento11y-app/evaluation"
+              ],
+              "description": "Click **More**."
+            },
+            {
+              "action": "highlight",
+              "reftarget": "button[role='menuitem']:contains('View evaluator templates')",
+              "requirements": [
+                "exists-reftarget",
+                "on-page:/a/grafana-agento11y-app/evaluation"
+              ],
+              "description": "Click **View evaluator templates**."
+            }
+          ],
+          "authorNote": "Live probe 2026-12-07 (probe-nav-controls.js): the More menu's items are role=menuitem buttons; a Grafana Dropdown closes on an outside click, so both clicks sit in one multistep."
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "tr:contains('template.helpfulness')",
+          "content": "Click the row **template.helpfulness**.\n\nThe page is titled **Template template.helpfulness**. The badges under the title read **LLM Judge**, **global**, and the version.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/evaluators",
+            "exists-reftarget"
+          ],
+          "authorNote": "Route from constants.ts buildTemplateRoute: evaluation/templates/<id> (origin/main 2026-12-07). Header and badges: TemplateDetailPage.tsx:319-325. Live probe 2026-12-07 (probe-nav-controls.js): View evaluator templates opens /evaluation/evaluators?show_templates=1 and the template is a table row whose name is a span; the row click is checked by the runner (next step requires the template route)."
         }
       ]
     },
