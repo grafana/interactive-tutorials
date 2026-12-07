@@ -15,7 +15,7 @@ TEST_PACKAGES = {"json-guide-demo", "e2e-framework-test"}
 
 
 def validate(item, catalog, members, owners, source):
-    if not isinstance(item, dict) or item.keys() - {"path", "additionalPaths", "heading", "guides", "schedule", "popOut", "popOutVersion"}:
+    if not isinstance(item, dict) or item.keys() - {"path", "additionalPaths", "heading", "guides", "schedule", "popOut", "popOutVersion", "popOutCohorts"}:
         raise ValueError("expected a spotlight object with known fields")
     heading = item.get("heading")
     if not isinstance(heading, str) or not 1 <= len(heading) <= 80 or heading != heading.strip() or any(unicodedata.category(c) == "Cc" for c in heading):
@@ -46,6 +46,15 @@ def validate(item, catalog, members, owners, source):
         raise ValueError("popOutVersion must be a whole number of 1 or more")
     if "popOutVersion" in item and not item.get("popOut", False):
         raise ValueError("popOutVersion needs popOut set to true")
+    if "popOutCohorts" in item:
+        cohorts = item["popOutCohorts"]
+        if not isinstance(cohorts, list) or not 1 <= len(cohorts) <= 20 or len(set(map(str, cohorts))) != len(cohorts):
+            raise ValueError("popOutCohorts must list 1 to 20 distinct cohort names")
+        for cohort in cohorts:
+            if not isinstance(cohort, str) or not 1 <= len(cohort) <= 100 or cohort != cohort.strip() or any(unicodedata.category(c) == "Cc" for c in cohort):
+                raise ValueError(f"invalid cohort name {cohort!r}")
+        if not item.get("popOut", False):
+            raise ValueError("popOutCohorts needs popOut set to true")
     window = item.get("schedule", {})
     if not isinstance(window, dict) or window.keys() - {"startDate", "endDate"}:
         raise ValueError("invalid schedule")

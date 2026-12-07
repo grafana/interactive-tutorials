@@ -92,11 +92,32 @@
           "minimum": 1,
           "default": 1,
           "description": "Increase to open the sidebar again for users who have already seen this pop-out."
+        },
+        "popOutCohorts": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "description": "Only pop out for users in at least one of these cohorts. Omit to pop out for everyone."
         }
       },
       "if": {
-        "required": [
-          "popOutVersion"
+        "anyOf": [
+          {
+            "required": [
+              "popOutVersion"
+            ]
+          },
+          {
+            "required": [
+              "popOutCohorts"
+            ]
+          }
         ]
       },
       "then": {
