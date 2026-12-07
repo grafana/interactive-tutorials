@@ -26,7 +26,9 @@ by the spotlight's primary `path`, so every additional path shares one pop-out.
 Optional `popOutVersion` is a whole number of 1 or more, defaults to 1, and is
 only valid beside `popOut: true`. A browser pops out again whenever the
 published number is higher than the one it remembers, so increase it to
-re-open the sidebar for everyone. Changing the primary `path` also starts a
+re-open the sidebar for everyone. Allow up to about 40 minutes after the
+deploy for the change to reach every open browser: the recommender reloads
+its index on a timer and browsers cache what they last read. Changing the primary `path` also starts a
 fresh pop-out. Lowering the number or setting `popOut` to false never re-opens
 anything.
 
