@@ -28,8 +28,30 @@
           ]
         },
         {
-          "type": "markdown",
-          "content": "Read the **Evals** column, the last column of the list. On a narrow window, scroll the list to the right to see it. Most demo conversations read **100%**. The row **API Rate Limiter** reads **50%** and **1p · 1f**, which is one answer that passed and one that failed."
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "button[aria-label='Sort by Evals']",
+          "content": "Find the **Evals** column, the last column of the list. On a narrow window, scroll the list to the right to see it. Most demo conversations read **100%**.",
+          "doIt": false,
+          "skippable": true,
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/conversations",
+            "exists-reftarget"
+          ],
+          "authorNote": "Live probe 2026-12-07: the column header is a sort button with aria-label 'Sort by Evals'; the th and span carry hashed classes only."
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "tr[aria-label='select conversation sigil.demo.conv.lazy-coding']",
+          "content": "Find the row **API Rate Limiter**. Its **Evals** cell reads **50%** and **1p · 1f**, which is one answer that passed and one that failed.",
+          "doIt": false,
+          "skippable": true,
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/conversations",
+            "exists-reftarget"
+          ],
+          "authorNote": "Live probe 2026-12-07: each list row is a tr with role=button and aria-label 'select conversation <conversation id>'."
         },
         {
           "type": "interactive",
@@ -55,12 +77,30 @@
       "autoCollapse": true,
       "blocks": [
         {
-          "type": "markdown",
-          "content": "Read the conversation header. **Evaluations** shows one pass and one fail for the whole conversation."
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "div[aria-label^='Evaluations:']",
+          "content": "Read **Evaluations** in the conversation header. It shows one pass and one fail for the whole conversation.",
+          "doIt": false,
+          "skippable": true,
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/conversations/sigil.demo.conv.lazy-coding",
+            "exists-reftarget"
+          ],
+          "authorNote": "Live probe 2026-12-07: the header summary is a div with aria-label 'Evaluations: 1 passed, 1 failed, 0 neutral'. The prefix match keeps the step working if the counts are shown differently."
         },
         {
-          "type": "markdown",
-          "content": "Scroll to **Conversation thread** and read **Step 1**. The user asks for a rate limiter design with code. The agent, **sigil.demo.code-reviewer**, answers in two words, *Use Redis.*\n\nUnder the answer, **Evaluations** reads **response quality: false**. That line is the score. It belongs to the answer above it, not to the conversation as a whole."
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "button[aria-label='Failed evaluation: response_quality false']",
+          "content": "Find **response quality: false** under **Step 1** in the **Conversation thread**. In that step the user asks for a rate limiter design with code, and the agent, **sigil.demo.code-reviewer**, answers in two words, *Use Redis.*\n\nThat line is the score. It belongs to the answer above it, not to the conversation as a whole.",
+          "doIt": false,
+          "skippable": true,
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/conversations/sigil.demo.conv.lazy-coding",
+            "exists-reftarget"
+          ],
+          "authorNote": "Live probe 2026-12-07: the score line under a message is a button with aria-label 'Failed evaluation: <evaluator> <result>' or 'Passing evaluation: ...'. Guide 28 uses the same prefix for its chip."
         },
         {
           "type": "markdown",
@@ -70,8 +110,21 @@
           "type": "interactive",
           "action": "navigate",
           "reftarget": "/a/grafana-agento11y-app/conversations/sigil.demo.conv.lazy-coding/explore?focus=sigil.demo.gen.017&node=gen%3A%3Asigil.demo.gen.017&from=now-29d&to=now",
-          "content": "Open **Step 1** on its own. This opens the same detail view that **Open step** beside the message opens.\n\nThe generation's detail view opens. Its **Evaluations** section reads **sigil.demo.response_quality** › **response_quality: false**, and **Output** shows the five-token answer the score was given for.",
+          "content": "Open **Step 1** on its own. This opens the same detail view that **Open step** beside the message opens.",
           "verify": "on-page:/a/grafana-agento11y-app/conversations/sigil.demo.conv.lazy-coding"
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "button:contains('sigil.demo.response_quality')",
+          "content": "Read the **Evaluations** section of the detail view. It names the test, **sigil.demo.response_quality**, and its result, **response_quality: false**. **Output** shows the two-word answer the score was given for.",
+          "doIt": false,
+          "skippable": true,
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/conversations/sigil.demo.conv.lazy-coding",
+            "exists-reftarget"
+          ],
+          "authorNote": "Live probe 2026-12-07: in the detail view the evaluator name sits in a button; the thread's chips read 'response quality' with a space, so this text matches only the detail view."
         }
       ]
     },
