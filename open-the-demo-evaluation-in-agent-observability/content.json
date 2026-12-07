@@ -90,12 +90,43 @@
           "type": "interactive",
           "action": "navigate",
           "reftarget": "/a/grafana-agento11y-app/evaluation/evaluations/sigil.demo.quality_rule?from=now-29d&to=now",
-          "content": "Go back to **sigil.demo.quality_rule** and open its **Results** tab. If another tab is selected, click **Results**.\n\nThe **Results** table lists every scored answer with its **Time**, **Agent**, the **response_quality** value, the **Result**, and a link to its **Conversation**. Ten rows, nine **Pass** and one **Fail**.",
+          "content": "Go back to **sigil.demo.quality_rule**.",
           "verify": "on-page:/a/grafana-agento11y-app/evaluation/evaluations/sigil.demo.quality_rule"
         },
         {
-          "type": "markdown",
-          "content": "Set the **Result** filter above the table to **Failing**. One row remains. Its agent is **sigil.demo.code-reviewer**, its **response_quality** value is **False**, and its conversation is **API Rate Limiter**."
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "button[data-testid='data-testid Tab Results']",
+          "content": "Open the **Results** tab, below the charts.\n\nThe **Results** table lists every scored answer with its **Time**, **Agent**, the **response_quality** value, the **Result**, and a link to its **Conversation**. Ten rows, nine **Pass** and one **Fail**.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/evaluations/sigil.demo.quality_rule",
+            "exists-reftarget"
+          ],
+          "authorNote": "Live probe 2026-12-07: the tab is a button with data-testid 'data-testid Tab Results' and is selected by default, so Do it is a no-op click when it already is."
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "input[type='radio'][title='Failing']",
+          "content": "Set the **Result** filter to **Failing**. The filter is the row of buttons **All**, **Failing**, **Passing** above the table, to the right of the search box.\n\nOne row remains. Its agent is **sigil.demo.code-reviewer**, its **response_quality** value is **False**, and its conversation is **API Rate Limiter**.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/evaluations/sigil.demo.quality_rule",
+            "exists-reftarget"
+          ],
+          "authorNote": "Live probe 2026-12-07: the Result filter is a RadioButtonGroup inside div[data-testid='evaluator-scores-table']; the input carries title='Failing' and data-testid 'radio-button-option failing' and intercepts the click (the label does not take it). Clicking it left one row: sigil.demo.code-reviewer, False, Fail, API Rate Limiter. Chris could not find this control when it was a paragraph."
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "tr:contains('API Rate Limiter')",
+          "content": "Find that row. The **Result** column reads **Fail**, and **API Rate Limiter** in the **Conversation** column is a link.",
+          "doIt": false,
+          "skippable": true,
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/evaluations/sigil.demo.quality_rule",
+            "exists-reftarget"
+          ],
+          "authorNote": "Live probe 2026-12-07: with the Failing filter set, one tr holds API Rate Limiter; without it, three do (the first is highlighted)."
         },
         {
           "type": "interactive",
@@ -112,7 +143,7 @@
     },
     {
       "type": "markdown",
-      "content": "Save the conversation for a later section."
+      "content": "Save the conversation, so the playground can try an evaluator on it however old it is."
     },
     {
       "type": "section",
@@ -124,7 +155,7 @@
           "type": "interactive",
           "action": "button",
           "reftarget": "Save",
-          "content": "Click **Save** in the conversation header.\n\nA saved conversation stays available under **Conversations** > **Saved**. A later section runs an evaluator on it in the evaluation builder, which can only reach saved conversations and the last few hours of traffic.",
+          "content": "Click **Save** in the conversation header.\n\nA saved conversation stays available under **Conversations** > **Saved**. The evaluation builder's playground can try an evaluator on a saved conversation however old it is, while unsaved traffic is reachable only for the last few hours.",
           "requirements": [
             "on-page:/a/grafana-agento11y-app/conversations/sigil.demo.conv.lazy-coding",
             "exists-reftarget"
