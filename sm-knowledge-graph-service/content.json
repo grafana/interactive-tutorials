@@ -109,12 +109,7 @@
               ]
             }
           ],
-          "whenFalse": [
-            {
-              "type": "markdown",
-              "content": "Open **Labels** to add or review the service connection."
-            }
-          ]
+          "whenFalse": []
         },
         {
           "type": "interactive",
@@ -198,17 +193,24 @@
           ],
           "whenFalse": [
             {
-              "type": "interactive",
-              "action": "highlight",
-              "reftarget": "a[data-testid$=' breadcrumb'][href*='/a/grafana-synthetic-monitoring-app/checks/']",
-              "content": "Open the check’s dashboard from the breadcrumb.",
-              "tooltip": "The dashboard shows the entities connected to this check.",
+              "type": "multistep",
+              "id": "open-dashboard-and-inspect",
+              "content": "Open the check’s dashboard and inspect **Connected entities** for the service and namespace you saved. A new connection can take a few minutes to appear.",
               "requirements": [
-                "exists-reftarget",
                 "on-page:/a/grafana-synthetic-monitoring-app/checks"
               ],
-              "doIt": true,
-              "showMe": true
+              "steps": [
+                {
+                  "action": "button",
+                  "reftarget": "a[data-testid$=' breadcrumb'][href*='/a/grafana-synthetic-monitoring-app/checks/']",
+                  "tooltip": "Open the dashboard for this check."
+                },
+                {
+                  "action": "highlight",
+                  "reftarget": "[data-testid='connected-services-section']",
+                  "tooltip": "Confirm that the displayed relationship matches the service this check monitors."
+                }
+              ]
             }
           ]
         }
