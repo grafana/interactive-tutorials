@@ -20,8 +20,8 @@
         {
           "type": "interactive",
           "action": "navigate",
-          "reftarget": "/a/grafana-agento11y-app/evaluation",
-          "content": "Go to **Observability** > **Agent** > **Evaluations**.",
+          "reftarget": "/a/grafana-agento11y-app/evaluation?from=now-29d&to=now",
+          "content": "Go to **Observability** > **Agent** > **Evaluations**.\n\nThis link sets the time range to the last 29 days. The evaluation page you open from this list keeps that range, and the demo's scores are older than the default hour.",
           "verify": "on-page:/a/grafana-agento11y-app/evaluation",
           "requirements": [
             "plugin-enabled:grafana-agento11y-app"
@@ -42,10 +42,14 @@
         },
         {
           "type": "interactive",
-          "action": "navigate",
-          "reftarget": "/a/grafana-agento11y-app/evaluation/evaluations/sigil.demo.quality_rule?from=now-29d&to=now",
-          "content": "Open **sigil.demo.quality_rule**.",
-          "verify": "on-page:/a/grafana-agento11y-app/evaluation/evaluations/sigil.demo.quality_rule"
+          "action": "highlight",
+          "reftarget": "a[href*='sigil.demo.quality_rule']",
+          "content": "Click **sigil.demo.quality_rule** in the **Evaluation** column. The evaluation's page opens.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation",
+            "exists-reftarget"
+          ],
+          "authorNote": "Live probe 2026-12-07: the name cell is a link whose href carries the list's time range (from=now-1h by default, which shows 0 results; from=now-29d shows all 10). A JS click navigates. Chris: 'Go there' teaches nothing, point at the real control."
         },
         {
           "type": "interactive",
@@ -89,12 +93,16 @@
         },
         {
           "type": "interactive",
-          "action": "navigate",
-          "reftarget": "/a/grafana-agento11y-app/evaluation/evaluators/sigil.demo.response_quality/edit",
-          "content": "Open **sigil.demo.response_quality**.\n\nThe evaluator opens in its editor.",
-          "verify": "on-page:/a/grafana-agento11y-app/evaluation/evaluators/sigil.demo.response_quality",
+          "action": "highlight",
+          "reftarget": "tr:contains('sigil.demo.response_quality')",
+          "content": "Click the row **sigil.demo.response_quality**. The evaluator opens in its editor.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/evaluators",
+            "exists-reftarget"
+          ],
           "skippable": true,
-          "hint": "The editor does not open? Opening an evaluator needs evaluation or guards write permission, which the Agent Observability Admin role has. Read the conditions in the next step and skip both."
+          "hint": "The editor does not open? Opening an evaluator needs evaluation or guards write permission, which the Agent Observability Admin role has. Read the conditions in the next step and skip both.",
+          "authorNote": "Live probe 2026-12-07: the name is a plain span, not a link; the whole row has a click handler (cursor pointer) that opens /evaluation/evaluators/<id>/edit. A JS click on the row navigates."
         },
         {
           "type": "interactive",
@@ -169,10 +177,14 @@
         },
         {
           "type": "interactive",
-          "action": "navigate",
-          "reftarget": "/a/grafana-agento11y-app/conversations/sigil.demo.conv.lazy-coding/explore?focus=sigil.demo.gen.017&node=gen%3A%3Asigil.demo.gen.017&from=now-29d&to=now",
-          "content": "Click **API Rate Limiter** in that row.\n\nThe conversation opens on the failed answer. Its **Output** is the two-word reply *Use Redis.*, five tokens long, which fails the second condition, a length of at least 80.",
-          "verify": "on-page:/a/grafana-agento11y-app/conversations/sigil.demo.conv.lazy-coding"
+          "action": "highlight",
+          "reftarget": "a:contains('API Rate Limiter')",
+          "content": "Click **API Rate Limiter** in that row's **Conversation** column.\n\nThe conversation opens on the failed answer. Its **Output** is the two-word reply *Use Redis.*, five tokens long, which fails the second condition, a length of at least 80.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/evaluations/sigil.demo.quality_rule",
+            "exists-reftarget"
+          ],
+          "authorNote": "Live probe 2026-12-07: the link's href opens the conversation with focus on sigil.demo.gen.017; a JS click navigates and the detail view shows the evaluator name."
         }
       ]
     },
