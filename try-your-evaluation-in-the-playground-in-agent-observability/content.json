@@ -235,13 +235,71 @@
           "type": "interactive",
           "action": "button",
           "reftarget": "Create and add",
-          "content": "Leave **New evaluator ID** at **template.helpfulness_copy** and click **Create and add**.\n\nA template cannot be attached as it is. This writes a copy to your library and attaches it. Two evaluators are now listed, and a choice between **Parallel** and **Sequential gate** appears above them.\n\nIf a red message says the ID already exists, you made **template.helpfulness_copy** in an earlier pass. Click the back arrow in the panel, click **Add evaluator**, keep **Use existing evaluator**, set the kind filter to **LLM Judge**, click the row **template.helpfulness_copy**, and click **Add to evaluation**.",
+          "content": "Leave **New evaluator ID** at **template.helpfulness_copy** and click **Create and add**.\n\nA template cannot be attached as it is. This writes a copy to your library and attaches it. Two evaluators are now listed, and a choice between **Parallel** and **Sequential gate** appears above them.\n\nIf a red message says the ID already exists, you made the copy in an earlier pass. Use the next step to attach it from your library.",
           "requirements": [
             "on-page:/a/grafana-agento11y-app/evaluation/new",
             "exists-reftarget"
           ],
           "skippable": true,
-          "hint": "Red message **already exists**? Follow the last paragraph of this step: back arrow, Add evaluator, Use existing evaluator, pick **template.helpfulness_copy**, Add to evaluation."
+          "hint": "Red message **already exists**? Skip this step and use the next one, which attaches the copy you already have."
+        },
+        {
+          "type": "guided",
+          "id": "attach-the-existing-copy",
+          "content": "If **Create and add** said the ID already exists, attach the copy from your library instead. Otherwise skip this step.",
+          "skippable": true,
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/new"
+          ],
+          "steps": [
+            {
+              "action": "highlight",
+              "reftarget": "button[aria-label='Cancel']",
+              "requirements": [
+                "exists-reftarget",
+                "on-page:/a/grafana-agento11y-app/evaluation/new"
+              ],
+              "description": "Click the back arrow at the top of the panel."
+            },
+            {
+              "action": "button",
+              "reftarget": "Add evaluator",
+              "requirements": [
+                "exists-reftarget",
+                "on-page:/a/grafana-agento11y-app/evaluation/new"
+              ],
+              "description": "Click **Add evaluator** and keep **Use existing evaluator**."
+            },
+            {
+              "action": "formfill",
+              "reftarget": "input[aria-label='Filter by evaluator kind']",
+              "targetvalue": "LLM Judge",
+              "requirements": [
+                "exists-reftarget",
+                "on-page:/a/grafana-agento11y-app/evaluation/new"
+              ],
+              "description": "Set **Filter by evaluator kind** to **LLM Judge**."
+            },
+            {
+              "action": "highlight",
+              "reftarget": "button:has(a[aria-label='View evaluator template.helpfulness_copy in a new tab'])",
+              "requirements": [
+                "exists-reftarget",
+                "on-page:/a/grafana-agento11y-app/evaluation/new"
+              ],
+              "description": "Click the row **template.helpfulness_copy**."
+            },
+            {
+              "action": "button",
+              "reftarget": "Add to evaluation",
+              "requirements": [
+                "exists-reftarget",
+                "on-page:/a/grafana-agento11y-app/evaluation/new"
+              ],
+              "description": "Click **Add to evaluation**."
+            }
+          ],
+          "authorNote": "Added 2026-12-08 after Chris hit 'already exists' on his second pass and asked for the recovery as sub-steps with Show me. A guided block outlines each control in turn and waits for the click. Live probe: the panel's back arrow is the icon button with aria-label 'Cancel' (top of the drawer); the copy's library row follows the same aria-label pattern as answer.has_three_words. Pathfinder numbers guided sub-steps 'Step n of m'; it does not letter them."
         },
         {
           "type": "interactive",
