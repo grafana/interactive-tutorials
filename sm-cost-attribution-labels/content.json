@@ -4,7 +4,7 @@
   "blocks": [
     {
       "type": "markdown",
-      "content": "Group Synthetic Monitoring costs by team using an existing check. Creating a key requires Cost attribution admin permission."
+      "content": "Group Synthetic Monitoring costs by team. **Check Suggestions** lists every check that is missing a cost attribution label, so you can label them one by one. Creating a key requires Cost attribution admin permission."
     },
     {
       "type": "markdown",
@@ -103,7 +103,7 @@
     },
     {
       "type": "markdown",
-      "content": "Add a team or service value to an existing check."
+      "content": "Use **Check Suggestions** to find a check without a team or service value and label it."
     },
     {
       "type": "section",
@@ -114,39 +114,55 @@
         {
           "type": "interactive",
           "action": "navigate",
-          "reftarget": "/a/grafana-synthetic-monitoring-app/checks",
-          "content": "Open **Checks**.",
-          "tooltip": "Connect the cost dimension to the checks that generate the usage.",
+          "reftarget": "/a/grafana-synthetic-monitoring-app/reliability-inbox",
+          "content": "Open **Check Suggestions**.",
+          "tooltip": "Synthetic Monitoring reviews your checks and lists the ones that need attention.",
           "requirements": [],
           "doIt": true,
           "showMe": true,
-          "verify": "on-page:/a/grafana-synthetic-monitoring-app/checks"
+          "verify": "on-page:/a/grafana-synthetic-monitoring-app/reliability-inbox"
         },
         {
-          "type": "interactive",
-          "action": "highlight",
-          "reftarget": "[data-testid='checks list-item edit-button']:nth-match(1)",
-          "content": "Open the first check for editing.",
-          "tooltip": "Open the first check in the list.",
-          "requirements": [
-            "exists-reftarget",
-            "on-page:/a/grafana-synthetic-monitoring-app/checks"
+          "type": "conditional",
+          "id": "cost-attribution-finding-listed",
+          "conditions": [
+            "exists-reftarget"
           ],
-          "doIt": true,
-          "showMe": true
-        },
-        {
-          "type": "interactive",
-          "action": "button",
-          "reftarget": "[data-testid='checkEditor navigation labels']",
-          "content": "Open **Labels**.",
-          "tooltip": "Compare the configured cost dimensions with this check’s existing values.",
-          "requirements": [
-            "exists-reftarget",
-            "on-page:/a/grafana-synthetic-monitoring-app/checks"
+          "reftarget": "button[aria-pressed]:contains('Cost attribution')",
+          "whenTrue": [
+            {
+              "type": "interactive",
+              "action": "highlight",
+              "reftarget": "button[aria-pressed]:contains('Cost attribution')",
+              "content": "Open **Cost attribution**.",
+              "tooltip": "The number shows how many checks are missing at least one cost attribution label.",
+              "requirements": [
+                "exists-reftarget",
+                "on-page:/a/grafana-synthetic-monitoring-app/reliability-inbox"
+              ],
+              "doIt": true,
+              "showMe": true
+            },
+            {
+              "type": "interactive",
+              "action": "highlight",
+              "reftarget": "a[aria-label^='Add labels to']:nth-match(1)",
+              "content": "Choose **Add labels** for the first check in the list.",
+              "tooltip": "Opens that check on its labels, ready for the missing values.",
+              "requirements": [
+                "exists-reftarget",
+                "on-page:/a/grafana-synthetic-monitoring-app/reliability-inbox"
+              ],
+              "doIt": true,
+              "showMe": true
+            }
           ],
-          "doIt": true,
-          "showMe": true
+          "whenFalse": [
+            {
+              "type": "markdown",
+              "content": "**Cost attribution** is not listed, so no check is missing a label, or the finding was dismissed. A new attribution key can take a moment to appear here. You can skip the remaining steps."
+            }
+          ]
         },
         {
           "type": "conditional",
@@ -206,7 +222,7 @@
     },
     {
       "type": "markdown",
-      "content": "Reopen the check’s **Labels** tab to confirm the saved value. New usage is attributed using that value; historical usage is not backfilled."
+      "content": "The check leaves the **Cost attribution** list once every label has a value. Return to **Check Suggestions** to label the next one. New usage is attributed using that value; historical usage is not backfilled."
     }
   ]
 }
