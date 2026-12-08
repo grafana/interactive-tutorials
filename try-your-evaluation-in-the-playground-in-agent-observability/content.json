@@ -244,9 +244,9 @@
           "hint": "Red message **already exists**? Skip this step and use the next one, which attaches the copy you already have."
         },
         {
-          "type": "guided",
+          "type": "multistep",
           "id": "attach-the-existing-copy",
-          "content": "If **Create and add** said the ID already exists, attach the copy from your library instead. Otherwise skip this step.",
+          "content": "If **Create and add** said the ID already exists, click **Do it** to attach the copy from your library instead.\n\nOtherwise skip this step. **Do it** returns to the evaluator list, opens **Add evaluator**, selects the row **template.helpfulness_copy** below the templates, and clicks **Add to evaluation**. To do the same by hand, click the row's badges or description. The row's name is a link that opens the evaluator in a new browser tab and leaves the guide behind.",
           "skippable": true,
           "requirements": [
             "on-page:/a/grafana-agento11y-app/evaluation/new"
@@ -289,7 +289,7 @@
               "description": "Click **Add to evaluation**."
             }
           ],
-          "authorNote": "Added 2026-12-08 after Chris hit 'already exists' on his second pass and asked for the recovery as sub-steps with Show me. A guided block outlines each control in turn and waits for the click. Live probe: the panel's back arrow is the icon button with aria-label 'Cancel' (top of the drawer); the copy's library row follows the same aria-label pattern as answer.has_three_words. Pathfinder numbers guided sub-steps 'Step n of m'; it does not letter them. 2026-12-08, Chris's test: the kind-filter sub-step hung at 'Step 3 of 5' even though Chris did set the filter to LLM Judge: a guided formfill waits for the field's own value to equal the target text, and on a Grafana Select the hidden text input never holds the chosen option. No formfill on a Select inside a guided block. The sub-step is removed; the row is found without it."
+          "authorNote": "Added 2026-12-08 after Chris hit 'already exists' on his second pass. First built as a guided block (user clicks each outlined control); Chris's test the same day: the row's name is an anchor (aria-label 'View evaluator … in a new tab'), and his click on it opened Grafana Cloud in a new tab, which ended the guided run with the last sub-step undone. Now a multistep: Pathfinder's highlight Do-it calls click() on the matched button itself (focus-handler.ts handleDoMode), so the anchor is never followed. Live probe: the panel's back arrow is the icon button with aria-label 'Cancel' (top of the drawer); the copy's library row follows the same aria-label pattern as answer.has_three_words. Earlier the block also had a guided formfill for the kind filter, which hung at 'Step 3 of 5' even though Chris set the filter to LLM Judge: a guided formfill waits for the field's own value to equal the target text, and on a Grafana Select the hidden text input never holds the chosen option. The row is found without the filter."
         },
         {
           "type": "interactive",
