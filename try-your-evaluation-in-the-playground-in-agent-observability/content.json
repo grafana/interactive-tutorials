@@ -140,14 +140,14 @@
         {
           "type": "interactive",
           "action": "formfill",
-          "reftarget": "span:text('Source') + div input",
+          "reftarget": "span:text('Source') + div",
           "content": "Set **Source** to **Saved conversations**.\n\n**Matched traffic** offers generations from the last 6 hours. **Saved conversations** offers any conversation you saved, however old it is. A **Collection** picker may appear; leave it empty, which means all saved conversations.",
           "targetvalue": "Saved conversations",
           "requirements": [
             "on-page:/a/grafana-agento11y-app/evaluation/new",
             "exists-reftarget"
           ],
-          "authorNote": "Live probe 2026-12-08: the playground pickers carry no accessible names, but each sits after a span whose exact text is its label (Evaluator, Source, Conversation, Generation), so `span:text('<label>') + div input` finds it regardless of how many pickers the stack shows. The old :nth-match(5) assumed a Collection picker, which appears only on a stack that already has a saved collection; Chris's stack had none and the step failed with 'target element must be visible'."
+          "authorNote": "Live probe 2026-12-08: the playground pickers carry no accessible names, but each sits after a span whose exact text is its label (Evaluator, Source, Conversation, Generation), so `span:text('<label>') + div input` finds it regardless of how many pickers the stack shows. The old :nth-match(5) assumed a Collection picker, which appears only on a stack that already has a saved collection; Chris's stack had none and the step failed with 'target element must be visible'. 2026-12-08: the target is the picker's wrapper div, not the input inside it; a react-select input is a few pixels wide while unfocused, so Show me on it drew nothing (Chris). Pathfinder's formfill descends to the nested input (form-fill-handler.ts:180)."
         },
         {
           "type": "interactive",
@@ -163,13 +163,13 @@
         {
           "type": "interactive",
           "action": "highlight",
-          "reftarget": "span:text('Generation') + div input",
+          "reftarget": "span:text('Generation') + div",
           "content": "Check that **Generation** shows **step 1**.\n\nChoosing the conversation selects its first generation for you. Its ID ends in **gen.017**, and its answer is the two words *Use Redis.* If another step is selected, open the picker and choose step 1. The picker offers only the generations the trigger would score, and step 2 is the other one.",
           "requirements": [
             "on-page:/a/grafana-agento11y-app/evaluation/new",
             "exists-reftarget"
           ],
-          "authorNote": "Live probe 2026-12-08: the playground pickers carry no accessible names, but each sits after a span whose exact text is its label (Evaluator, Source, Conversation, Generation), so `span:text('<label>') + div input` finds it regardless of how many pickers the stack shows. The old :nth-match(5) assumed a Collection picker, which appears only on a stack that already has a saved collection; Chris's stack had none and the step failed with 'target element must be visible'. Probe: after the conversation is picked, Generation reads 'API Rate Limiter · step 1 · sigil.demo.gen.017' without a click, so this step checks rather than sets.",
+          "authorNote": "Live probe 2026-12-08: the playground pickers carry no accessible names, but each sits after a span whose exact text is its label (Evaluator, Source, Conversation, Generation), so `span:text('<label>') + div input` finds it regardless of how many pickers the stack shows. The old :nth-match(5) assumed a Collection picker, which appears only on a stack that already has a saved collection; Chris's stack had none and the step failed with 'target element must be visible'. Probe: after the conversation is picked, Generation reads 'API Rate Limiter · step 1 · sigil.demo.gen.017' without a click, so this step checks rather than sets. 2026-12-08: the target is the picker's wrapper div, not the input inside it; a react-select input is a few pixels wide while unfocused, so Show me on it drew nothing (Chris). Pathfinder's formfill descends to the nested input (form-fill-handler.ts:180).",
           "doIt": false,
           "skippable": true,
           "hint": "**Generation** already reads **step 1**? Nothing to do here. Skip the step."
@@ -257,26 +257,26 @@
         {
           "type": "interactive",
           "action": "formfill",
-          "reftarget": "span:text('Evaluator') + div input",
+          "reftarget": "span:text('Evaluator') + div",
           "content": "Select `template.helpfulness_copy` in **Evaluator** in the **Playground**.\n\n**Source** and **Conversation** keep your picks. **Generation** clears when the evaluator changes.",
           "targetvalue": "template.helpfulness_copy",
           "requirements": [
             "on-page:/a/grafana-agento11y-app/evaluation/new",
             "exists-reftarget"
           ],
-          "authorNote": "Live probe 2026-12-08: the playground pickers carry no accessible names, but each sits after a span whose exact text is its label (Evaluator, Source, Conversation, Generation), so `span:text('<label>') + div input` finds it regardless of how many pickers the stack shows. The old :nth-match(5) assumed a Collection picker, which appears only on a stack that already has a saved collection; Chris's stack had none and the step failed with 'target element must be visible'."
+          "authorNote": "Live probe 2026-12-08: the playground pickers carry no accessible names, but each sits after a span whose exact text is its label (Evaluator, Source, Conversation, Generation), so `span:text('<label>') + div input` finds it regardless of how many pickers the stack shows. The old :nth-match(5) assumed a Collection picker, which appears only on a stack that already has a saved collection; Chris's stack had none and the step failed with 'target element must be visible'. 2026-12-08: the target is the picker's wrapper div, not the input inside it; a react-select input is a few pixels wide while unfocused, so Show me on it drew nothing (Chris). Pathfinder's formfill descends to the nested input (form-fill-handler.ts:180)."
         },
         {
           "type": "interactive",
           "action": "formfill",
-          "reftarget": "span:text('Generation') + div input",
+          "reftarget": "span:text('Generation') + div",
           "targetvalue": "step 1",
           "content": "Select **step 1** in **Generation** again.\n\nThe judge reads this generation, the same *Use Redis.* answer the regex scored.",
           "requirements": [
             "on-page:/a/grafana-agento11y-app/evaluation/new",
             "exists-reftarget"
           ],
-          "authorNote": "Live run 2026-12-04: changing the Evaluator reset Generation to 'Select a generation', and the judge panel renders only with a generation selected. Live probe 2026-12-08: the playground pickers carry no accessible names, but each sits after a span whose exact text is its label (Evaluator, Source, Conversation, Generation), so `span:text('<label>') + div input` finds it regardless of how many pickers the stack shows. The old :nth-match(5) assumed a Collection picker, which appears only on a stack that already has a saved collection; Chris's stack had none and the step failed with 'target element must be visible'.",
+          "authorNote": "Live run 2026-12-04: changing the Evaluator reset Generation to 'Select a generation', and the judge panel renders only with a generation selected. Live probe 2026-12-08: the playground pickers carry no accessible names, but each sits after a span whose exact text is its label (Evaluator, Source, Conversation, Generation), so `span:text('<label>') + div input` finds it regardless of how many pickers the stack shows. The old :nth-match(5) assumed a Collection picker, which appears only on a stack that already has a saved collection; Chris's stack had none and the step failed with 'target element must be visible'. 2026-12-08: the target is the picker's wrapper div, not the input inside it; a react-select input is a few pixels wide while unfocused, so Show me on it drew nothing (Chris). Pathfinder's formfill descends to the nested input (form-fill-handler.ts:180).",
           "skippable": true,
           "hint": "**Generation** already reads **step 1**? Skip the step."
         },
