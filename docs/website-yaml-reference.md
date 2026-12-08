@@ -4,7 +4,9 @@ Each learning path directory (`<NAME>-lj/`) and each of its step subdirectories 
 This file carries metadata consumed by the `grafana/website` build.
 It's unrelated to `manifest.json`, which controls in-product recommendation targeting.
 
-There are two kinds of `website.yaml`:
+For standalone guides, see [List a standalone guide in the Grafana Marketplace](guide-website-metadata.md).
+
+Learning paths use two kinds of `website.yaml`:
 
 - **Path-level**: `<NAME>-lj/website.yaml`. Describes the whole learning path.
 - **Step-level**: `<NAME>-lj/<STEP>/website.yaml`. Describes a single step in the path.
