@@ -201,11 +201,36 @@ catalog:
       outcome: Use a query result to answer a question about your data.
 ```
 
-- **Identify the guide.** Copy `id` exactly from both JSON files. Use the `title` from `content.json`. Start with the manifest’s `description` for the one-sentence `summary` and its `category` for `topic`.
-- **Describe the audience and scope.** Set `author` to `grafana` or `community`. List the product IDs the guide covers in display order. Choose `Beginner`, `Intermediate`, or `Advanced` for `level`. Use `Beginner` if no level was chosen.
-- **Describe what readers can do.** In `outcomes`, list one or more skills readers will gain from the whole guide. Under `sections`, copy every section’s ID and title from `content.json` in reading order, using the title as `heading`. Write one concrete `outcome` per section (240 characters maximum). Keep IDs stable when you rename sections.
-- **Choose where the guide opens.** For a reader’s own stack, use `launch: {target: stack}` and omit `path`. This requires targeting without a host restriction. For Grafana Play, every targeting alternative in the manifest must require `play.grafana.org`. Copy `startingLocation` exactly into `launch.path`.
-- **Add optional details when useful.** Use `keywords` for search terms, `sourceDocs` for HTTPS links or `/docs/` paths, and `related` for the complete list of related guide IDs in the order readers should see them such as `[{id: explore-getting-started}]`. The website handles colors, featured placement, and reading-time estimates.
+1. **Identify the guide**
+
+   - `id` — Use the exact `id` from both `content.json` and `manifest.json`.
+   - `title` — Start with the `title` from `content.json` and adjust if needed.
+   - `summary` — Start with the one-sentence `description` from `manifest.json` and adjust if needed.
+   - `topic` — Start with the `category` from `manifest.json`.
+
+2. **Describe the audience and scope**
+
+   - `author` — The schema accepts `grafana` or `community`. For now, set all guides to `grafana`.
+   - `products` — List the product IDs the guide covers in display order.
+   - `level` — Choose `Beginner`, `Intermediate`, or `Advanced`. This field is required. Enter `Beginner` if no level has been chosen.
+
+3. **Describe what readers will do**
+
+   - `outcomes` — List one or more skills readers will gain from the whole guide.
+   - `sections` — Copy every section’s ID and title from `content.json` in reading order, using the title as `heading`. Write one concrete `outcome` per section (240 characters maximum). Keep IDs stable when you rename sections.
+
+4. **Choose where the guide opens**
+
+   - `launch.target` — Use `stack` for a reader’s own stack and omit `launch.path`. This requires targeting without a host restriction. Use `play` for Grafana Play. Every targeting alternative in the manifest must then require `play.grafana.org`.
+   - `launch.path` — Set this only when `launch.target` is `play`. Copy `startingLocation` from `manifest.json` exactly.
+
+5. **Add optional details when useful**
+
+   - `keywords` — List search terms for the guide.
+   - `sourceDocs` — List HTTPS links or `/docs/` paths.
+   - `related` — List all related guide IDs in the order readers should see them, for example `[{id: explore-getting-started}]`.
+
+The website repo handles colors, featured placement, and reading-time estimates.
 
 ### Keep a guide internal
 
