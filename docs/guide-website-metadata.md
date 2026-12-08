@@ -8,23 +8,23 @@ Start with this example from the [Explore guide](../get-started-see-explore/webs
 
 ```yaml
 catalog:
-  schemaVersion: 1
-  visibility: public
-  id: get-started-see-explore
-  title: Use Explore to query data without building a dashboard
-  summary: Open Explore on Grafana Play, see where the data source picker lives, and run a query that comes back as a chart.
-  topic: onboarding
-  author: grafana
+  schemaVersion: 1 # Keep this at 1.
+  visibility: public # public or internal. For internal, use the short entry below.
+  id: get-started-see-explore # Copy the exact ID from content.json.
+  title: Use Explore to query data without building a dashboard # Use the title from content.json unless the listing needs different wording.
+  summary: Open Explore on Grafana Play, see where the data source picker lives, and run a query that comes back as a chart. # Start with description from manifest.json.
+  topic: onboarding # Use category from manifest.json.
+  author: grafana # grafana or community
   products:
     - grafana-cloud
     - grafana
-  level: Beginner
+  level: Beginner # Beginner, Intermediate, or Advanced
   outcomes:
     - Run a query in Explore and read the resulting chart.
   launch:
-    target: play
-    path: /explore
-  sections:
+    target: play # stack or play
+    path: /explore # Copy startingLocation from manifest.json for play. Omit for stack.
+  sections: # Preview what readers will learn in each section, in guide order.
     - id: open-explore
       heading: Open Explore
       outcome: Find the data source picker in Explore.
