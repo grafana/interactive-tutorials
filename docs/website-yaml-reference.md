@@ -4,7 +4,7 @@ Each learning path directory (`<NAME>-lj/`) and each of its step subdirectories 
 This file carries metadata consumed by the `grafana/website` build.
 It's unrelated to `manifest.json`, which controls in-product recommendation targeting.
 
-For standalone guides, see [List a standalone guide in the Grafana Marketplace](guide-website-metadata.md).
+For standalone guides, see [Standalone guide catalog](#standalone-guide-catalog).
 
 Learning paths use two kinds of `website.yaml`:
 
@@ -168,10 +168,61 @@ description: Learn how to configure Grafana Alloy to collect IIS request rates, 
 
 ## Standalone guide catalog
 
-A guide-local `catalog` mapping supplies the website display record. The [version 1 JSON Schema](schemas/website-catalog-v1.json) defines its required fields and the permitted public and internal shapes. Internal packages need only the version and visibility. Sectionless packages without a sidecar remain unlisted. Keep a nested standalone package's declaration independent of its parent's.
+The Marketplace on the Grafana website uses the `catalog` entry in `website.yaml` to list a guide and show readers what they’ll learn. Only guides with a public entry can appear. When you create a standalone guide with sections, add `website.yaml` beside its `manifest.json` and `content.json`. Each nested standalone guide gets its own entry. Sectionless parent packages can omit the file. The [version 1 schema](schemas/website-catalog-v1.json) defines the fields for public and internal entries.
 
-For a public guide, choose a launch target and attribution explicitly. Use the current content section IDs in reading order and preserve them when renaming a section. Supply a guide summary, whole-guide learning objectives, ordered product IDs, skill level, and a reader-facing outcome for every section. Ask for skill level during authoring and save Beginner if no level is chosen. Optional keywords add searchable vocabulary. Source links and related package IDs are optional. Keep the complete related list in author order. Colors, featured placement and reading-time estimates belong to the website.
+### Fill out a public entry
 
-See [the RSS dashboard guide](../first-dashboard-rss/website.yaml) for a complete example. From the repository root, run `python3 scripts/validate-website-catalog.py` with PyYAML and jsonschema installed. Package targeting and section ID checks run in addition to schema validation.
+Start with this example from the [Explore guide](../get-started-see-explore/website.yaml). Replace the values with your guide’s details. For a guide that opens on the reader’s own stack, see the [RSS dashboard example](../first-dashboard-rss/website.yaml).
 
-On guide PRs, mismatched guide IDs or section IDs fail validation. Differences in titles, summaries, topics, and section headings produce warnings. The PR check reports new or changed differences against its base revision and identifies both values so the author can decide when to reconcile the copy.
+```yaml
+catalog:
+  schemaVersion: 1 # Keep this at 1.
+  visibility: public # public or internal. For internal, use the short entry below.
+  id: get-started-see-explore # Copy the exact ID from content.json.
+  title: Use Explore to query data without building a dashboard # Use the title from content.json unless the listing needs different wording.
+  summary: Open Explore on Grafana Play, see where the data source picker lives, and run a query that comes back as a chart. # Start with description from manifest.json.
+  topic: onboarding # Use category from manifest.json.
+  author: grafana # grafana or community
+  products:
+    - grafana-cloud
+    - grafana
+  level: Beginner # Beginner, Intermediate, or Advanced
+  outcomes:
+    - Run a query in Explore and read the resulting chart.
+  launch:
+    target: play # stack or play
+    path: /explore # Copy startingLocation from manifest.json for play. Omit for stack.
+  sections: # Preview what readers will learn in each section, in guide order.
+    - id: open-explore
+      heading: Open Explore
+      outcome: Find the data source picker in Explore.
+    - id: answer-the-question
+      heading: Answer the question
+      outcome: Use a query result to answer a question about your data.
+```
+
+- **Identify the guide.** Copy `id` exactly from both JSON files. Use the `title` from `content.json`. Start with the manifest’s `description` for the one-sentence `summary` and its `category` for `topic`.
+- **Describe the audience and scope.** Set `author` to `grafana` or `community`. List the product IDs the guide covers in display order. Choose `Beginner`, `Intermediate`, or `Advanced` for `level`. Use `Beginner` if no level was chosen.
+- **Describe what readers can do.** In `outcomes`, list one or more skills readers will gain from the whole guide. Under `sections`, copy every section’s ID and title from `content.json` in reading order, using the title as `heading`. Write one concrete `outcome` per section (240 characters maximum). Keep IDs stable when you rename sections.
+- **Choose where the guide opens.** For a reader’s own stack, use `launch: {target: stack}` and omit `path`. This requires targeting without a host restriction. For Grafana Play, every targeting alternative in the manifest must require `play.grafana.org`. Copy `startingLocation` exactly into `launch.path`.
+- **Add optional details when useful.** Use `keywords` for search terms, `sourceDocs` for HTTPS links or `/docs/` paths, and `related` for the complete list of related guide IDs in the order readers should see them such as `[{id: explore-getting-started}]`. The website handles colors, featured placement, and reading-time estimates.
+
+### Keep a guide internal
+
+For a standalone guide that should stay out of the Marketplace, use this complete entry:
+
+```yaml
+catalog:
+  schemaVersion: 1
+  visibility: internal
+```
+
+### Check your changes
+
+Update `website.yaml` in the same PR when you change the guide’s sections, launch destination, or learning outcomes. From the repository root, with PyYAML and jsonschema installed, run:
+
+```sh
+python3 scripts/validate-website-catalog.py
+```
+
+Fix errors such as mismatched IDs, out-of-order sections, or a launch target that conflicts with the manifest. The PR check reports new or changed differences against the base revision and shows both values. Review warnings about differences in the title, summary, topic, or section headings and reconcile the copy when appropriate.
