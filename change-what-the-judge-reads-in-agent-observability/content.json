@@ -102,7 +102,7 @@
     },
     {
       "type": "markdown",
-      "content": "Put the judge on the Compact transcript and read what it receives for one turn."
+      "content": "Read what the judge receives for one turn, then put it on the Compact transcript and watch that text change."
     },
     {
       "type": "section",
@@ -127,24 +127,13 @@
           "type": "interactive",
           "action": "highlight",
           "reftarget": "input[type='radio'][title='Custom']",
-          "content": "Read which choice is selected. It is **Custom**.\n\nThe template writes its own user prompt with two variables, **latest_user_message** and **agent_response**, so the judge reads one question and one answer whatever the trigger. Any prompt that is not the Compact or Detailed text reads as Custom.",
+          "content": "Read which choice is selected. It is **Custom**. Leave it for now.\n\nThe template writes its own user prompt with two variables, **latest_user_message** and **agent_response**, so the judge reads one question and one answer whatever the trigger. Any prompt that is not the Compact or Detailed text reads as Custom.",
           "requirements": [
             "on-page:/a/grafana-agento11y-app/evaluation/new",
             "exists-reftarget"
           ],
           "doIt": false,
           "authorNote": "promptVariableScopes.ts transcriptPresetMode(): a prompt equal to the Compact or Detailed preset text reads as that mode; anything else, including the helpfulness template's {{latest_user_message}}/{{agent_response}} prompt, reads as Custom. Grafana RadioButtonGroup radios carry title=<label> (same pattern as Sequential gate in guide 20 and Redact in guide 34)."
-        },
-        {
-          "type": "interactive",
-          "action": "highlight",
-          "reftarget": "input[type='radio'][title='Compact']",
-          "content": "Choose **Compact**.\n\nThe **User prompt** changes to a single variable, **scope.transcript**. That variable is filled with the transcript of whatever the trigger selects, so the same judge reads more or less as the trigger changes. The judge's save bar reads **Unsaved changes**. You will not save it.",
-          "requirements": [
-            "on-page:/a/grafana-agento11y-app/evaluation/new",
-            "exists-reftarget"
-          ],
-          "authorNote": "EvaluatorForm.tsx handleTranscriptModeChange → transcriptPresetPrompt('compact') = '<evaluated_content>\\n{{scope.transcript}}\\n</evaluated_content>'. The edit is a draft: EvaluatorEditorPane shows a 'Save changes' button in a sticky save bar while dirty, and RuleBuilder feeds the draft to the playground through evaluatorPreviewDraft. Open check for the runner: whether the preview re-renders on the radio click or only after the prompt field blurs (EvaluatorEditorPane comment: 'prompt commits on blur')."
         },
         {
           "type": "interactive",
@@ -182,13 +171,36 @@
           "type": "interactive",
           "action": "highlight",
           "reftarget": "[data-testid='judge-prompt-panel']",
-          "content": "Read **What the LLM judge receives**.\n\nUnder End of each turn the trigger selects one turn, so the transcript holds the first turn only, the user's rate limiter question and the answer *Use Redis.* The second turn is not there.",
+          "content": "Read **What the LLM judge receives**.\n\nThis is the template's own prompt, filled in. The rate limiter question sits between a pair of **latest_user_message** tags, and the answer *Use Redis.* sits between a pair of **agent_response** tags. Keep this shape in mind. The next step changes it.",
           "requirements": [
             "on-page:/a/grafana-agento11y-app/evaluation/new",
             "exists-reftarget"
           ],
           "doIt": false,
-          "authorNote": "EvaluatorPreviewSection.tsx renders the prompt through the :render-prompt endpoint with selector user_visible_turn and the selected generation (sigil.demo.gen.017, turn 1); {{scope.transcript}} resolves to the turn transcript (promptVariableScope: scope.* takes the trigger's scope). The two demo generations carry no tool calls (demo_generations.json), so the compact transcript is the user message and the answer."
+          "authorNote": "predefined/templates.go basicJudgeUserPrompt (origin/main 7ed12d1): <evaluated_content><latest_user_message>{{latest_user_message}}</latest_user_message><agent_response>{{agent_response}}</agent_response></evaluated_content>. EvaluatorPreviewSection.tsx renders it through the :render-prompt endpoint with selector user_visible_turn and the selected generation (sigil.demo.gen.017, turn 1)."
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "input[type='radio'][title='Compact']",
+          "content": "On the judge's card, choose **Compact**, and watch **What the LLM judge receives**.\n\nThe two tags are gone. The same question and answer now read as a transcript, one line starting **User:** and one starting **Agent:**, inside a single pair of **evaluated_content** tags. The **User prompt** on the card changed to a single variable, **scope.transcript**, and the playground filled it in. That variable holds the transcript of whatever the trigger selects, so the same judge reads more or less as the trigger changes. The judge's save bar reads **Unsaved changes**. You will not save it.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/new",
+            "exists-reftarget"
+          ],
+          "authorNote": "EvaluatorForm.tsx handleTranscriptModeChange → transcriptPresetPrompt('compact') = '<evaluated_content>\\n{{scope.transcript}}\\n</evaluated_content>'; it sets autoUserPromptCommitPendingRef and the userPrompt effect emits the preview config at once, so the panel re-renders on the radio click (Chris confirmed 2026-12-09 on learn.grafana.net: panel shows 'User: ...' / 'Agent: Use Redis.' inside evaluated_content). The edit is a draft: EvaluatorEditorPane shows a 'Save changes' button in a sticky save bar while dirty, and RuleBuilder feeds the draft to the playground through evaluatorPreviewDraft. Role labels 'User:' and 'Agent:' come from conversation_transcript.go."
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "[data-testid='judge-prompt-panel']",
+          "content": "Read **What the LLM judge receives** once more, this time for how much it holds.\n\nUnder End of each turn the trigger selects one turn, so the transcript holds the first turn only, the rate limiter question and *Use Redis.* The second turn is not there.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/new",
+            "exists-reftarget"
+          ],
+          "doIt": false,
+          "authorNote": "{{scope.transcript}} resolves to the turn transcript under user_visible_turn (promptVariableScope: scope.* takes the trigger's scope). The two demo generations carry no tool calls (demo_generations.json), so the compact transcript is the user message and the answer."
         }
       ]
     },
@@ -260,12 +272,12 @@
           "type": "interactive",
           "action": "highlight",
           "reftarget": "input[type='radio'][title='Detailed']",
-          "content": "On the judge's card, choose **Detailed**.\n\nThe **User prompt** changes to **scope.transcript_detailed**. A detailed transcript adds each tool call's arguments and results. This conversation has no tool calls, so **What the LLM judge receives** reads the same as before. On a conversation where the agent used tools, this is the choice for a judge that checks the agent's claims against what its tools returned.",
+          "content": "On the judge's card, choose **Detailed**.\n\nThe **User prompt** changes to **scope.transcript_detailed**, and **What the LLM judge receives** does not change at all. That is expected here. A detailed transcript adds each tool call's arguments and results, and this conversation has no tool calls, so there is nothing to add. On a conversation where the agent used tools, this is the choice for a judge that checks the agent's claims against what its tools returned.\n\nChoosing **Custom** does not change the text either. The **User prompt** becomes **conversation.transcript**, a variable that names the conversation scope outright instead of taking it from the trigger, and the same transcript fills it. Custom is the starting point for a prompt you write yourself, not a third shape of transcript.",
           "requirements": [
             "on-page:/a/grafana-agento11y-app/evaluation/new",
             "exists-reftarget"
           ],
-          "authorNote": "transcriptPresetPrompt('detailed') = '<evaluated_content>\\n{{scope.transcript_detailed}}\\n</evaluated_content>'. detailedRoleLabel (conversation_transcript_detailed.go:509) adds tool results that the compact transcript leaves out; compact lines also omit tool arguments (conversation_transcript.go:257). sigil.demo.gen.017 and .018 carry no tool calls, so both transcripts render the same text on this conversation."
+          "authorNote": "transcriptPresetPrompt('detailed') = '<evaluated_content>\\n{{scope.transcript_detailed}}\\n</evaluated_content>'. detailedRoleLabel (conversation_transcript_detailed.go:509) adds tool results that the compact transcript leaves out; compact lines also omit tool arguments (conversation_transcript.go:257). sigil.demo.gen.017 and .018 carry no tool calls, so both transcripts render the same text on this conversation. Custom: handleTranscriptModeChange hands back customUserPromptRef (the author's last typed text) or, when there is none, defaultJudgeUserPromptForSelector(selector) (promptVariableScopes.ts:175-187), which under conversation is CONVERSATION_JUDGE_USER_PROMPT = '<evaluated_content scope=\"conversation\">\\n{{conversation.transcript}}\\n</evaluated_content>' (lines 98-100); it renders the same transcript as {{scope.transcript}}, so the panel does not change. Chris saw all three read the same on 2026-12-09."
         },
         {
           "type": "interactive",
@@ -285,11 +297,11 @@
     },
     {
       "type": "markdown",
-      "content": "You attached the helpfulness judge to a new evaluation, put it on the Compact transcript, read its input for one turn under End of each turn, changed the trigger to Whole conversation and read its input grow to both turns, and saw where Detailed adds tool arguments and results."
+      "content": "You attached the helpfulness judge to a new evaluation, read its input in the template's own shape, put it on the Compact transcript and watched that input become a transcript of one turn, changed the trigger to Whole conversation and read the transcript grow to both turns, and saw where Detailed adds tool arguments and results."
     },
     {
       "type": "markdown",
-      "content": "No **API Rate Limiter** under **Saved conversations**? Open **Conversations** > **Saved** in a new browser tab. If it is not there, open **API Rate Limiter** there and click **Save** in its header, then switch **Source** away and back in the builder.\n\n**What the LLM judge receives** did not change after a click? Click in the **User prompt** field and then outside it. The preview reads the prompt when the field loses focus."
+      "content": "No **API Rate Limiter** under **Saved conversations**? Open **Conversations** > **Saved** in a new browser tab. If it is not there, open **API Rate Limiter** there and click **Save** in its header, then switch **Source** away and back in the builder.\n\n**Compact**, **Detailed**, and **Custom** all read the same in **What the LLM judge receives**? On this conversation that is expected. The one change to watch for is the first one, from the template's **latest_user_message** and **agent_response** tags to the **User:** and **Agent:** lines of a transcript. After that, the three choices differ only on conversations where the agent called tools.\n\n**What the LLM judge receives** did not change after choosing **Compact**? Click in the **User prompt** field and then outside it. The preview reads the prompt when the field loses focus."
     }
   ]
 }
