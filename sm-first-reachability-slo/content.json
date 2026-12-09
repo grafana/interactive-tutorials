@@ -17,129 +17,156 @@
           "id": "sm-first-reachability-slo-open-checks",
           "action": "navigate",
           "reftarget": "/a/grafana-synthetic-monitoring-app/checks",
-          "content": "Go to **Synthetic Monitoring \u2192 Checks**.",
+          "content": "Go to **Synthetic Monitoring → Checks**.",
           "tooltip": "Open the Checks page.",
           "showMe": false,
           "doIt": true
         },
         {
-          "type": "guided",
-          "id": "sm-slo-search-check-optional",
-          "content": "Search for a check by name, or **Skip** to use the first check in the current list.",
-          "stepTimeout": 600000,
-          "steps": [
+          "type": "conditional",
+          "id": "sm-slo-no-checks-yet",
+          "conditions": [
+            "exists-reftarget"
+          ],
+          "reftarget": "[data-testid='checks empty-state']",
+          "whenTrue": [
             {
-              "action": "formfill",
-              "reftarget": "[data-testid='checks filters search']",
-              "description": "Enter the check name, then press Tab to apply your search.",
-              "targetvalue": "^.+$",
-              "validateInput": true
+              "type": "markdown",
+              "content": "This guide needs an existing check, and none exist yet. Choose **Create new check** to add one, then restart this guide."
             }
           ],
-          "skippable": true
-        },
-        {
-          "type": "interactive",
-          "id": "sm-slo-open-first-check",
-          "action": "highlight",
-          "reftarget": "[data-testid='checks list-item dashboard-link']:nth-match(1)",
-          "content": "Open the first check in the current results.",
-          "tooltip": "Open the dashboard for the first check in the current results.",
-          "showMe": false,
-          "doIt": true,
-          "requirements": [
-            "exists-reftarget"
+          "whenFalse": [
+            {
+              "type": "guided",
+              "id": "sm-slo-search-check-optional",
+              "content": "Search for a check by name, or **Skip** to use the first check in the current list.",
+              "stepTimeout": 600000,
+              "steps": [
+                {
+                  "action": "formfill",
+                  "reftarget": "[data-testid='checks filters search']",
+                  "description": "Enter the check name, then press Tab to apply your search.",
+                  "targetvalue": "^.+$",
+                  "validateInput": true
+                }
+              ],
+              "skippable": true
+            },
+            {
+              "type": "interactive",
+              "id": "sm-slo-open-first-check",
+              "action": "highlight",
+              "reftarget": "[data-testid='checks list-item dashboard-link']:nth-match(1)",
+              "content": "Open the first check in the current results.",
+              "tooltip": "Open the dashboard for the first check in the current results.",
+              "showMe": false,
+              "doIt": true,
+              "requirements": [
+                "exists-reftarget"
+              ]
+            }
           ]
         }
       ]
     },
     {
       "type": "conditional",
-      "id": "sm-slo-dashboard-finished",
+      "id": "sm-slo-needs-check",
       "conditions": [
-        "on-page:/d/grafana_slo_app-"
+        "exists-reftarget"
       ],
-      "whenTrue": [
-        {
-          "type": "markdown",
-          "content": "**Your SLO dashboard is open.** Use it to compare measured reliability with the target and track your error budget."
-        }
-      ],
+      "reftarget": "[data-testid='checks empty-state']",
+      "whenTrue": [],
       "whenFalse": [
         {
           "type": "conditional",
-          "id": "sm-slo-create-or-review",
-          "display": "section",
+          "id": "sm-slo-dashboard-finished",
           "conditions": [
-            "exists-reftarget"
+            "on-page:/d/grafana_slo_app-"
           ],
-          "reftarget": "[data-testid='slo-integration open-button'][data-slo-count]:not([data-slo-count='0'])",
-          "whenTrueSectionConfig": {
-            "title": "2. Review your existing SLO",
-            "requirements": [
-              "has-plugin:grafana-slo-app",
-              "section-completed:choose-your-check"
-            ]
-          },
-          "whenFalseSectionConfig": {
-            "title": "2. Create your first SLO",
-            "requirements": [
-              "has-plugin:grafana-slo-app",
-              "section-completed:choose-your-check"
-            ]
-          },
           "whenTrue": [
             {
-              "type": "guided",
-              "id": "sm-slo-existing-guided",
-              "content": "This check already has an SLO. Open it to review its target and window, then view its dashboard. Click each highlighted control to continue. You have **10 minutes per step**.",
-              "stepTimeout": 600000,
-              "steps": [
-                {
-                  "action": "button",
-                  "reftarget": "[data-testid='slo-integration open-button'][data-slo-count]:not([data-slo-count='0'])",
-                  "description": "Click the highlighted SLO count to open the existing objective. Review its target and time window."
-                },
-                {
-                  "action": "highlight",
-                  "reftarget": "[data-testid='slo-integration dashboard-link']",
-                  "description": "Click **View dashboard** to open the linked SLO dashboard and inspect its measured performance against the target."
-                }
-              ]
+              "type": "markdown",
+              "content": "**Your SLO dashboard is open.** Use it to compare measured reliability with the target and track your error budget."
             }
           ],
           "whenFalse": [
             {
-              "type": "guided",
-              "id": "sm-slo-create-guided",
-              "content": "Start the guided walkthrough. Click each highlighted control when prompted. For an explanation, read it first, then hover over the highlighted area to advance. You have up to **10 minutes per step**.",
-              "stepTimeout": 600000,
-              "requirements": [
-                "on-page:/a/grafana-synthetic-monitoring-app/checks"
+              "type": "conditional",
+              "id": "sm-slo-create-or-review",
+              "display": "section",
+              "conditions": [
+                "exists-reftarget"
               ],
-              "steps": [
+              "reftarget": "[data-testid='slo-integration open-button'][data-slo-count]:not([data-slo-count='0'])",
+              "whenTrueSectionConfig": {
+                "title": "2. Review your existing SLO",
+                "requirements": [
+                  "has-plugin:grafana-slo-app",
+                  "section-completed:choose-your-check"
+                ]
+              },
+              "whenFalseSectionConfig": {
+                "title": "2. Create your first SLO",
+                "requirements": [
+                  "has-plugin:grafana-slo-app",
+                  "section-completed:choose-your-check"
+                ]
+              },
+              "whenTrue": [
                 {
-                  "action": "button",
-                  "reftarget": "[data-testid='slo-integration open-button'][data-slo-count='0']",
-                  "description": "Click **SLOs** to review a reachability objective for this check."
-                },
-                {
-                  "action": "hover",
-                  "reftarget": "[data-testid='prometheus-query-block'], [role='dialog'] [aria-label='selector']",
-                  "description": "The prefilled query selects this check by job and target. Its service level indicator (SLI) is successful probe observations divided by total observations. Reachability falls when any probe fails; Synthetic Monitoring uptime falls only when all probes fail together. When you are ready, **hover over the highlighted query** to move to the next explanation."
-                },
-                {
-                  "action": "hover",
-                  "reftarget": "[data-testid='slo-review-objective-heading'], [data-testid='slo-integration drawer'] fieldset > div > div:nth-of-type(3) h4",
-                  "description": "An SLO is your reliability target over a time window. For example, 99.5% over 28 days allows 0.5% failed observations. Review the displayed target and window against your service needs; this allowance is different from the measured budget remaining after failures. When you are ready, **hover over the highlighted Target and error budget heading** to continue."
-                },
-                {
-                  "action": "button",
-                  "reftarget": "[data-testid='walk-save-button'], [data-testid='walk-prev-button'] + button:not([data-testid])",
-                  "description": "Review the name, target, window and alert settings, then click **Create SLO** when they suit your service. Alert rules are created only if enabled. Wait for the drawer to close and **1 SLO** to appear; if saving fails, resolve the error before continuing."
+                  "type": "guided",
+                  "id": "sm-slo-existing-guided",
+                  "content": "This check already has an SLO. Open it to review its target and window, then view its dashboard. Click each highlighted control to continue. You have **10 minutes per step**.",
+                  "stepTimeout": 600000,
+                  "steps": [
+                    {
+                      "action": "button",
+                      "reftarget": "[data-testid='slo-integration open-button'][data-slo-count]:not([data-slo-count='0'])",
+                      "description": "Click the highlighted SLO count to open the existing objective. Review its target and time window."
+                    },
+                    {
+                      "action": "highlight",
+                      "reftarget": "[data-testid='slo-integration dashboard-link']",
+                      "description": "Click **View dashboard** to open the linked SLO dashboard and inspect its measured performance against the target."
+                    }
+                  ]
                 }
               ],
-              "completeEarly": true
+              "whenFalse": [
+                {
+                  "type": "guided",
+                  "id": "sm-slo-create-guided",
+                  "content": "Start the guided walkthrough. Click each highlighted control when prompted. For an explanation, read it first, then hover over the highlighted area to advance. You have up to **10 minutes per step**.",
+                  "stepTimeout": 600000,
+                  "requirements": [
+                    "on-page:/a/grafana-synthetic-monitoring-app/checks"
+                  ],
+                  "steps": [
+                    {
+                      "action": "button",
+                      "reftarget": "[data-testid='slo-integration open-button'][data-slo-count='0']",
+                      "description": "Click **SLOs** to review a reachability objective for this check."
+                    },
+                    {
+                      "action": "hover",
+                      "reftarget": "[data-testid='prometheus-query-block'], [role='dialog'] [aria-label='selector']",
+                      "description": "The prefilled query selects this check by job and target. Its service level indicator (SLI) is successful probe observations divided by total observations. Reachability falls when any probe fails; Synthetic Monitoring uptime falls only when all probes fail together. When you are ready, **hover over the highlighted query** to move to the next explanation."
+                    },
+                    {
+                      "action": "hover",
+                      "reftarget": "[data-testid='slo-review-objective-heading'], [data-testid='slo-integration drawer'] fieldset > div > div:nth-of-type(3) h4",
+                      "description": "An SLO is your reliability target over a time window. For example, 99.5% over 28 days allows 0.5% failed observations. Review the displayed target and window against your service needs; this allowance is different from the measured budget remaining after failures. When you are ready, **hover over the highlighted Target and error budget heading** to continue."
+                    },
+                    {
+                      "action": "button",
+                      "reftarget": "[data-testid='walk-save-button'], [data-testid='walk-prev-button'] + button:not([data-testid])",
+                      "description": "Review the name, target, window and alert settings, then click **Create SLO** when they suit your service. Alert rules are created only if enabled. Wait for the drawer to close and **1 SLO** to appear; if saving fails, resolve the error before continuing."
+                    }
+                  ],
+                  "completeEarly": true
+                }
+              ]
             }
           ]
         }
