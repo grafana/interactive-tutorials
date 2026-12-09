@@ -5,7 +5,7 @@
   "blocks": [
     {
       "type": "markdown",
-      "content": "This guide adds an action to the evaluation you built. An action adds a conversation to a collection when the verdicts on it meet a condition. You create the collection as you go, choose the condition **When fails**, and save. From then on, every conversation with a failing verdict gathers in that collection. Editing an evaluation needs evaluation write permission, which the Agent Observability Admin role has."
+      "content": "An action adds a conversation to a collection when the conversation's scores meet a condition you set on the evaluation. A collection is a set of conversations kept together so you can come back to them. Without an action, finding the answers that failed means opening conversations one at a time. With one, every failing conversation is waiting in one place for review.\n\nEditing an evaluation needs evaluation write permission, which the Agent Observability Admin role has."
     },
     {
       "type": "markdown",
@@ -71,14 +71,14 @@
         {
           "type": "interactive",
           "action": "highlight",
-          "reftarget": "section[aria-label='What happens with the results?']",
-          "content": "Scroll to **What happens with the results?**, the third part of the form.\n\nIt holds **Alerts**, **SLO**, and **Actions**.",
+          "reftarget": "section[aria-label='What happens with the results?'] > button",
+          "content": "Click **What happens with the results?**, the third part of the form, to expand it.\n\nIt starts collapsed. Open, it holds **Alerts**, **SLO**, and **Actions**.",
           "requirements": [
             "on-page:/a/grafana-agento11y-app/evaluation/evaluations/learning.first_evaluation/configure",
             "exists-reftarget"
           ],
           "skippable": true,
-          "authorNote": "Live check: the section landmark aria-label follows the FormSection title (RuleBuilder.tsx:1213). If the selector misses, fall back to a markdown step."
+          "authorNote": "FormSection.tsx (origin/main): <section aria-label={title}> with a header <button aria-expanded> that toggles the body; RuleBuilder.tsx:1231-1236 renders this section with defaultCollapsed, so Add action is hidden until the header is clicked. Pathfinder highlight in Do mode clicks the target (interactive.hook.ts:166), so the target is the header button, not the section. Chris, 2026-12-09: the old step told him to scroll and Do it did nothing."
         },
         {
           "type": "interactive",
@@ -119,13 +119,13 @@
           "type": "interactive",
           "action": "highlight",
           "reftarget": "input[aria-label='Limit conversations']",
-          "content": "Leave **Limit conversations** off under **Max conversations**.\n\nSwitched on, it caps how many conversations the action adds to the collection, so a busy agent cannot flood a review set. Your evaluation collects one conversation in this journey, so no cap is needed.",
+          "content": "Leave **Limit conversations** on, with **Max conversations** at 20.\n\nA new action starts with the switch on and a cap of 20 conversations per collection. The cap keeps a busy agent from flooding a review set. Your evaluation collects one conversation in this journey, so the default is plenty.",
           "requirements": [
             "on-page:/a/grafana-agento11y-app/evaluation/evaluations/learning.first_evaluation/configure",
             "exists-reftarget"
           ],
           "doIt": false,
-          "authorNote": "Live check: the Switch carries aria-label 'Limit conversations' and the number input appears only when it is on (ActionSection.tsx:170-215 on origin/main 2026-12-04).",
+          "authorNote": "ActionSection.tsx (origin/main): a new action is created with max_conversations: DEFAULT_RULE_ACTION_CONVERSATIONS (20) (line 253; types.ts:500-501), so the Switch aria-label 'Limit conversations' renders checked; switching it off sets max_conversations undefined (line 197). Chris, 2026-12-09, found the old step told him to leave off a switch that is on.",
           "skippable": true
         },
         {
@@ -177,7 +177,7 @@
           "type": "interactive",
           "action": "button",
           "reftarget": "Edit evaluation",
-          "content": "Click **Edit evaluation** and scroll to **Actions** under **What happens with the results?**.\n\nThe attached action reads **When fails** and **Add to collection Failing answers**. When you have read it, click **Cancel**.",
+          "content": "Click **Edit evaluation**, then click **What happens with the results?** to expand it.\n\nUnder **Actions**, the attached action reads **When fails** and **Add to collection Failing answers**. When you have read it, click **Cancel**.",
           "requirements": [
             "on-page:/a/grafana-agento11y-app/evaluation/evaluations/learning.first_evaluation",
             "exists-reftarget"
