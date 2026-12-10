@@ -2,7 +2,7 @@
 
 Each learning path directory (`<NAME>-lj/`) and each of its step subdirectories contains a `website.yaml` file.
 This file carries metadata consumed by the `grafana/website` build.
-It's unrelated to `manifest.json`, which controls in-product recommendation targeting.
+For learning paths, `manifest.json` controls in-product recommendation targeting. Standalone guide catalog entries also use fields from `manifest.json` and `content.json`.
 
 For standalone guides, see [Standalone guide catalog](#standalone-guide-catalog).
 
@@ -106,7 +106,7 @@ This applies site-wide and is not configurable per path.
 
 ## Relationship to `manifest.json`
 
-`website.yaml` and `manifest.json` are independent.
+For learning paths, the website reads metadata from `website.yaml`.
 `manifest.json` controls in-product recommendation targeting and is not consumed by the website build.
 
 ### Possible future consolidation
@@ -188,17 +188,17 @@ catalog:
     - grafana
   level: Beginner # Beginner, Intermediate, or Advanced
   outcomes:
-    - Run a query in Explore and read the resulting chart.
+    - Open Explore on Grafana Play, see where the data source picker lives, and run a query that comes back as a chart.
   launch:
     target: play # stack or play
     path: /explore # Copy startingLocation from manifest.json for play. Omit for stack.
   sections: # Preview what readers will learn in each section, in guide order.
     - id: open-explore
       heading: Open Explore
-      outcome: Find the data source picker in Explore.
+      outcome: Learn how to find Explore for ad hoc data queries.
     - id: answer-the-question
       heading: Answer the question
-      outcome: Use a query result to answer a question about your data.
+      outcome: Learn how to use Explore to answer a question without building a dashboard.
 ```
 
 1. **Identify the guide**
@@ -222,13 +222,13 @@ catalog:
 4. **Choose where the guide opens**
 
    - `launch.target` — Use `stack` for a reader’s own stack and omit `launch.path`. This requires targeting without a host restriction. Use `play` for Grafana Play. Every targeting alternative in the manifest must then require `play.grafana.org`.
-   - `launch.path` — Set this only when `launch.target` is `play`. Copy `startingLocation` from `manifest.json` exactly.
+   - `launch.path` — Set this only when `launch.target` is `play`. Copy `startingLocation` from `manifest.json` exactly. Version 1 accepts `/` or a path starting with a single slash and containing only ASCII letters, digits, hyphens, underscores, and slashes. Periods, query strings, and fragments are unsupported.
 
 5. **Add optional details when useful**
 
    - `keywords` — List search terms for the guide.
-   - `sourceDocs` — List HTTPS links or `/docs/` paths.
-   - `related` — List all related guide IDs in the order readers should see them, for example `[{id: explore-getting-started}]`.
+   - `sourceDocs` — List HTTPS URLs with a slash after the host (for example, `https://grafana.com/`) or site-relative paths beginning with `/docs/`.
+   - `related` — Use IDs from guide manifests. List related guides in the order readers should see them, for example `[{id: explore-getting-started}]`.
 
 The website repo handles colors, featured placement, and reading-time estimates.
 

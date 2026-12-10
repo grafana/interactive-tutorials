@@ -70,8 +70,10 @@ def prior_drift(directory, revision):
         if result.returncode:
             return []
         files.append(yaml.safe_load(result.stdout) if name.endswith(".yaml") else json.loads(result.stdout))
-    catalog = (files[0] or {}).get("catalog", {})
-    return editorial_drift(catalog, *files[1:]) if catalog.get("schemaVersion") == 1 and catalog.get("visibility") == "public" else []
+    catalog = files[0].get("catalog") if isinstance(files[0], dict) else None
+    if not isinstance(catalog, dict) or catalog.get("schemaVersion") != 1 or catalog.get("visibility") != "public":
+        return []
+    return editorial_drift(catalog, *files[1:])
 
 
 def warn_drift(directory, catalog, manifest, content):
@@ -92,7 +94,7 @@ def warn_drift(directory, catalog, manifest, content):
             print(f"warning: {path}: {message}", file=sys.stderr)
 
 
-def validate_package(directory, manifest, validator):
+def validate_package(directory, manifest, validator, guide_ids):
     content = json.loads((directory / "content.json").read_text())
     blocks = list(sections(content.get("blocks", [])))
     sidecar = directory / "website.yaml"
@@ -112,6 +114,9 @@ def validate_package(directory, manifest, validator):
         return
     if catalog["id"] != manifest.get("id"):
         yield f"guide ID mismatch: website.yaml {catalog['id']!r}, manifest.json {manifest.get('id')!r}"
+    for related in catalog.get("related", []):
+        if related["id"] not in guide_ids:
+            yield f"unknown related guide ID: {related['id']!r}"
     warn_drift(directory, catalog, manifest, content)
     ids = [b.get("id") for b in blocks]
     if len(set(ids)) != len(ids) or ids != [s["id"] for s in catalog["sections"]]:
@@ -132,11 +137,18 @@ def main():
                 if (p.parent / "content.json").is_file() and not any(part.startswith(".") for part in p.parts)}
     paths = {p for p, m in packages.items() if m.get("type") in ("path", "journey")}
     milestones = {item for p in paths for item in packages[p].get("milestones", [])}
+    guide_ids = {m["id"] for m in packages.values() if m.get("type") == "guide" and isinstance(m.get("id"), str)}
     failed = False
     for directory, manifest in sorted(packages.items()):
-        if manifest.get("type") != "guide" or manifest["id"] in milestones or paths.intersection(directory.parents):
+        if manifest.get("type") != "guide":
             continue
-        for error in validate_package(directory, manifest, validator):
+        if not isinstance(manifest.get("id"), str) or not manifest["id"].strip():
+            print(f"{directory}/manifest.json: guide requires a nonempty string id", file=sys.stderr)
+            failed = True
+            continue
+        if manifest["id"] in milestones or paths.intersection(directory.parents):
+            continue
+        for error in validate_package(directory, manifest, validator, guide_ids):
             print(f"{directory}/website.yaml: {error}", file=sys.stderr)
             failed = True
     return int(failed)
