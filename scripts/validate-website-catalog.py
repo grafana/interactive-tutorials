@@ -49,7 +49,17 @@ def editorial_drift(catalog, manifest, content):
     for section in catalog.get("sections", []):
         key = section["id"]
         fields.append((f"section {key} heading", section["heading"], f"content.json section {key} title", headings.get(key)))
-    return [field for field in fields if field[3] is not None and field[1] != field[3]]
+    differences = []
+    for name, authored, source, native in fields:
+        if native is None:
+            continue
+        if isinstance(authored, str):
+            authored = authored.strip()
+        if isinstance(native, str):
+            native = native.strip()
+        if authored != native:
+            differences.append((name, authored, source, native))
+    return differences
 
 
 def prior_drift(directory, revision):
