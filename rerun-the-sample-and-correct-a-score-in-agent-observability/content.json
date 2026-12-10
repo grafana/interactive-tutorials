@@ -5,11 +5,83 @@
   "blocks": [
     {
       "type": "markdown",
-      "content": "This guide starts on your machine and ends in Grafana Cloud. Your evaluation has scored nothing yet, because scoring starts on traffic that arrives after the evaluation exists. You run the sample from the Introduction to Agent Observability journey again, so your evaluation scores its one answer. The answer is the single word **Hello**, which fails the three-word regex, so your action adds the conversation to the collection **Failing answers**. You open it there and override the score with a note."
+      "content": "A score override is a correction you make to one score by hand. The evaluator's original score stays stored beside your correction, so anyone reading the score sees both. An override is for one answer a person has read, where the evaluator's test misjudged a correct answer. Without it, the only way to fix one wrong score is to change the evaluator, which changes how every answer is scored.\n\nThis guide gives you one such score to correct. The sample from the Introduction to Agent Observability journey answers with the single word **Hello**. That answer fails your three-word check, so your action adds the conversation to the collection **Failing answers**, where you open it and override the score with a note. Everything you need to rerun the sample is in this guide."
     },
     {
       "type": "markdown",
-      "content": "Rerun the sample on your machine."
+      "content": "Set the environment variables the SDK reads, unless the shell from the Introduction to Agent Observability journey is still open."
+    },
+    {
+      "type": "section",
+      "id": "set-the-environment-variables",
+      "title": "Set the environment variables",
+      "autoCollapse": true,
+      "blocks": [
+        {
+          "type": "markdown",
+          "content": "Open a terminal on your machine. If the shell where you set the **AGENTO11Y_** variables for the Introduction to Agent Observability journey is still open, use it and skip the rest of this section. Otherwise, set the five variables again as follows."
+        },
+        {
+          "type": "interactive",
+          "action": "navigate",
+          "reftarget": "/a/grafana-agento11y-app/setup?step=instrument",
+          "content": "Open the **Agent Observability** setup screen.\n\nIt holds the two values you need under **Your credentials**.",
+          "requirements": [
+            "plugin-enabled:grafana-agento11y-app"
+          ],
+          "skippable": true
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "button[aria-label='Copy API URL']",
+          "content": "Under **Your credentials**, copy **API URL**.\n\nIt is the value for `AGENTO11Y_ENDPOINT`.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/setup",
+            "exists-reftarget"
+          ],
+          "skippable": true
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "button[aria-label='Copy Instance ID']",
+          "content": "Copy **Instance ID**.\n\nIt is the value for `AGENTO11Y_AUTH_TENANT_ID`.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/setup",
+            "exists-reftarget"
+          ],
+          "skippable": true
+        },
+        {
+          "type": "interactive",
+          "action": "button",
+          "reftarget": "Create token",
+          "content": "If you still have the access policy token you created in the Introduction to Agent Observability journey, keep it for the next step. If not, on the **API token** row click **Create token** and copy the new token now, because it is shown once.\n\nThe app scopes the token for you.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/setup",
+            "exists-reftarget"
+          ],
+          "doIt": false,
+          "skippable": true
+        },
+        {
+          "type": "markdown",
+          "content": "In the terminal, run the following commands with the two placeholders replaced, **API URL** for the endpoint and **Instance ID** for the tenant ID.\n\n```bash\nexport AGENTO11Y_ENDPOINT=\"{AGENTO11Y_ENDPOINT}\"\nexport AGENTO11Y_PROTOCOL=http\nexport AGENTO11Y_AUTH_MODE=basic\nexport AGENTO11Y_AUTH_TENANT_ID=\"{AGENTO11Y_INSTANCE_ID}\"\n```"
+        },
+        {
+          "type": "markdown",
+          "content": "Run the token command on its own. When the shell waits, paste the token and press **Enter**. Nothing is displayed as you paste.\n\n```bash\nread -rs AGENTO11Y_AUTH_TOKEN && export AGENTO11Y_AUTH_TOKEN\n```\n\n`read -rs` keeps the token out of your shell history. Keep this shell open for the next section."
+        }
+      ]
+    },
+    {
+      "type": "markdown",
+      "content": "The five variables are set in the shell that runs the sample."
+    },
+    {
+      "type": "markdown",
+      "content": "Rerun the sample from that shell."
     },
     {
       "type": "section",
@@ -19,11 +91,15 @@
       "blocks": [
         {
           "type": "markdown",
-          "content": "Open the shell where you set the **AGENTO11Y_** variables in the Introduction to Agent Observability journey.\n\nIf that shell is gone, set the five variables again as that journey's Set the environment variables milestone shows, including the token."
+          "content": "In that shell, go to the folder that holds the sample file you saved in the Introduction to Agent Observability journey, and run it.\n\n| Language | Run command |\n| --- | --- |\n| Python | `python3 <your file>.py` |\n| TypeScript and JavaScript | `node <your file>.mjs` |\n| Go | `go run .` |"
         },
         {
           "type": "markdown",
-          "content": "Run the sample file again from that shell, the same way you ran it in that journey.\n\nIt records one more generation on conversation **conv-1** with the assistant message **Hello**. No LLM provider is called."
+          "content": "No sample file any more? Copy the capture sample for your language from the SDK reference and save it in an empty folder, then change the lines that create the client to the one line in the table, so the client reads the variables you set. Install the SDK first if the machine is new.\n\n| Language | Sample | Install | Client line |\n| --- | --- | --- | --- |\n| Python | [Capture a generation manually](https://grafana.com/docs/grafana-cloud/observe-and-act/agent-observability/reference/sdks/python/#capture-a-generation-manually) | `pip install agento11y` | `client = Client()` |\n| TypeScript and JavaScript | [Capture a generation manually](https://grafana.com/docs/grafana-cloud/observe-and-act/agent-observability/reference/sdks/javascript/#capture-a-generation-manually) | `npm install @grafana/agento11y` | `const client = new Agento11yClient();` |\n| Go | [Capture a generation](https://grafana.com/docs/grafana-cloud/observe-and-act/agent-observability/reference/sdks/go/#capture-a-generation) | `go get github.com/grafana/agento11y/go` | `client := agento11y.NewClient(agento11y.Config{})` |\n\nSave the JavaScript sample with the `.mjs` extension, and run `go mod init sample && go mod tidy` in the Go folder before `go run .`."
+        },
+        {
+          "type": "markdown",
+          "content": "The run records one more generation on conversation **conv-1** with the assistant message **Hello**. No LLM provider is called, so no provider key is needed."
         },
         {
           "type": "markdown",
