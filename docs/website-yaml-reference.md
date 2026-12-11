@@ -217,18 +217,18 @@ catalog:
 3. **Describe what readers will do**
 
    - `outcomes` — List one or more skills readers will gain from the whole guide.
-   - `sections` — Copy every section’s ID and title from `content.json` in reading order, using the title as `heading`. Write one concrete `outcome` per section (240 characters maximum). Keep IDs stable when you rename sections.
+   - `sections` — Copy every section’s ID and title from `content.json` in reading order, using the title as `heading`. Include sections inside conditional blocks, listing the true branch before the false branch. Describe when each branch applies. Write one concrete `outcome` per section (240 characters maximum). Keep IDs stable when you rename sections.
 
 4. **Choose where the guide opens**
 
-   - `launch.target` — Use `stack` for a reader’s own stack and omit `launch.path`. This requires targeting without a host restriction. Use `play` for Grafana Play. Every targeting alternative in the manifest must then require `play.grafana.org`.
+   - `launch.target` — Use `stack` for a reader’s own stack and omit `launch.path`. This requires targeting without a host restriction. Use `play` for Grafana Play. Every targeting alternative in the manifest must then require `play.grafana.org`. Use the existing hostname spelling or the exact regex `^play\.grafana\.org$`. A catch-all source (`.*`) allows any host. Other host restrictions cannot establish a stack launch.
    - `launch.path` — Set this only when `launch.target` is `play`. Copy `startingLocation` from `manifest.json` exactly. Version 1 accepts `/` or a path starting with a single slash and containing only ASCII letters, digits, hyphens, underscores, and slashes. Periods, query strings, and fragments are unsupported.
 
 5. **Add optional details when useful**
 
    - `keywords` — List search terms for the guide.
    - `sourceDocs` — List HTTPS URLs with a slash after the host (for example, `https://grafana.com/`) or site-relative paths beginning with `/docs/`.
-   - `related` — Use IDs from guide manifests. List related guides in the order readers should see them, for example `[{id: explore-getting-started}]`.
+   - `related` — Use IDs of standalone guides with public Marketplace entries. List related guides in the order readers should see them, for example `[{id: explore-getting-started}]`.
 
 The website repo handles colors, featured placement, and reading-time estimates.
 
