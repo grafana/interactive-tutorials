@@ -1,0 +1,389 @@
+{
+  "schemaVersion": "1.1.0",
+  "id": "try-your-evaluation-in-the-playground-in-agent-observability",
+  "title": "Try your evaluation in the playground",
+  "blocks": [
+    {
+      "type": "markdown",
+      "content": "The **Playground** is the panel beside the evaluation form. It checks an evaluation against real traffic before you save it, so a wrong filter, a wrong sampling rate, or a wrong pattern shows up now instead of after a day of wrong scores.\n\nIt answers two questions. How many answers would this evaluation score, and does the evaluator give the result you expect on a real answer? In this guide you put both questions to the evaluators from this journey's example, and you try an LLM judge once to see what it receives and what it returns."
+    },
+    {
+      "type": "markdown",
+      "content": "Open a new evaluation and attach your regex evaluator."
+    },
+    {
+      "type": "section",
+      "id": "open-a-new-evaluation",
+      "title": "Open a new evaluation",
+      "autoCollapse": true,
+      "blocks": [
+        {
+          "type": "interactive",
+          "action": "navigate",
+          "reftarget": "/a/grafana-agento11y-app/evaluation",
+          "content": "Go to **Observability** > **Agent** > **Evaluations**.\n\nThe list holds **sigil.demo.quality_rule** and your **learning.first_evaluation**.",
+          "verify": "on-page:/a/grafana-agento11y-app/evaluation",
+          "requirements": [
+            "plugin-enabled:grafana-agento11y-app"
+          ]
+        },
+        {
+          "type": "interactive",
+          "action": "button",
+          "reftarget": "New evaluation",
+          "content": "Click **New evaluation**.\n\nA blank builder opens. You give it no ID, because you will not save it.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation",
+            "exists-reftarget"
+          ],
+          "verify": "on-page:/a/grafana-agento11y-app/evaluation/new"
+        },
+        {
+          "type": "interactive",
+          "action": "button",
+          "reftarget": "Create a new evaluation manually",
+          "content": "Click **Create a new evaluation manually**.\n\nThe builder opens with the **Playground** on the right.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/new",
+            "exists-reftarget"
+          ],
+          "skippable": true
+        },
+        {
+          "type": "interactive",
+          "action": "button",
+          "reftarget": "Add evaluator",
+          "content": "Under **What to evaluate**, click **Add evaluator**, then keep **Use existing evaluator**.\n\nThe list shows your library and the built-in templates.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/new",
+            "exists-reftarget"
+          ]
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "button:has(a[aria-label='View evaluator answer.has_three_words in a new tab'])",
+          "content": "Click the row **answer.has_three_words**, the regex evaluator you created in the last guide.\n\nClick the row, not the name. Its configuration opens in the panel.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/new",
+            "exists-reftarget"
+          ],
+          "authorNote": "Live run 2026-12-04: library rows are <button> elements wrapping an <a aria-label='View evaluator <id> in a new tab'>.",
+          "hint": "No **answer.has_three_words** in the list? Complete the guide Build your first evaluation first."
+        },
+        {
+          "type": "interactive",
+          "action": "button",
+          "reftarget": "Add to evaluation",
+          "content": "Click **Add to evaluation**.\n\nThe evaluator is listed under **What to evaluate**. An evaluator from your library attaches as it is; only a template needs a copy.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/new",
+            "exists-reftarget"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "markdown",
+      "content": "The regex is attached to a new, unsaved evaluation."
+    },
+    {
+      "type": "markdown",
+      "content": "Read how much the evaluation would have scored."
+    },
+    {
+      "type": "section",
+      "id": "read-the-count",
+      "title": "Read what gets evaluated",
+      "autoCollapse": true,
+      "blocks": [
+        {
+          "type": "interactive",
+          "action": "button",
+          "reftarget": "What gets evaluated",
+          "content": "Click **What gets evaluated** at the top of the **Playground**.\n\nThe tab counts the generations from the last 6 hours that the trigger, match conditions, and sample rate would have selected. The defaults here are End of each turn, all agent traffic, and a 20% sample.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/new",
+            "exists-reftarget"
+          ]
+        },
+        {
+          "type": "markdown",
+          "content": "Read the two figures, **Projected / hour** and **Projected / day**, and the line under them.\n\nWith traffic in the last 6 hours, the line counts the generations the evaluation would have scored. Without traffic in those hours, the figures read 0 and the list reads **No matching generations in the window**. Demo data older than 6 hours is not counted, which is why the saved conversation matters."
+        }
+      ]
+    },
+    {
+      "type": "markdown",
+      "content": "You have read the count."
+    },
+    {
+      "type": "markdown",
+      "content": "Run the regex evaluator on the saved demo conversation."
+    },
+    {
+      "type": "section",
+      "id": "run-the-regex",
+      "title": "Run the regex evaluator",
+      "autoCollapse": true,
+      "blocks": [
+        {
+          "type": "interactive",
+          "action": "button",
+          "reftarget": "How it's evaluated",
+          "content": "Click **How it's evaluated**.\n\nThe tab has an **Evaluator** picker, a **Source** picker, a **Conversation** picker, and a **Generation** picker.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/new",
+            "exists-reftarget"
+          ]
+        },
+        {
+          "type": "interactive",
+          "action": "formfill",
+          "reftarget": "span:text('Source') + div",
+          "content": "Set **Source** to **Saved conversations**.\n\n**Matched traffic** offers generations from the last 6 hours. **Saved conversations** offers any conversation you saved, however old it is. A **Collection** picker may appear; leave it empty, which means all saved conversations.",
+          "targetvalue": "Saved conversations",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/new",
+            "exists-reftarget"
+          ],
+          "authorNote": "Live probe 2026-12-08: the playground pickers carry no accessible names, but each sits after a span whose exact text is its label (Evaluator, Source, Conversation, Generation), so `span:text('<label>') + div input` finds it regardless of how many pickers the stack shows. The old :nth-match(5) assumed a Collection picker, which appears only on a stack that already has a saved collection; Chris's stack had none and the step failed with 'target element must be visible'. 2026-12-08: the target is the picker's wrapper div, not the input inside it; a react-select input is a few pixels wide while unfocused, so Show me on it drew nothing (Chris). Pathfinder's formfill descends to the nested input (form-fill-handler.ts:180)."
+        },
+        {
+          "type": "interactive",
+          "action": "formfill",
+          "reftarget": "input[aria-label='Search by conversation ID']",
+          "content": "Select **API Rate Limiter** in **Conversation**.\n\nIts ID is **sigil.demo.conv.lazy-coding**.\n\nIt is the conversation you saved in the Open the demo evaluation guide.",
+          "targetvalue": "API Rate",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/new",
+            "exists-reftarget"
+          ]
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "span:text('Generation') + div",
+          "content": "Check that **Generation** shows **step 1**.\n\nChoosing the conversation selects its first generation for you. Its ID ends in **gen.017**, and its answer is the two words *Use Redis.* If another step is selected, open the picker and choose step 1. The picker offers only the generations the trigger would score, and step 2 is the other one.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/new",
+            "exists-reftarget"
+          ],
+          "authorNote": "Live probe 2026-12-08: the playground pickers carry no accessible names, but each sits after a span whose exact text is its label (Evaluator, Source, Conversation, Generation), so `span:text('<label>') + div input` finds it regardless of how many pickers the stack shows. The old :nth-match(5) assumed a Collection picker, which appears only on a stack that already has a saved collection; Chris's stack had none and the step failed with 'target element must be visible'. Probe: after the conversation is picked, Generation reads 'API Rate Limiter · step 1 · sigil.demo.gen.017' without a click, so this step checks rather than sets. 2026-12-08: the target is the picker's wrapper div, not the input inside it; a react-select input is a few pixels wide while unfocused, so Show me on it drew nothing (Chris). Pathfinder's formfill descends to the nested input (form-fill-handler.ts:180).",
+          "doIt": false,
+          "skippable": true,
+          "hint": "**Generation** already reads **step 1**? Nothing to do here. Skip the step."
+        },
+        {
+          "type": "interactive",
+          "action": "button",
+          "reftarget": "Run evaluator",
+          "content": "Click **Run evaluator**.\n\nThe result appears under the button. **regex_match** reads **false** with the badge **FAIL**, because *Use Redis.* has two words and the pattern needs three. A regex evaluator gives no written explanation.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/new",
+            "exists-reftarget"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "markdown",
+      "content": "The regex has scored the saved answer."
+    },
+    {
+      "type": "markdown",
+      "content": "Try an LLM judge from the template library on the same answer, then remove it."
+    },
+    {
+      "type": "section",
+      "id": "try-a-judge",
+      "title": "Try an LLM judge",
+      "autoCollapse": true,
+      "blocks": [
+        {
+          "type": "interactive",
+          "action": "button",
+          "reftarget": "Add evaluator",
+          "content": "Under **What to evaluate**, click **Add evaluator**, then keep **Use existing evaluator**.\n\nTemplates carry a **Template** badge and sit first.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/new",
+            "exists-reftarget"
+          ]
+        },
+        {
+          "type": "interactive",
+          "action": "formfill",
+          "reftarget": "input[aria-label='Filter by evaluator kind']",
+          "content": "Set **Filter by evaluator kind** to **LLM Judge**.\n\nThe list narrows to the judge templates and any judges in your library.",
+          "targetvalue": "LLM Judge",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/new",
+            "exists-reftarget"
+          ]
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "button:has(a[aria-label='View template template.helpfulness in a new tab'])",
+          "content": "Click the row **template.helpfulness**.\n\nClick the row, not the name. The template's configuration opens in the panel. **Provider** and **Model** read **Default**, which is your organization's configured default judge. The **System prompt** holds the criteria, and the **User prompt** wraps two variables, **latest_user_message** and **agent_response**, which the playground fills from the conversation you pick. The template rates how helpful and complete an answer is, from 1 to 10, and passes at 7.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/new",
+            "exists-reftarget"
+          ]
+        },
+        {
+          "type": "interactive",
+          "action": "button",
+          "reftarget": "Create and add",
+          "content": "Leave **New evaluator ID** at **template.helpfulness_copy** and click **Create and add**.\n\nA template cannot be attached as it is. This writes a copy to your library and attaches it. Two evaluators are now listed, and a choice between **Parallel** and **Sequential gate** appears above them.\n\nIf a red message says the ID already exists, you made the copy in an earlier pass. Use the next step to attach it from your library.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/new",
+            "exists-reftarget"
+          ],
+          "skippable": true,
+          "hint": "Red message **already exists**? Skip this step and use the next one, which attaches the copy you already have."
+        },
+        {
+          "type": "multistep",
+          "id": "attach-the-existing-copy",
+          "content": "If **Create and add** said the ID already exists, click **Run 4 steps** to attach the copy from your library instead.\n\nOtherwise skip this step. **Run 4 steps** returns to the evaluator list, opens **Add evaluator**, selects the row **template.helpfulness_copy** below the templates, and clicks **Add to evaluation**. To do the same by hand, click the row's badges or description. The row's name is a link that opens the evaluator in a new browser tab and leaves the guide behind.",
+          "skippable": true,
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/new"
+          ],
+          "steps": [
+            {
+              "action": "highlight",
+              "reftarget": "button[aria-label='Cancel']",
+              "requirements": [
+                "exists-reftarget",
+                "on-page:/a/grafana-agento11y-app/evaluation/new"
+              ],
+              "description": "Click the back arrow at the top of the panel."
+            },
+            {
+              "action": "button",
+              "reftarget": "Add evaluator",
+              "requirements": [
+                "exists-reftarget",
+                "on-page:/a/grafana-agento11y-app/evaluation/new"
+              ],
+              "description": "Click **Add evaluator** and keep **Use existing evaluator**."
+            },
+            {
+              "action": "highlight",
+              "reftarget": "button:has(a[aria-label='View evaluator template.helpfulness_copy in a new tab'])",
+              "requirements": [
+                "exists-reftarget",
+                "on-page:/a/grafana-agento11y-app/evaluation/new"
+              ],
+              "description": "Click the row **template.helpfulness_copy**. It is in your library, below the templates."
+            },
+            {
+              "action": "button",
+              "reftarget": "Add to evaluation",
+              "requirements": [
+                "exists-reftarget",
+                "on-page:/a/grafana-agento11y-app/evaluation/new"
+              ],
+              "description": "Click **Add to evaluation**."
+            }
+          ],
+          "authorNote": "Added 2026-12-08 after Chris hit 'already exists' on his second pass. First built as a guided block (user clicks each outlined control); Chris's test the same day: the row's name is an anchor (aria-label 'View evaluator … in a new tab'), and his click on it opened Grafana Cloud in a new tab, which ended the guided run with the last sub-step undone. Now a multistep: Pathfinder's highlight Do-it calls click() on the matched button itself (focus-handler.ts handleDoMode), so the anchor is never followed. Live probe: the panel's back arrow is the icon button with aria-label 'Cancel' (top of the drawer); the copy's library row follows the same aria-label pattern as answer.has_three_words. Earlier the block also had a guided formfill for the kind filter, which hung at 'Step 3 of 5' even though Chris set the filter to LLM Judge: a guided formfill waits for the field's own value to equal the target text, and on a Grafana Select the hidden text input never holds the chosen option. The row is found without the filter."
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "input[type='radio'][title='Sequential gate']",
+          "content": "Choose **Sequential gate** above the two evaluators.\n\nWith the gate, the judge would run only on answers the regex passed, so the two-word answer would never reach it on live traffic. The playground still lets you run the judge on this one answer by hand. The choice is possible because **answer.has_three_words** has a pass condition.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/new",
+            "exists-reftarget"
+          ],
+          "authorNote": "RuleBuilder.tsx:1163-1180 (origin/main 2026-12-07): the RadioButtonGroup with options Parallel and Sequential gate renders only when more than one evaluator is attached. Grafana RadioButtonGroup radios carry title=<label>; the same highlight-on-radio pattern selected Redact in guide 34 (runner PASS 2026-12-07). Added 2026-12-07 so slides 22 and 22a prepare a real choice.",
+          "hint": "No **Parallel** and **Sequential gate** choice above the evaluators? Only one evaluator is attached. Finish the step above so that **template.helpfulness_copy** is listed under **What to evaluate**, then retry."
+        },
+        {
+          "type": "interactive",
+          "action": "formfill",
+          "reftarget": "span:text('Evaluator') + div",
+          "content": "Select `template.helpfulness_copy` in **Evaluator** in the **Playground**.\n\n**Source** and **Conversation** keep your picks. **Generation** clears when the evaluator changes.",
+          "targetvalue": "template.helpfulness_copy",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/new",
+            "exists-reftarget"
+          ],
+          "authorNote": "Live probe 2026-12-08: the playground pickers carry no accessible names, but each sits after a span whose exact text is its label (Evaluator, Source, Conversation, Generation), so `span:text('<label>') + div input` finds it regardless of how many pickers the stack shows. The old :nth-match(5) assumed a Collection picker, which appears only on a stack that already has a saved collection; Chris's stack had none and the step failed with 'target element must be visible'. 2026-12-08: the target is the picker's wrapper div, not the input inside it; a react-select input is a few pixels wide while unfocused, so Show me on it drew nothing (Chris). Pathfinder's formfill descends to the nested input (form-fill-handler.ts:180)."
+        },
+        {
+          "type": "interactive",
+          "action": "formfill",
+          "reftarget": "span:text('Generation') + div",
+          "targetvalue": "step 1",
+          "content": "Select **step 1** in **Generation** again.\n\nThe judge reads this generation, the same *Use Redis.* answer the regex scored.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/new",
+            "exists-reftarget"
+          ],
+          "authorNote": "Live run 2026-12-04: changing the Evaluator reset Generation to 'Select a generation', and the judge panel renders only with a generation selected. Live probe 2026-12-08: the playground pickers carry no accessible names, but each sits after a span whose exact text is its label (Evaluator, Source, Conversation, Generation), so `span:text('<label>') + div input` finds it regardless of how many pickers the stack shows. The old :nth-match(5) assumed a Collection picker, which appears only on a stack that already has a saved collection; Chris's stack had none and the step failed with 'target element must be visible'. 2026-12-08: the target is the picker's wrapper div, not the input inside it; a react-select input is a few pixels wide while unfocused, so Show me on it drew nothing (Chris). Pathfinder's formfill descends to the nested input (form-fill-handler.ts:180).",
+          "skippable": true,
+          "hint": "**Generation** already reads **step 1**? Skip the step."
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "[data-testid='judge-prompt-panel']",
+          "content": "Read **What the LLM judge receives**.\n\nIt is the exact text sent to the judge for this generation. The user prompt's two variables are filled from *API Rate Limiter* step 1: the user's rate limiter question inside the **latest_user_message** tags, and *Use Redis.* inside the **agent_response** tags. The highlighted spans are the filled variables.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/new",
+            "exists-reftarget"
+          ],
+          "doIt": false
+        },
+        {
+          "type": "interactive",
+          "action": "button",
+          "reftarget": "Run evaluator",
+          "content": "Click **Run evaluator**.\n\nThe judge runs once on this answer with the judge model your stack is configured with, and the run counts toward your stack's LLM judge allowance. The result shows **helpfulness** with a number from 1 to 10, **PASS** at 7 or above or **FAIL** below it, and the judge's explanation. *Use Redis.* earns a low score and a FAIL, with an explanation that the answer is too terse to act on.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/new",
+            "exists-reftarget"
+          ]
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "button[aria-label^='Remove template.helpfulness']",
+          "content": "Click the trash icon on the **template.helpfulness_copy** card under **What to evaluate**.\n\nThis removes the judge from the evaluation. The copy stays in your library under **Your Evaluators**, where you can delete it or reuse it.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/new",
+            "exists-reftarget"
+          ],
+          "skippable": true
+        },
+        {
+          "type": "interactive",
+          "action": "button",
+          "reftarget": "Cancel",
+          "content": "Click **Cancel** at the top right.\n\nIf the page asks whether to discard, confirm. The evaluation you built keeps the settings you saved.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/new",
+            "exists-reftarget"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "markdown",
+      "content": "The judge has run once and is removed."
+    },
+    {
+      "type": "markdown",
+      "content": "You read the playground's count, ran the regex on one saved answer and read its value and verdict, placed an LLM judge behind the regex with the Sequential gate choice, and ran it once on the same answer, reading what it received, its score, its verdict, and its explanation."
+    },
+    {
+      "type": "markdown",
+      "content": "No **API Rate Limiter** under **Saved conversations**? Check these in order:\n\n1. The conversation is saved. Open **Conversations** > **Saved** in a new browser tab. If it is not there, open **API Rate Limiter** there and click **Save** in its header, then switch **Source** away and back in the builder.\n2. **Collection** is empty. A collection narrows the list to its members.\n\n**Run evaluator** fails for the judge? Check these in order:\n\n1. The error under the button. **Test failed** names the cause.\n2. The stack's LLM judge allowance for this month is not used up. A warning at the top of the page says when it is."
+    }
+  ]
+}

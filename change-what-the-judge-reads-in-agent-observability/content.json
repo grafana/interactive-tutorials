@@ -1,0 +1,307 @@
+{
+  "schemaVersion": "1.1.0",
+  "id": "change-what-the-judge-reads-in-agent-observability",
+  "title": "Change what the judge reads",
+  "blocks": [
+    {
+      "type": "markdown",
+      "content": "An LLM judge reads only the text the evaluation hands it. The trigger you choose sets how much of the conversation that is, and the **Compact**, **Detailed**, and **Custom** choice on the judge sets how that text is written out.\n\nIn this guide you attach the helpfulness judge from this journey's example to a new evaluation, read the exact text it receives for the saved demo conversation, change the trigger, and read the text again. You do not run the judge, so nothing here spends your stack's judge allowance."
+    },
+    {
+      "type": "markdown",
+      "content": "Open a new evaluation and attach the judge."
+    },
+    {
+      "type": "section",
+      "id": "attach-the-judge",
+      "title": "Attach the judge",
+      "autoCollapse": true,
+      "blocks": [
+        {
+          "type": "interactive",
+          "action": "navigate",
+          "reftarget": "/a/grafana-agento11y-app/evaluation",
+          "content": "Go to **Observability** > **Agent** > **Evaluations**.",
+          "verify": "on-page:/a/grafana-agento11y-app/evaluation",
+          "requirements": [
+            "plugin-enabled:grafana-agento11y-app"
+          ]
+        },
+        {
+          "type": "interactive",
+          "action": "button",
+          "reftarget": "New evaluation",
+          "content": "Click **New evaluation**.\n\nA blank builder opens. You give it no ID, because you will not save it.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation",
+            "exists-reftarget"
+          ],
+          "verify": "on-page:/a/grafana-agento11y-app/evaluation/new"
+        },
+        {
+          "type": "interactive",
+          "action": "button",
+          "reftarget": "Create a new evaluation manually",
+          "content": "Click **Create a new evaluation manually**.\n\nThe builder opens with **End of each turn** selected under **Trigger** and the **Playground** on the right.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/new",
+            "exists-reftarget"
+          ],
+          "skippable": true
+        },
+        {
+          "type": "interactive",
+          "action": "button",
+          "reftarget": "Add evaluator",
+          "content": "Under **What to evaluate**, click **Add evaluator**, then keep **Use existing evaluator**.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/new",
+            "exists-reftarget"
+          ]
+        },
+        {
+          "type": "interactive",
+          "action": "formfill",
+          "reftarget": "input[aria-label='Filter by evaluator kind']",
+          "content": "Set **Filter by evaluator kind** to **LLM Judge**.",
+          "targetvalue": "LLM Judge",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/new",
+            "exists-reftarget"
+          ]
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "button:has(a[aria-label='View evaluator template.helpfulness_copy in a new tab'])",
+          "content": "Click the row **template.helpfulness_copy**, below the templates.\n\nClick the row's badges or description, not the name. It is the copy of the helpfulness template you made in the playground guide.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/new",
+            "exists-reftarget"
+          ],
+          "skippable": true,
+          "hint": "No **template.helpfulness_copy** in your library? Click the template row **template.helpfulness** instead, leave the ID at **template.helpfulness_copy**, and click **Create and add**. Then skip the next step."
+        },
+        {
+          "type": "interactive",
+          "action": "button",
+          "reftarget": "Add to evaluation",
+          "content": "Click **Add to evaluation**.\n\nThe judge is listed under **What to evaluate**.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/new",
+            "exists-reftarget"
+          ],
+          "skippable": true,
+          "hint": "Used **Create and add** in the step before? The judge is already attached. Skip this step."
+        }
+      ]
+    },
+    {
+      "type": "markdown",
+      "content": "The judge is attached to a new, unsaved evaluation with the End of each turn trigger."
+    },
+    {
+      "type": "markdown",
+      "content": "Read what the judge receives for one turn, then put it on the Compact transcript and watch that text change."
+    },
+    {
+      "type": "section",
+      "id": "read-one-turn",
+      "title": "Read what the judge receives for one turn",
+      "autoCollapse": true,
+      "blocks": [
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "button[aria-label='Expand evaluator template.helpfulness_copy']",
+          "content": "Click the **template.helpfulness_copy** card under **What to evaluate**.\n\nThe card opens and shows the judge's configuration, including a choice labelled **Conversation transcript shared with LLM judge** with **Compact**, **Detailed**, and **Custom**.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/new",
+            "exists-reftarget"
+          ],
+          "skippable": true,
+          "hint": "The card is already open? Skip this step.",
+          "authorNote": "EvaluatorList.tsx (origin/main 7ed12d1): the card's select button carries aria-label 'Expand evaluator <id>' while the card is active and collapsed, 'Collapse evaluator <id>' while expanded, and 'Select evaluator <id>' while another card is active. RuleBuilder attaches with setActiveEvaluatorId(id) and leaves evaluatorEditorExpanded false, so the first click expands. The transcript radio renders only when the editor pane receives the rule's selector (RuleBuilder passes selector to EvaluatorEditorPane) and supportsTranscriptPresets(selector) is true, which End of each turn is."
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "input[type='radio'][title='Custom']",
+          "content": "Read which choice is selected. It is **Custom**. Leave it for now.\n\nThe template writes its own user prompt with two variables, **latest_user_message** and **agent_response**, so the judge reads one question and one answer whatever the trigger. Any prompt that is not the Compact or Detailed text reads as Custom.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/new",
+            "exists-reftarget"
+          ],
+          "doIt": false,
+          "authorNote": "promptVariableScopes.ts transcriptPresetMode(): a prompt equal to the Compact or Detailed preset text reads as that mode; anything else, including the helpfulness template's {{latest_user_message}}/{{agent_response}} prompt, reads as Custom. Grafana RadioButtonGroup radios carry title=<label> (same pattern as Sequential gate in guide 20 and Redact in guide 34)."
+        },
+        {
+          "type": "interactive",
+          "action": "button",
+          "reftarget": "How it's evaluated",
+          "content": "Click **How it's evaluated** at the top of the **Playground**.\n\nThe tab has an **Evaluator** picker, a **Source** picker, a **Conversation** picker, and a **Generation** picker.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/new",
+            "exists-reftarget"
+          ]
+        },
+        {
+          "type": "interactive",
+          "action": "formfill",
+          "reftarget": "span:text('Source') + div",
+          "content": "Set **Source** to **Saved conversations**.\n\nA **Collection** picker may appear. Leave it empty.",
+          "targetvalue": "Saved conversations",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/new",
+            "exists-reftarget"
+          ]
+        },
+        {
+          "type": "interactive",
+          "action": "formfill",
+          "reftarget": "input[aria-label='Search by conversation ID']",
+          "content": "Select **API Rate Limiter** in **Conversation**.\n\nIt is the conversation you saved in the Open the demo evaluation guide. Choosing it selects its first generation, **step 1**, in **Generation**.",
+          "targetvalue": "API Rate",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/new",
+            "exists-reftarget"
+          ]
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "[data-testid='judge-prompt-panel']",
+          "content": "Read **What the LLM judge receives**.\n\nThis is the template's own prompt, filled in. The rate limiter question sits between a pair of **latest_user_message** tags, and the answer *Use Redis.* sits between a pair of **agent_response** tags. Keep this shape in mind. The next step changes it.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/new",
+            "exists-reftarget"
+          ],
+          "doIt": false,
+          "authorNote": "predefined/templates.go basicJudgeUserPrompt (origin/main 7ed12d1): <evaluated_content><latest_user_message>{{latest_user_message}}</latest_user_message><agent_response>{{agent_response}}</agent_response></evaluated_content>. EvaluatorPreviewSection.tsx renders it through the :render-prompt endpoint with selector user_visible_turn and the selected generation (sigil.demo.gen.017, turn 1)."
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "input[type='radio'][title='Compact']",
+          "content": "On the judge's card, choose **Compact**, and watch **What the LLM judge receives**.\n\nThe two tags are gone. The same question and answer now read as a transcript, one line starting **User:** and one starting **Agent:**, inside a single pair of **evaluated_content** tags. The **User prompt** on the card changed to a single variable, **scope.transcript**, and the playground filled it in. That variable holds the transcript of whatever the trigger selects, so the same judge reads more or less as the trigger changes. The judge's save bar reads **Unsaved changes**. You will not save it.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/new",
+            "exists-reftarget"
+          ],
+          "authorNote": "EvaluatorForm.tsx handleTranscriptModeChange → transcriptPresetPrompt('compact') = '<evaluated_content>\\n{{scope.transcript}}\\n</evaluated_content>'; it sets autoUserPromptCommitPendingRef and the userPrompt effect emits the preview config at once, so the panel re-renders on the radio click (Chris confirmed 2026-12-09 on learn.grafana.net: panel shows 'User: ...' / 'Agent: Use Redis.' inside evaluated_content). The edit is a draft: EvaluatorEditorPane shows a 'Save changes' button in a sticky save bar while dirty, and RuleBuilder feeds the draft to the playground through evaluatorPreviewDraft. Role labels 'User:' and 'Agent:' come from conversation_transcript.go."
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "[data-testid='judge-prompt-panel']",
+          "content": "Read **What the LLM judge receives** once more, this time for how much it holds.\n\nUnder End of each turn the trigger selects one turn, so the transcript holds the first turn only, the rate limiter question and *Use Redis.* The second turn is not there.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/new",
+            "exists-reftarget"
+          ],
+          "doIt": false,
+          "authorNote": "{{scope.transcript}} resolves to the turn transcript under user_visible_turn (promptVariableScope: scope.* takes the trigger's scope). The two demo generations carry no tool calls (demo_generations.json), so the compact transcript is the user message and the answer."
+        }
+      ]
+    },
+    {
+      "type": "markdown",
+      "content": "You have read the judge's input for one turn."
+    },
+    {
+      "type": "markdown",
+      "content": "Change the trigger and read what the judge receives for the whole conversation."
+    },
+    {
+      "type": "section",
+      "id": "read-the-whole-conversation",
+      "title": "Read what the judge receives for the whole conversation",
+      "autoCollapse": true,
+      "blocks": [
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "input[type='radio'][aria-label='Whole conversation']",
+          "content": "Under **Trigger**, choose **Whole conversation**.\n\nAn idle window setting appears under the card. In the **Playground**, the **Generation** picker goes away and the **Conversation** picker clears, because this trigger scores conversations, not generations.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/new",
+            "exists-reftarget"
+          ],
+          "authorNote": "SelectorPicker.tsx:411-417 (origin/main 7ed12d1): each trigger card is <input type=\"radio\" aria-label={TRIGGER_PREVIEWS[selector].title}> inside role=radiogroup 'Evaluation trigger'; same selector shape as guide 17b's End of each turn step (runner PASS). EvaluatorPreviewSection.tsx:507-517 drops the selected target on a scope flip; targetLabel is 'Conversation' under conversation scope and the Generation picker is not rendered."
+        },
+        {
+          "type": "interactive",
+          "action": "formfill",
+          "reftarget": "span:text('Conversation') + div",
+          "content": "Select **API Rate Limiter** in **Conversation** again.",
+          "targetvalue": "API Rate",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/new",
+            "exists-reftarget"
+          ],
+          "authorNote": "Under conversation scope the target Select is labelled 'Conversation' (EvaluatorPreviewSection.tsx:1612) and carries aria-label 'Search by conversation ID'; the wrapper-div pattern from guide 20 applies. The render request then sends selector 'conversation' and the conversation ID (EvaluatorPreviewSection.tsx:1427-1432)."
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "[data-testid='judge-prompt-panel']",
+          "content": "Read **What the LLM judge receives** again.\n\nThe transcript now holds both turns, the rate limiter question, *Use Redis.*, the follow-up, and the longer answer. The judge, its prompt, and the conversation are the same as before. Only the trigger changed, and with it how much the judge reads.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/new",
+            "exists-reftarget"
+          ],
+          "doIt": false
+        }
+      ]
+    },
+    {
+      "type": "markdown",
+      "content": "You have read the judge's input for the whole conversation."
+    },
+    {
+      "type": "markdown",
+      "content": "Try the Detailed transcript, then leave the builder."
+    },
+    {
+      "type": "section",
+      "id": "try-detailed",
+      "title": "Try the Detailed transcript",
+      "autoCollapse": true,
+      "blocks": [
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "input[type='radio'][title='Detailed']",
+          "content": "On the judge's card, choose **Detailed**.\n\nThe **User prompt** changes to **scope.transcript_detailed**, and **What the LLM judge receives** does not change at all. That is expected here. A detailed transcript adds each tool call's arguments and results, and this conversation has no tool calls, so there is nothing to add. On a conversation where the agent used tools, this is the choice for a judge that checks the agent's claims against what its tools returned.\n\nChoosing **Custom** does not change the text either. The **User prompt** becomes **conversation.transcript**, a variable that names the conversation scope outright instead of taking it from the trigger, and the same transcript fills it. Custom is the starting point for a prompt you write yourself, not a third shape of transcript.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/new",
+            "exists-reftarget"
+          ],
+          "authorNote": "transcriptPresetPrompt('detailed') = '<evaluated_content>\\n{{scope.transcript_detailed}}\\n</evaluated_content>'. detailedRoleLabel (conversation_transcript_detailed.go:509) adds tool results that the compact transcript leaves out; compact lines also omit tool arguments (conversation_transcript.go:257). sigil.demo.gen.017 and .018 carry no tool calls, so both transcripts render the same text on this conversation. Custom: handleTranscriptModeChange hands back customUserPromptRef (the author's last typed text) or, when there is none, defaultJudgeUserPromptForSelector(selector) (promptVariableScopes.ts:175-187), which under conversation is CONVERSATION_JUDGE_USER_PROMPT = '<evaluated_content scope=\"conversation\">\\n{{conversation.transcript}}\\n</evaluated_content>' (lines 98-100); it renders the same transcript as {{scope.transcript}}, so the panel does not change. Chris saw all three read the same on 2026-12-09."
+        },
+        {
+          "type": "interactive",
+          "action": "button",
+          "reftarget": "Cancel",
+          "content": "Click **Cancel** at the top right.\n\nIf the page asks whether to discard, confirm. The judge copy in your library keeps its own prompt, because you did not save the change.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/new",
+            "exists-reftarget"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "markdown",
+      "content": "The builder is closed and nothing was saved."
+    },
+    {
+      "type": "markdown",
+      "content": "You attached the helpfulness judge to a new evaluation, read its input in the template's own shape, put it on the Compact transcript and watched that input become a transcript of one turn, changed the trigger to Whole conversation and read the transcript grow to both turns, and saw where Detailed adds tool arguments and results."
+    },
+    {
+      "type": "markdown",
+      "content": "No **API Rate Limiter** under **Saved conversations**? Open **Conversations** > **Saved** in a new browser tab. If it is not there, open **API Rate Limiter** there and click **Save** in its header, then switch **Source** away and back in the builder.\n\n**Compact**, **Detailed**, and **Custom** all read the same in **What the LLM judge receives**? On this conversation that is expected. The one change to watch for is the first one, from the template's **latest_user_message** and **agent_response** tags to the **User:** and **Agent:** lines of a transcript. After that, the three choices differ only on conversations where the agent called tools.\n\n**What the LLM judge receives** did not change after choosing **Compact**? Click in the **User prompt** field and then outside it. The preview reads the prompt when the field loses focus."
+    }
+  ]
+}

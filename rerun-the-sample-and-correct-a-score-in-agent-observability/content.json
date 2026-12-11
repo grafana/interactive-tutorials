@@ -1,0 +1,222 @@
+{
+  "schemaVersion": "1.1.0",
+  "id": "rerun-the-sample-and-correct-a-score-in-agent-observability",
+  "title": "Rerun the sample and correct a score",
+  "blocks": [
+    {
+      "type": "markdown",
+      "content": "A score override is a correction you make to one score by hand. The evaluator's original score stays stored beside your correction, so anyone reading the score sees both. An override is for one answer a person has read, where the evaluator's test misjudged a correct answer. Without it, fixing one wrong score means changing the evaluator or the evaluation, which changes how later answers are scored.\n\nThis guide gives you one such score to correct. The sample from the Introduction to Agent Observability journey answers with the single word **Hello**. That answer fails your three-word check, so your action adds the conversation to the collection **Failing answers**, where you open it and override the score with a note. Everything you need to rerun the sample is in this guide."
+    },
+    {
+      "type": "markdown",
+      "content": "Set the environment variables the SDK reads, unless the shell from the Introduction to Agent Observability journey is still open."
+    },
+    {
+      "type": "section",
+      "id": "set-the-environment-variables",
+      "title": "Set the environment variables",
+      "autoCollapse": true,
+      "blocks": [
+        {
+          "type": "markdown",
+          "content": "Open a terminal on your machine. If the shell where you set the **AGENTO11Y_** variables for the Introduction to Agent Observability journey is still open, use it and skip the rest of this section. Otherwise, set the five variables again as follows, one copy at a time."
+        },
+        {
+          "type": "interactive",
+          "action": "navigate",
+          "reftarget": "/a/grafana-agento11y-app/setup?step=instrument",
+          "content": "Open the **Agent Observability** setup screen.\n\nIt holds the two values you need under **Your credentials**.",
+          "requirements": [
+            "plugin-enabled:grafana-agento11y-app"
+          ],
+          "skippable": true
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "button[aria-label='Copy API URL']",
+          "content": "Under **Your credentials**, copy **API URL**, then run the following command in the terminal with the URL pasted in place of the placeholder.\n\n```bash\nexport AGENTO11Y_ENDPOINT=\"{API URL}\"\n```",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/setup",
+            "exists-reftarget"
+          ],
+          "skippable": true
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "button[aria-label='Copy Instance ID']",
+          "content": "Copy **Instance ID**, then run the following command with the ID pasted in place of the placeholder.\n\n```bash\nexport AGENTO11Y_AUTH_TENANT_ID=\"{Instance ID}\"\n```",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/setup",
+            "exists-reftarget"
+          ],
+          "skippable": true
+        },
+        {
+          "type": "markdown",
+          "content": "Run the two fixed values.\n\n```bash\nexport AGENTO11Y_PROTOCOL=http\nexport AGENTO11Y_AUTH_MODE=basic\n```"
+        },
+        {
+          "type": "interactive",
+          "action": "button",
+          "reftarget": "Create token",
+          "content": "Copy an access policy token to your clipboard. If you still have the token you created in the Introduction to Agent Observability journey, copy that one. If not, on the **API token** row click **Create token** and copy the new token, because it is shown once. The app scopes it for you.\n\nThen run the following command on its own. When the shell waits, paste the token and press **Enter**. Nothing is displayed as you paste, and `read -rs` keeps the token out of your shell history.\n\n```bash\nread -rs AGENTO11Y_AUTH_TOKEN && export AGENTO11Y_AUTH_TOKEN\n```\n\nKeep this shell open for the next section.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/setup",
+            "exists-reftarget"
+          ],
+          "doIt": false,
+          "skippable": true
+        }
+      ]
+    },
+    {
+      "type": "markdown",
+      "content": "The five variables are set in the shell that runs the sample."
+    },
+    {
+      "type": "markdown",
+      "content": "Rerun the sample from that shell."
+    },
+    {
+      "type": "section",
+      "id": "rerun-the-sample",
+      "title": "Rerun the sample",
+      "autoCollapse": true,
+      "blocks": [
+        {
+          "type": "markdown",
+          "content": "In that shell, go to the folder that holds the sample file you saved in the Introduction to Agent Observability journey, and run it.\n\n| Language | Run command |\n| --- | --- |\n| Python | `python3 <your file>.py` |\n| TypeScript and JavaScript | `node <your file>.mjs` |\n| Go | `go run .` |"
+        },
+        {
+          "type": "markdown",
+          "content": "No sample file any more? Copy the capture sample for your language from the SDK reference and save it in an empty folder, then change the lines that create the client to the one line in the table, so the client reads the variables you set. Install the SDK first if the machine is new.\n\n| Language | Sample | Install | Client line |\n| --- | --- | --- | --- |\n| Python | [Capture a generation manually](https://grafana.com/docs/grafana-cloud/observe-and-act/agent-observability/reference/sdks/python/#capture-a-generation-manually) | `pip install agento11y` | `client = Client()` |\n| TypeScript and JavaScript | [Capture a generation manually](https://grafana.com/docs/grafana-cloud/observe-and-act/agent-observability/reference/sdks/javascript/#capture-a-generation-manually) | `npm install @grafana/agento11y` | `const client = new Agento11yClient();` |\n| Go | [Capture a generation](https://grafana.com/docs/grafana-cloud/observe-and-act/agent-observability/reference/sdks/go/#capture-a-generation) | `go get github.com/grafana/agento11y/go` | `client := agento11y.NewClient(agento11y.Config{})` |\n\nSave the JavaScript sample with the `.mjs` extension, and run `go mod init sample && go mod tidy` in the Go folder before `go run .`."
+        },
+        {
+          "type": "markdown",
+          "content": "The run records one more generation on conversation **conv-1** with the assistant message **Hello**. No LLM provider is called, so no provider key is needed."
+        },
+        {
+          "type": "markdown",
+          "content": "Wait a minute.\n\nThe generation reaches Agent Observability within seconds, and the evaluation scores it shortly after. The action then adds **conv-1** to **Failing answers**."
+        }
+      ]
+    },
+    {
+      "type": "markdown",
+      "content": "The sample has sent one more generation."
+    },
+    {
+      "type": "markdown",
+      "content": "Find the conversation in your collection."
+    },
+    {
+      "type": "section",
+      "id": "find-the-conversation",
+      "title": "Find the conversation",
+      "autoCollapse": true,
+      "blocks": [
+        {
+          "type": "interactive",
+          "action": "navigate",
+          "reftarget": "/a/grafana-agento11y-app/conversations",
+          "content": "Go to **Observability** > **Agent** > **Conversations**.",
+          "verify": "on-page:/a/grafana-agento11y-app/conversations",
+          "requirements": [
+            "plugin-enabled:grafana-agento11y-app"
+          ],
+          "objectives": [
+            "on-page:/a/grafana-agento11y-app/conversations"
+          ]
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "button[data-testid='data-testid Tab Saved']",
+          "content": "Open the **Saved** tab.\n\nSaved conversations and collections live here.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/conversations",
+            "exists-reftarget"
+          ],
+          "authorNote": "Live probe 2026-12-07 (probe-nav-controls.js): the Conversations tabs are buttons with data-testid 'data-testid Tab All|Saved|Annotated'; Saved adds tab=saved to the URL."
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "[aria-label='filter by collection']",
+          "content": "Set the **Collection** filter to **Failing answers**.\n\nThe list narrows to the conversations your action collected. One row, **conv-1**, is there. If it is not yet, wait a few seconds and reload.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/conversations",
+            "exists-reftarget"
+          ],
+          "doIt": false,
+          "authorNote": "Live check: the collection filter is a Select with aria-label 'filter by collection' and placeholder 'Collection' (SavedConversationsPane.tsx:575-579 on origin/main 2026-12-04)."
+        },
+        {
+          "type": "markdown",
+          "content": "Click the **conv-1** row.\n\nThe detail view opens on **Flow**. The newest assistant message, **Hello**, carries a red score chip reading **regex_match: false**. That is your evaluation's score on this answer, and the header counts it as one failed evaluation."
+        }
+      ]
+    },
+    {
+      "type": "markdown",
+      "content": "The collected conversation is open."
+    },
+    {
+      "type": "markdown",
+      "content": "Override the score."
+    },
+    {
+      "type": "section",
+      "id": "override-the-score",
+      "title": "Override the score",
+      "autoCollapse": true,
+      "blocks": [
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "button[aria-label^='Failed evaluation:']",
+          "content": "Click the **regex_match: false** chip on the **Hello** message.\n\nThe **Annotations** drawer opens on **Override score**. At the top it shows **Original score** **false** and **Original outcome** **Failed**, the values your evaluation recorded.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/conversations",
+            "exists-reftarget"
+          ],
+          "doIt": false,
+          "authorNote": "Live check: the chip is a button with aria-label `Failed evaluation: regex_match false` (ChatThread.tsx:505, 551-553 on origin/main 2026-12-04). It opens the Annotations drawer at the override editor (AnnotationPanel.tsx:505-530).",
+          "skippable": true,
+          "hint": "No red chip? Open the **conv-1** row first. A chip with a person icon means the score was already overridden in an earlier run. Skip this step and read the drawer."
+        },
+        {
+          "type": "markdown",
+          "content": "Under **Outcome**, choose **Passed**.\n\nLeave **Score value** at **False**. Only the fields you change are overridden. The answer **Hello** has one word, so the regex result stays a true record. The outcome is what you are correcting, and the raw score is kept beside it."
+        },
+        {
+          "type": "markdown",
+          "content": "Type a reason in **Reason (optional)**, such as **Sample answer, reviewed by hand**.\n\nThe reason is stored with the override and shown to anyone who opens this score."
+        },
+        {
+          "type": "interactive",
+          "action": "button",
+          "reftarget": "Save override",
+          "content": "Click **Save override**.\n\nThe drawer returns to **Annotations**. On the message, the chip now shows the overridden outcome with a small person icon, which marks a human score. Opening the chip again shows **Original score** and **Original outcome** above your override, with who changed it and when, and a **Clear override** button that restores the raw score.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/conversations",
+            "exists-reftarget"
+          ],
+          "doIt": false,
+          "skippable": true,
+          "hint": "No **Save override**, or the control is greyed out? Overriding needs evaluation write permission, which the Agent Observability Admin role has. If the drawer has closed, click the chip again."
+        }
+      ]
+    },
+    {
+      "type": "markdown",
+      "content": "You reran the sample, found its conversation in the collection your action fills, and overrode the failing outcome to passed with a note. The raw score is kept beside the override, and the override is yours to clear."
+    },
+    {
+      "type": "markdown",
+      "content": "No **conv-1** row under **Failing answers**? Check these in order:\n\n1. The sample ran without an error and the shell had the five **AGENTO11Y_** variables. Open **Conversations** without the **Saved** tab and widen the time range to the last 15 minutes. If **conv-1** has no new generation, the run did not reach the stack.\n2. The evaluation scored the generation. Open **conv-1** and look for a score chip on the newest **Hello** message. Scoring takes a moment after the generation arrives.\n3. The action is attached. Open **Evaluations** > **learning.first_evaluation**. The line under the name ends in **· 1 action**.\n\nNo **Save override** button, only the original values? Overriding a score needs evaluation write permission, which the Agent Observability Admin role has."
+    }
+  ]
+}

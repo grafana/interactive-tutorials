@@ -1,0 +1,196 @@
+{
+  "schemaVersion": "1.1.0",
+  "id": "create-a-redact-guard-in-agent-observability",
+  "title": "Create a redact guard",
+  "blocks": [
+    {
+      "type": "markdown",
+      "content": "This guide happens in Grafana Cloud. You create a guard, which is a check the SDK waits for before the model call, of the redact type. It holds one pattern, a database or cache connection string that carries credentials, and replaces every match with the token **[REDACTED]** before the request reaches the model. Nothing calls the guard yet. The next guide in this journey turns the hooks on in the sample from the Introduction to Agent Observability journey."
+    },
+    {
+      "type": "markdown",
+      "content": "Open the guard builder."
+    },
+    {
+      "type": "section",
+      "id": "open-the-guard-builder",
+      "title": "Open the guard builder",
+      "autoCollapse": true,
+      "blocks": [
+        {
+          "type": "interactive",
+          "action": "navigate",
+          "reftarget": "/a/grafana-agento11y-app/evaluation",
+          "content": "Go to **Observability** > **Agent** > **Evaluations**.",
+          "verify": "on-page:/a/grafana-agento11y-app/evaluation",
+          "requirements": [
+            "plugin-enabled:grafana-agento11y-app"
+          ]
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "a[data-testid='data-testid Tab Guards']",
+          "content": "Open the **Guards** tab.\n\nThe list is empty until you create a guard, and the page offers guard templates below it.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation",
+            "exists-reftarget"
+          ],
+          "authorNote": "Live probe 2026-12-07 (probe-nav-controls.js): the Evaluations page tabs are links with data-testid 'data-testid Tab Guards'; the click opens /evaluation/guards."
+        },
+        {
+          "type": "multistep",
+          "id": "new-guard-create-manually",
+          "content": "Click **New guard** at the top right, then **Create manually** in the menu that opens.\n\nThe builder opens with the title **New guard**. The other two choices, **Use a template** and **Use Assistant**, pre-fill the form; this guide fills it by hand.\n\nNo **New guard** button? Creating a guard needs guards write permission, which the Agent Observability Admin role has.",
+          "steps": [
+            {
+              "action": "highlight",
+              "reftarget": "button:contains('New guard')",
+              "requirements": [
+                "exists-reftarget",
+                "on-page:/a/grafana-agento11y-app/evaluation/guards"
+              ],
+              "description": "Click **New guard**."
+            },
+            {
+              "action": "highlight",
+              "reftarget": "button[role='menuitem']:contains('Create manually')",
+              "requirements": [
+                "exists-reftarget",
+                "on-page:/a/grafana-agento11y-app/evaluation/guards"
+              ],
+              "description": "Click **Create manually**."
+            }
+          ],
+          "authorNote": "New guard is a Dropdown trigger and Create manually a role=menuitem (EvaluationPage.tsx:142-152, 190-196, origin/main 2026-12-04). Live probe 2026-12-07 (probe-nav-controls.js): clicking both opens /evaluation/guards/new. Was a navigate so a closed menu could not strand the learner; the multistep keeps both clicks together."
+        }
+      ]
+    },
+    {
+      "type": "markdown",
+      "content": "The guard builder is open."
+    },
+    {
+      "type": "markdown",
+      "content": "Fill in the guard."
+    },
+    {
+      "type": "section",
+      "id": "configure-the-redact-guard",
+      "title": "Configure the redact guard",
+      "autoCollapse": true,
+      "blocks": [
+        {
+          "type": "interactive",
+          "action": "formfill",
+          "reftarget": "input[placeholder='my_check']",
+          "targetvalue": "redact_connection_string",
+          "content": "Type `redact_connection_string` in **Guard ID**.\n\nThe ID identifies the guard in the list and in the API. Letters, digits, underscores, and periods are allowed.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/guards/new",
+            "exists-reftarget"
+          ]
+        },
+        {
+          "type": "markdown",
+          "content": "Leave **Enabled** on and **Priority** at **0**.\n\nGuards run in ascending priority, so lower numbers run first. With one guard the number does not matter, and **0** is the default. The documentation's example uses **1** for its redact guard and **10** for the evaluator guard behind it."
+        },
+        {
+          "type": "markdown",
+          "content": "Leave **Match criteria** as it is.\n\nIt reads **Matches all agent traffic**.\n\nThe sample from the Introduction to Agent Observability journey sends no agent name, so a filter on agent name would leave it out."
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "input[type='radio'][title='Redact']",
+          "content": "Set **Guard type** to **Redact**.\n\nThe other types are **Evaluator**, which runs evaluators and denies or warns, and **Tool filter**, which blocks tool calls by name. A **Redact patterns** field appears.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/guards/new",
+            "exists-reftarget"
+          ],
+          "authorNote": "Live run 2026-12-04: the Guard type radios carry title=Redact and data-testid 'radio-button-option redact', no aria-label."
+        },
+        {
+          "type": "interactive",
+          "action": "button",
+          "reftarget": "Add pattern",
+          "content": "Under **Redact patterns**, click **Add pattern**.\n\nA row opens with an **ID (optional)** field and a pattern field.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/guards/new",
+            "exists-reftarget"
+          ]
+        },
+        {
+          "type": "interactive",
+          "action": "formfill",
+          "reftarget": "input[placeholder='e.g. api_key']",
+          "targetvalue": "connection_string",
+          "content": "Type `connection_string` in **ID (optional)**.\n\nThe ID names the pattern in the guard's configuration.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/guards/new",
+            "exists-reftarget"
+          ]
+        },
+        {
+          "type": "interactive",
+          "action": "formfill",
+          "reftarget": "input[placeholder='e.g. \\\\bsk-[a-zA-Z0-9]{20,}'], input[placeholder^='Describe what to redact']",
+          "targetvalue": "(?:postgres|mysql|mongodb|redis|amqp)://[^ \\t\\n\\f\\r\\xa0'\"]+@[^ \\t\\n\\f\\r\\xa0'\"]+",
+          "content": "Paste the pattern into the pattern field beside it, as it is.\n\n```\n(?:postgres|mysql|mongodb|redis|amqp)://[^ \\t\\n\\f\\r\\xa0'\"]+@[^ \\t\\n\\f\\r\\xa0'\"]+\n```\n\nIt matches a postgres, mysql, mongodb, redis, or amqp URL that carries a user name and password before the **@** sign, up to the next space or quote. Agent Observability uses the same pattern in its own secret detection. If the field offers to generate a regex from a description, paste the pattern instead of describing it. Every match is replaced with the fixed token **[REDACTED]**.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/guards/new",
+            "exists-reftarget"
+          ],
+          "authorNote": "Plain input without the Assistant, AI text input with it; the selector names both placeholders."
+        },
+        {
+          "type": "interactive",
+          "action": "button",
+          "reftarget": "Save",
+          "content": "Click **Save** at the bottom of the form, beside **Back**.\n\nThe guard is stored and enabled, and the **Guards** list opens.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/guards/new",
+            "exists-reftarget"
+          ],
+          "verify": "on-page:/a/grafana-agento11y-app/evaluation/guards"
+        }
+      ]
+    },
+    {
+      "type": "markdown",
+      "content": "The guard is saved and enabled."
+    },
+    {
+      "type": "markdown",
+      "content": "Confirm the guard in the list."
+    },
+    {
+      "type": "section",
+      "id": "confirm-the-guard",
+      "title": "Confirm the guard",
+      "autoCollapse": true,
+      "blocks": [
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "tr:contains('redact_connection_string')",
+          "content": "Read the row **redact_connection_string**.\n\n**Type** reads **Redact**, **Priority** reads **0**, and **Selector** reads **all**. The **Activity** column reads **0 matches**, because no request has reached the guard. The row opens the guard's own page, which shows its match and redaction counts and its patterns.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/evaluation/guards",
+            "exists-reftarget"
+          ],
+          "doIt": false,
+          "authorNote": "Added 2026-12-07 after the audit: the confirm section had no interactive step. The Guards table is a Grafana InteractiveTable with one tr per guard and no row test ID; the row text holds the guard ID, so tr:contains() matches one row. The step fails when the guard is missing."
+        }
+      ]
+    },
+    {
+      "type": "markdown",
+      "content": "You created a redact guard named **redact_connection_string** with one pattern for a connection string that carries credentials. It is enabled and matches all agent traffic, and it runs only when an SDK calls it."
+    },
+    {
+      "type": "markdown",
+      "content": "**Save** does nothing or shows an error? Check these in order:\n\n1. **Guard ID** uses only letters, digits, **_**, and **.**.\n2. The pattern field is not empty and the regex compiles. The form shows the error under the field.\n3. There is no extra empty pattern row. A second click on **Add pattern** adds one; remove it before you save.\n\n**Guard ID** already exists? You created **redact_connection_string** in an earlier run. Click **Cancel** and skip to Confirm the guard.\n\nA permission error at **Save**? Creating a guard needs guards write permission, which the Agent Observability Admin role has.\n\nNo **New guard** button? Creating a guard needs guards write permission. Ask an administrator for the Agent Observability Admin role, or a custom role with the guards write permission."
+    }
+  ]
+}
