@@ -19,12 +19,12 @@
           "verify": "on-page:/a/grafana-dbo11y-app/overview",
           "objectives": ["on-page:/a/grafana-dbo11y-app/overview"],
           "skippable": true,
-          "content": "Open **Queries overview**.\n\nFind the same query you recorded before the fix.",
+          "content": "Open **Queries overview**.\n\nFind the same query you recorded before the fix. If you rewrote the query, it has a new digest and appears as a new row, so find the new row and keep the old one in view for comparison.",
           "requirements": ["navmenu-open", "exists-reftarget"]
         },
         {
           "type": "markdown",
-          "content": "Compare key query metrics before and after the change.\n\n- **Duration (avg)** should decrease.\n- **Duration (p99)**: tail latency should improve.\n- **Errors** should not increase.\n- **Calls** should remain stable.\n- **Resource utilization**: CPU and I/O should decrease.\n\nContinue tracking these metrics over time to confirm the improvement holds under varying load."
+          "content": "Compare key query metrics before and after the change.\n\n- **Duration (avg)** should decrease.\n- **Duration (p99)**: tail latency should improve.\n- **Errors** should not increase.\n- **Calls** should remain stable. After a rewrite, the old row's Calls fall and the new row's rise.\n- **Resource utilization**: CPU and I/O should decrease.\n\nContinue tracking these metrics over time to confirm the improvement holds under varying load."
         },
         {
           "type": "interactive",
@@ -49,7 +49,7 @@
           "reftarget": "[data-testid='explain-plan-graph']",
           "doIt": false,
           "skippable": true,
-          "content": "Verify the index is being used.\n\nReturn to the **Explain plan** tab to confirm the database uses the index. Confirm row estimates decreased.\n\nIf the plan hasn't changed after adding an index, update statistics (`ANALYZE` for PostgreSQL, `ANALYZE TABLE` for MySQL) and check again. The estimates can be inaccurate when table statistics are outdated.",
+          "content": "Verify the index is being used.\n\nReturn to the **Explain plan** tab to confirm the database uses the index. Confirm row estimates decreased.\n\nAlloy collects the plan again on its next collection, every minute by default, once the query has run again, so allow a few minutes. If the plan still hasn't changed, update statistics (`ANALYZE` for PostgreSQL, `ANALYZE TABLE` for MySQL) and check again. The estimates can be inaccurate when table statistics are outdated.",
           "requirements": ["exists-reftarget"]
         },
         {
