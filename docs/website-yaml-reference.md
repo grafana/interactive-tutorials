@@ -35,6 +35,7 @@ There are two kinds of `website.yaml`:
 | Field                            | Type   | Notes                                                                                                                            |
 | -------------------------------- | ------ | -------------------------------------------------------------------------------------------------------------------------------- |
 | `show_play`                      | bool   | Set to `false` to hide the play button. Defaults to shown when omitted. Read by `single-journey-main.html` and `path-card.html`. |
+| `show_cloud`                     | bool   | Set to `false` on a path that only works on Grafana Play, so the page doesn't offer **Open in Grafana Cloud**. Defaults to shown when omitted. The website must read this field on the path page, the path card, and the `learning-path` shortcode. |
 | `related_journeys.title`         | string | Heading for the related paths block. Conventionally `Related paths`. Rendered by `related-journeys.html`.                        |
 | `related_journeys.heading`       | string | Lead-in sentence above the list.                                                                                                 |
 | `related_journeys.items[].title` | string | Display title of the related path.                                                                                               |
