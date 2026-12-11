@@ -1,0 +1,499 @@
+{
+  "id": "build-a-dashboard-preview",
+  "title": "Build a dashboard (preview)",
+  "blocks": [
+    {
+      "type": "markdown",
+      "content": "Add the TestData data source so that your stack has practice data for the panels."
+    },
+    {
+      "type": "section",
+      "id": "build-dashboard-add-testdata",
+      "title": "Add TestData",
+      "objectives": [
+        "has-datasource:grafana-testdata-datasource"
+      ],
+      "blocks": [
+        {
+          "type": "interactive",
+          "action": "navigate",
+          "reftarget": "/connections/add-new-connection",
+          "content": "Open **Add new connection**.",
+          "verify": "on-page:/connections/add-new-connection"
+        },
+        {
+          "type": "interactive",
+          "action": "formfill",
+          "reftarget": "input[data-testid=\"search-input-input\"]",
+          "targetvalue": "TestData",
+          "content": "Search for **TestData**.",
+          "requirements": [
+            "on-page:/connections/add-new-connection",
+            "exists-reftarget"
+          ]
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "a[href=\"/connections/datasources/grafana-testdata-datasource/\"]",
+          "requirements": [
+            "exists-reftarget"
+          ],
+          "content": "Click **TestData**."
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "[data-testid='data-testid data-source-add-button']",
+          "requirements": [
+            "exists-reftarget"
+          ],
+          "content": "Click **Add new data source**."
+        },
+        {
+          "type": "markdown",
+          "content": "Click **Set up manually**."
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "button[data-testid=\"data-testid Data source settings page Save and Test button\"]",
+          "requirements": [
+            "exists-reftarget"
+          ],
+          "content": "Click **Save & test**.\n\nA message confirms that the data source is working."
+        }
+      ]
+    },
+    {
+      "type": "markdown",
+      "content": "Create a dashboard and build its first panel, from the query to the first save."
+    },
+    {
+      "type": "section",
+      "id": "build-dashboard-first-panel",
+      "title": "Create a dashboard and its first panel",
+      "blocks": [
+        {
+          "type": "interactive",
+          "action": "navigate",
+          "reftarget": "/dashboard/new",
+          "content": "Open a new dashboard.\n\nA new dashboard is empty and opens in **Editing** mode.",
+          "verify": "on-page:/dashboard/new"
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "[data-testid='data-testid Create new panel button']",
+          "requirements": [
+            "exists-reftarget"
+          ],
+          "content": "Click **Add visualization**.\n\nThe first visualization you add becomes the first panel."
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "[data-testid='data-testid UnconfiguredPanel action-button configure']",
+          "requirements": [
+            "exists-reftarget"
+          ],
+          "content": "Click **Configure visualization**.\n\nThe panel editor opens with the default data source for your stack selected."
+        },
+        {
+          "type": "interactive",
+          "action": "formfill",
+          "reftarget": "[data-testid='data-testid Select a data source']",
+          "targetvalue": "TestData",
+          "requirements": [
+            "exists-reftarget"
+          ],
+          "content": "Select the **TestData** data source.\n\nA panel needs at least one query, and the query retrieves data from the data source you select."
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "input[aria-label='Test Data Query scenario select']",
+          "requirements": [
+            "exists-reftarget"
+          ],
+          "content": "Find the **Scenario** field. TestData uses scenarios in place of a query language.\n\n**Random Walk** is the default scenario. It generates random time series data, so the values on your stack differ each time the query runs.",
+          "doIt": false
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "[data-testid='data-testid suggestion-Line chart']",
+          "requirements": [
+            "exists-reftarget"
+          ],
+          "content": "Click the **Line chart** suggestion.\n\nGrafana analyzes the query results and suggests visualizations that suit the shape of the data. This suggestion sets the visualization to **Time series**."
+        },
+        {
+          "type": "interactive",
+          "action": "formfill",
+          "reftarget": "[data-testid='data-testid Panel editor option pane field input Title']",
+          "targetvalue": "Latency",
+          "requirements": [
+            "exists-reftarget"
+          ],
+          "content": "Enter the panel title **Latency**."
+        },
+        {
+          "type": "interactive",
+          "action": "formfill",
+          "reftarget": "textarea#panel-frame-options-description",
+          "targetvalue": "How long requests take to complete. Practice data from TestData.",
+          "requirements": [
+            "exists-reftarget"
+          ],
+          "content": "Enter a description for the panel.\n\nA description explains what a measurement includes or how to interpret it."
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "[data-testid='data-testid UnitPicker container']",
+          "requirements": [
+            "exists-reftarget"
+          ],
+          "content": "In **Unit**, type `milliseconds` and select **Time / milliseconds (ms)**.\n\nThe unit changes how the panel displays its values. It doesn't change the data.",
+          "doIt": false
+        },
+        {
+          "type": "multistep",
+          "content": "Click **Save**, enter the title **TEST Service health**, and click **Save**.\n\nA name that contains `TEST` identifies the dashboard as an experiment.",
+          "steps": [
+            {
+              "action": "highlight",
+              "reftarget": "[data-testid='data-testid Save dashboard button']",
+              "requirements": [
+                "exists-reftarget"
+              ]
+            },
+            {
+              "action": "formfill",
+              "reftarget": "[data-testid='data-testid Save dashboard title field']",
+              "targetvalue": "TEST Service health",
+              "requirements": [
+                "exists-reftarget"
+              ]
+            },
+            {
+              "action": "highlight",
+              "reftarget": "[data-testid='data-testid Save dashboard drawer button']",
+              "requirements": [
+                "exists-reftarget"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "markdown",
+      "content": "The **TEST Service health** dashboard is saved on your stack with one panel."
+    },
+    {
+      "type": "markdown",
+      "content": "Add a second panel that uses a different scenario and a different visualization."
+    },
+    {
+      "type": "section",
+      "id": "build-dashboard-second-panel",
+      "title": "Add a second panel",
+      "blocks": [
+        {
+          "type": "interactive",
+          "action": "navigate",
+          "reftarget": "/dashboards",
+          "content": "Go to **Dashboards**.",
+          "verify": "on-page:/dashboards"
+        },
+        {
+          "type": "markdown",
+          "content": "Click **TEST Service health**."
+        },
+        {
+          "type": "multistep",
+          "content": "Select **Editing** in the dashboard mode drop-down list.",
+          "steps": [
+            {
+              "action": "highlight",
+              "reftarget": "[data-testid='data-testid Dashboard mode picker button']",
+              "requirements": [
+                "exists-reftarget"
+              ]
+            },
+            {
+              "action": "highlight",
+              "reftarget": "[data-testid='data-testid Dashboard mode editing option']",
+              "requirements": [
+                "exists-reftarget"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "[data-testid='data-testid CanvasGridAddActions add-panel']",
+          "requirements": [
+            "exists-reftarget"
+          ],
+          "content": "Click **Add panel**."
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "[data-testid='data-testid UnconfiguredPanel action-button configure']",
+          "requirements": [
+            "exists-reftarget"
+          ],
+          "content": "Click **Configure visualization**."
+        },
+        {
+          "type": "interactive",
+          "action": "formfill",
+          "reftarget": "[data-testid='data-testid Select a data source']",
+          "targetvalue": "TestData",
+          "requirements": [
+            "exists-reftarget"
+          ],
+          "content": "Select the **TestData** data source.\n\nEach new panel starts with the default data source for your stack."
+        },
+        {
+          "type": "interactive",
+          "action": "formfill",
+          "reftarget": "input[aria-label='Test Data Query scenario select']",
+          "targetvalue": "CSV Metric Values",
+          "requirements": [
+            "exists-reftarget"
+          ],
+          "content": "Select the **CSV Metric Values** scenario.\n\nThis scenario generates a time series from comma-separated values. The values are fixed, so this panel looks the same each time the query runs."
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "[data-testid='data-testid suggestion-Stat']",
+          "requirements": [
+            "exists-reftarget"
+          ],
+          "content": "Click the **Stat** suggestion.\n\nA stat answers the question: What is the current value?"
+        },
+        {
+          "type": "interactive",
+          "action": "formfill",
+          "reftarget": "[data-testid='data-testid Panel editor option pane field input Title']",
+          "targetvalue": "Errors",
+          "requirements": [
+            "exists-reftarget"
+          ],
+          "content": "Enter the panel title **Errors**."
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "[data-testid='data-testid UnitPicker container']",
+          "requirements": [
+            "exists-reftarget"
+          ],
+          "content": "In **Unit**, type `percent` and select **Misc / Percent (0-100)**.",
+          "doIt": false
+        }
+      ]
+    },
+    {
+      "type": "markdown",
+      "content": "The **Errors** panel has its data, its visualization, and its unit. Check the data it receives, then save the dashboard."
+    },
+    {
+      "type": "section",
+      "id": "build-dashboard-check-and-save",
+      "title": "Check the data and save",
+      "blocks": [
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "[data-testid='data-testid toggle-table-view']",
+          "requirements": [
+            "exists-reftarget"
+          ],
+          "content": "Click **Table view**.\n\nTable view converts any visualization to a table so you can see the data. The table lists the six values that the scenario returned. Click **Table view** again to return to the stat."
+        },
+        {
+          "type": "multistep",
+          "content": "Click **Save**, enter the message **Add the Errors panel**, and click **Save**.\n\nWhenever you save a dashboard, Grafana keeps a copy of that version.",
+          "steps": [
+            {
+              "action": "highlight",
+              "reftarget": "[data-testid='data-testid Save dashboard button']",
+              "requirements": [
+                "exists-reftarget"
+              ]
+            },
+            {
+              "action": "formfill",
+              "reftarget": "textarea[aria-label='message']",
+              "targetvalue": "Add the Errors panel",
+              "requirements": [
+                "exists-reftarget"
+              ]
+            },
+            {
+              "action": "highlight",
+              "reftarget": "[data-testid='data-testid Save dashboard drawer button']",
+              "requirements": [
+                "exists-reftarget"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "[data-testid='data-testid Back to dashboard button']",
+          "requirements": [
+            "exists-reftarget"
+          ],
+          "content": "Click **Back** to return to the dashboard."
+        }
+      ]
+    },
+    {
+      "type": "markdown",
+      "content": "The dashboard has two panels and two saved versions."
+    },
+    {
+      "type": "markdown",
+      "content": "Open the version history of the dashboard and compare its two saved versions."
+    },
+    {
+      "type": "section",
+      "id": "build-dashboard-compare-versions",
+      "title": "Compare saved versions",
+      "blocks": [
+        {
+          "type": "interactive",
+          "action": "navigate",
+          "reftarget": "/dashboards",
+          "content": "Go to **Dashboards**.",
+          "verify": "on-page:/dashboards"
+        },
+        {
+          "type": "markdown",
+          "content": "Click **TEST Service health**."
+        },
+        {
+          "type": "multistep",
+          "content": "Select **Editing** in the dashboard mode drop-down list.",
+          "steps": [
+            {
+              "action": "highlight",
+              "reftarget": "[data-testid='data-testid Dashboard mode picker button']",
+              "requirements": [
+                "exists-reftarget"
+              ]
+            },
+            {
+              "action": "highlight",
+              "reftarget": "[data-testid='data-testid Dashboard mode editing option']",
+              "requirements": [
+                "exists-reftarget"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "[data-testid='data-testid Dashboard Sidebar options button']",
+          "requirements": [
+            "exists-reftarget"
+          ],
+          "content": "Click the **Options** icon."
+        },
+        {
+          "type": "interactive",
+          "action": "button",
+          "reftarget": "View all settings",
+          "requirements": [
+            "exists-reftarget"
+          ],
+          "content": "Click **View all settings**."
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "a[data-testid='data-testid Tab Versions']",
+          "requirements": [
+            "exists-reftarget"
+          ],
+          "content": "Click the **Versions** tab.\n\nThe list has one row for each save. The note on version 2 is the message you entered when you saved it."
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "input[aria-label='Toggle selection of version 1']",
+          "requirements": [
+            "exists-reftarget"
+          ],
+          "content": "Select version **1**."
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "input[aria-label='Toggle selection of version 2']",
+          "requirements": [
+            "exists-reftarget"
+          ],
+          "content": "Select version **2**."
+        },
+        {
+          "type": "interactive",
+          "action": "button",
+          "reftarget": "Compare versions",
+          "requirements": [
+            "exists-reftarget"
+          ],
+          "content": "Click **Compare versions**.\n\nThe comparison lists the differences between the two versions. Here, version 2 added a panel."
+        },
+        {
+          "type": "markdown",
+          "content": "The comparison also has a button that restores version 1. When you restore a version, Grafana saves it as a new version, so no earlier version is lost."
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "[data-testid='data-testid Back to dashboard button']",
+          "requirements": [
+            "exists-reftarget"
+          ],
+          "content": "Click **Back to dashboard**."
+        },
+        {
+          "type": "multistep",
+          "content": "Select **Viewing** in the dashboard mode drop-down list.",
+          "steps": [
+            {
+              "action": "highlight",
+              "reftarget": "[data-testid='data-testid Dashboard mode picker button']",
+              "requirements": [
+                "exists-reftarget"
+              ]
+            },
+            {
+              "action": "highlight",
+              "reftarget": "[data-testid='data-testid Dashboard mode viewing option']",
+              "requirements": [
+                "exists-reftarget"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "markdown",
+      "content": "Each save adds a version to the version history of the dashboard. Grafana saves 20 versions by default."
+    }
+  ]
+}
