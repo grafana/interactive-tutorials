@@ -1,0 +1,238 @@
+{
+  "schemaVersion": "1.1.0",
+  "id": "cross-dashboard-variables",
+  "title": "Share a variable across dashboards",
+  "blocks": [
+    {
+      "type": "markdown",
+      "id": "intro",
+      "content": "Cross-dashboard variables let you define a variable once and reuse it on many dashboards. In this guide you create a global `guide_env` variable, add it to a new dashboard, and save the dashboard."
+    },
+    {
+      "type": "callout",
+      "id": "availability",
+      "title": "Before you start",
+      "content": "You need the Editor or Admin role. If **Variables** is missing under **Dashboards** in the main menu, cross-dashboard variables aren't turned on for your stack yet."
+    },
+    {
+      "type": "markdown",
+      "id": "create-variable-intro",
+      "content": "Create the variable on the **Variables** page, where every global and folder variable lives."
+    },
+    {
+      "type": "section",
+      "id": "create-variable",
+      "title": "Create a global variable",
+      "requirements": ["is-editor", "min-version:13.3.0"],
+      "blocks": [
+        {
+          "type": "interactive",
+          "id": "open-variables-page",
+          "action": "navigate",
+          "reftarget": "/dashboards/variables",
+          "content": "Open the **Variables** page.",
+          "tooltip": "Global and folder variables are listed here.",
+          "verify": "on-page:/dashboards/variables",
+          "doIt": true
+        },
+        {
+          "type": "interactive",
+          "id": "click-new-variable",
+          "action": "button",
+          "reftarget": "New variable",
+          "content": "Click **New variable**.",
+          "requirements": ["exists-reftarget", "on-page:/dashboards/variables"],
+          "verify": "on-page:/dashboards/variables/new",
+          "doIt": true,
+          "showMe": true
+        },
+        {
+          "type": "interactive",
+          "id": "show-folder-scope",
+          "action": "highlight",
+          "reftarget": "{grafana:components.FolderPicker.triggerButton}",
+          "content": "Leave **Folder** set to **Dashboards** to make the variable global. To limit a variable to one folder, pick that folder instead.",
+          "tooltip": "Variables in the root Dashboards folder are available to every dashboard in the organization.",
+          "requirements": ["exists-reftarget", "on-page:/dashboards/variables/new"],
+          "doIt": false,
+          "showMe": true
+        },
+        {
+          "type": "interactive",
+          "id": "set-variable-type",
+          "action": "formfill",
+          "reftarget": "{grafana:pages.Dashboard.Settings.Variables.Edit.General.generalTypeSelectV2} input",
+          "targetvalue": "Custom",
+          "content": "Set **Variable type** to **Custom**.",
+          "tooltip": "A custom variable uses a fixed list of values, so it works without a data source.",
+          "requirements": ["exists-reftarget", "on-page:/dashboards/variables/new"],
+          "doIt": true,
+          "showMe": true
+        },
+        {
+          "type": "interactive",
+          "id": "set-variable-name",
+          "action": "formfill",
+          "reftarget": "{grafana:pages.Dashboard.Settings.Variables.Edit.General.generalNameInputV2}",
+          "targetvalue": "guide_env",
+          "content": "Set **Name** to `guide_env`.",
+          "tooltip": "Queries and titles on every dashboard reference the variable by this name.",
+          "requirements": ["exists-reftarget", "on-page:/dashboards/variables/new"],
+          "doIt": true,
+          "showMe": true
+        },
+        {
+          "type": "interactive",
+          "id": "set-variable-values",
+          "action": "formfill",
+          "reftarget": "{grafana:pages.Dashboard.Settings.Variables.Edit.CustomVariable.customValueInput}",
+          "targetvalue": "dev, staging, prod",
+          "content": "Enter `dev, staging, prod` as the values.",
+          "tooltip": "Separate values with commas.",
+          "requirements": ["exists-reftarget", "on-page:/dashboards/variables/new"],
+          "doIt": true,
+          "showMe": true
+        },
+        {
+          "type": "interactive",
+          "id": "save-variable",
+          "action": "button",
+          "reftarget": "Save",
+          "content": "Click **Save**.",
+          "tooltip": "Saving returns you to the list, where the variable appears with no folder.",
+          "requirements": ["exists-reftarget", "on-page:/dashboards/variables/new"],
+          "verify": "on-page:/dashboards/variables",
+          "doIt": true,
+          "showMe": true
+        }
+      ]
+    },
+    {
+      "type": "markdown",
+      "id": "create-variable-summary",
+      "content": "You created a global variable that any dashboard in your organization can use."
+    },
+    {
+      "type": "markdown",
+      "id": "add-to-dashboard-intro",
+      "content": "Dashboards don't pick up cross-dashboard variables automatically. Next, add `guide_env` to a new dashboard."
+    },
+    {
+      "type": "section",
+      "id": "add-to-dashboard",
+      "title": "Add the variable to a dashboard",
+      "requirements": ["section-completed:create-variable"],
+      "blocks": [
+        {
+          "type": "interactive",
+          "id": "open-new-dashboard",
+          "action": "navigate",
+          "reftarget": "/dashboard/new",
+          "content": "Create a new dashboard.",
+          "verify": "on-page:/dashboard/new",
+          "doIt": true
+        },
+        {
+          "type": "interactive",
+          "id": "open-add-menu",
+          "action": "highlight",
+          "reftarget": "{grafana:pages.Dashboard.Sidebar.addButton}",
+          "content": "Click **Add** in the sidebar.",
+          "requirements": ["exists-reftarget", "on-page:/dashboard/new"],
+          "doIt": true,
+          "showMe": true
+        },
+        {
+          "type": "interactive",
+          "id": "add-variable",
+          "action": "highlight",
+          "reftarget": "{grafana:components.Sidebar.addNewVariableButton}",
+          "content": "Click **Variable**.",
+          "requirements": ["exists-reftarget", "on-page:/dashboard/new"],
+          "doIt": true,
+          "showMe": true
+        },
+        {
+          "type": "interactive",
+          "id": "choose-global-or-folder",
+          "action": "highlight",
+          "reftarget": "{grafana:components.PanelEditor.ElementEditPane.variableType:global-or-folder} button",
+          "content": "Click **Global or folder variable**.",
+          "tooltip": "This lists the global variables, plus the folder variables when the dashboard is in a folder.",
+          "requirements": ["exists-reftarget", "on-page:/dashboard/new"],
+          "doIt": true,
+          "showMe": true
+        },
+        {
+          "type": "interactive",
+          "id": "select-guide-env",
+          "action": "highlight",
+          "reftarget": "{grafana:components.OptionsGroup.group:cross-dashboard-variables-global} label:has(span:contains('guide_env'))",
+          "content": "Under **Global**, select `guide_env`.",
+          "tooltip": "Pick only the variables this dashboard needs. **All global** also adds global variables created later.",
+          "requirements": ["exists-reftarget", "on-page:/dashboard/new"],
+          "doIt": true,
+          "showMe": true
+        },
+        {
+          "type": "interactive",
+          "id": "show-variable-control",
+          "action": "highlight",
+          "reftarget": "{grafana:pages.Dashboard.SubMenu.submenuItemLabels:guide_env}",
+          "content": "The `guide_env` drop-down list now appears above the dashboard. Reference it in queries and titles as `$guide_env`.",
+          "tooltip": "If the dashboard defines its own variable with the same name, that local variable wins.",
+          "requirements": ["exists-reftarget", "on-page:/dashboard/new"],
+          "doIt": false,
+          "showMe": true
+        }
+      ]
+    },
+    {
+      "type": "markdown",
+      "id": "add-to-dashboard-summary",
+      "content": "You added a cross-dashboard variable to a dashboard without redefining it."
+    },
+    {
+      "type": "markdown",
+      "id": "save-dashboard-intro",
+      "content": "Save the dashboard so it keeps using `guide_env`."
+    },
+    {
+      "type": "section",
+      "id": "save-dashboard",
+      "title": "Save the dashboard",
+      "requirements": ["section-completed:add-to-dashboard"],
+      "blocks": [
+        {
+          "type": "multistep",
+          "id": "save-dashboard-steps",
+          "content": "Click **Save dashboard**, name the dashboard `Cross-dashboard variables guide`, and click **Save**.",
+          "requirements": ["on-page:/dashboard/new"],
+          "steps": [
+            {
+              "action": "highlight",
+              "reftarget": "{grafana:components.NavToolbar.editDashboard.saveButton}",
+              "requirements": ["exists-reftarget"]
+            },
+            {
+              "action": "formfill",
+              "reftarget": "{grafana:components.Drawer.DashboardSaveDrawer.saveAsTitleInput}",
+              "targetvalue": "Cross-dashboard variables guide",
+              "requirements": ["exists-reftarget"]
+            },
+            {
+              "action": "highlight",
+              "reftarget": "{grafana:components.Drawer.DashboardSaveDrawer.saveButton}",
+              "requirements": ["exists-reftarget"]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "markdown",
+      "id": "outro",
+      "content": "Your dashboard now uses `guide_env` from the **Variables** page. Edit the variable there once, and every dashboard that uses it picks up the change. To share a variable within a single team, create it in that team's folder."
+    }
+  ]
+}
