@@ -49,13 +49,11 @@
         {
           "type": "interactive",
           "id": "show-folder-scope",
-          "action": "highlight",
+          "action": "noop",
           "reftarget": "{grafana:components.FolderPicker.triggerButton}",
           "content": "Leave **Folder** set to **Dashboards** to make the variable global. To limit a variable to one folder, pick that folder instead.",
           "tooltip": "Variables in the root Dashboards folder are available to every dashboard in the organization.",
-          "requirements": ["exists-reftarget", "on-page:/dashboards/variables/new"],
-          "doIt": false,
-          "showMe": true
+          "requirements": ["exists-reftarget", "on-page:/dashboards/variables/new"]
         },
         {
           "type": "interactive",
@@ -87,7 +85,7 @@
           "action": "formfill",
           "reftarget": "{grafana:pages.Dashboard.Settings.Variables.Edit.CustomVariable.customValueInput}",
           "targetvalue": "dev, staging, prod",
-          "content": "Enter `dev, staging, prod` as the values.",
+          "content": "Under **Custom options**, enter `dev, staging, prod` as the CSV values.",
           "tooltip": "Separate values with commas.",
           "requirements": ["exists-reftarget", "on-page:/dashboards/variables/new"],
           "doIt": true,
@@ -124,20 +122,29 @@
       "requirements": ["section-completed:create-variable"],
       "blocks": [
         {
-          "type": "interactive",
+          "type": "multistep",
           "id": "open-new-dashboard",
-          "action": "navigate",
-          "reftarget": "/dashboard/new",
-          "content": "Create a new dashboard.",
-          "verify": "on-page:/dashboard/new",
-          "doIt": true
+          "content": "Click **New** (plus sign) in the top bar, then click **New dashboard**.",
+          "objectives": ["on-page:/dashboard/new"],
+          "steps": [
+            {
+              "action": "highlight",
+              "reftarget": "{grafana:components.NavToolbar.quickAddButton}",
+              "requirements": ["exists-reftarget"]
+            },
+            {
+              "action": "highlight",
+              "reftarget": "{grafana:components.Portal.container} [role='menuitem']:text('New dashboard')",
+              "requirements": ["exists-reftarget"]
+            }
+          ]
         },
         {
           "type": "interactive",
           "id": "open-add-menu",
           "action": "highlight",
           "reftarget": "{grafana:pages.Dashboard.Sidebar.addButton}",
-          "content": "Click **Add** in the sidebar.",
+          "content": "Click the **Add element** icon (plus sign) in the sidebar.",
           "requirements": ["exists-reftarget", "on-page:/dashboard/new"],
           "doIt": true,
           "showMe": true
@@ -147,7 +154,7 @@
           "id": "add-variable",
           "action": "highlight",
           "reftarget": "{grafana:components.Sidebar.addNewVariableButton}",
-          "content": "Click **Variable**.",
+          "content": "Under **Dashboard controls**, click **Variable**.",
           "requirements": ["exists-reftarget", "on-page:/dashboard/new"],
           "doIt": true,
           "showMe": true
@@ -177,13 +184,11 @@
         {
           "type": "interactive",
           "id": "show-variable-control",
-          "action": "highlight",
+          "action": "noop",
           "reftarget": "{grafana:pages.Dashboard.SubMenu.submenuItemLabels:guide_env}",
           "content": "The `guide_env` drop-down list now appears above the dashboard. Reference it in queries and titles as `$guide_env`.",
           "tooltip": "If the dashboard defines its own variable with the same name, that local variable wins.",
-          "requirements": ["exists-reftarget", "on-page:/dashboard/new"],
-          "doIt": false,
-          "showMe": true
+          "requirements": ["exists-reftarget", "on-page:/dashboard/new"]
         }
       ]
     },
@@ -208,6 +213,7 @@
           "id": "save-dashboard-steps",
           "content": "Click **Save dashboard**, name the dashboard `Cross-dashboard variables guide`, and click **Save**.",
           "requirements": ["on-page:/dashboard/new"],
+          "objectives": ["has-dashboard-named:Cross-dashboard variables guide"],
           "steps": [
             {
               "action": "highlight",
