@@ -1,0 +1,98 @@
+{
+  "schemaVersion": "1.1.0",
+  "id": "set-up-attribution-labels",
+  "title": "Set up attribution labels",
+  "blocks": [
+    {
+      "type": "markdown",
+      "content": "In this guide you choose a label your telemetry already carries and configure it as a Telemetry attribution label in Cost Management and Billing. From then on, Grafana Cloud splits your Metrics, Logs, and Traces usage and cost by that label's values, so each team or service sees its own number.\n\nBefore you start, pick the label key. Choose one that is on most of your telemetry and whose values rarely change, such as `team`, `service`, or `environment`. Keep the following in mind:\n\n- Attribution is configured for each stack. Repeat these steps on every stack you report on.\n- Attribution starts when you save the label. Earlier usage is not attributed.\n- You can configure up to 2 labels, and their combined cardinality can't exceed 1,000 unique combinations.\n- Telemetry without the label is reported as unattributed."
+    },
+    {
+      "type": "markdown",
+      "content": "To configure the label, complete the following steps:"
+    },
+    {
+      "type": "section",
+      "id": "configure-telemetry-attribution-label",
+      "title": "Configure a Telemetry attribution label",
+      "blocks": [
+        {
+          "type": "interactive",
+          "action": "navigate",
+          "reftarget": "/a/grafana-cmab-app",
+          "content": "Open **Cost Management and Billing**.",
+          "verify": "on-page:/a/grafana-cmab-app"
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "button[data-testid='tab-settings']",
+          "content": "Click the **Settings** tab.",
+          "requirements": ["on-page:/a/grafana-cmab-app", "exists-reftarget"]
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "section:contains('Telemetry attribution') button:contains('attribution label')",
+          "content": "Under **Telemetry attribution**, click **Configure an attribution label**. If a label is already configured, the link reads **Select another attribution label** and the label you add becomes your secondary label.",
+          "requirements": ["on-page:/a/grafana-cmab-app/settings", "exists-reftarget"],
+          "skippable": true,
+          "hint": "When two labels are already configured, this link is not shown. Edit or delete one of the existing labels instead."
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "[role='dialog'] input[role='combobox']:nth-match(1)",
+          "content": "In **Select Metrics Key**, choose the label key your telemetry carries, for example `team`. Grafana Cloud then suggests matching keys for logs and traces.",
+          "requirements": ["exists-reftarget"],
+          "doIt": false,
+          "skippable": true
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "[role='dialog'] input[role='combobox']:nth-match(2)",
+          "content": "Review **Logs Key (suggested)** and **Traces Key (suggested)**. Change a key only when your logs or traces name the same thing differently from your metrics.",
+          "requirements": ["exists-reftarget"],
+          "doIt": false,
+          "skippable": true
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "[role='dialog'] input[role='combobox']:nth-match(4)",
+          "content": "Review **Label Name**. It is the display name for this label in Cost Management and Billing reports, not a label on your telemetry. Keep the default unless your metrics, logs, and traces keys differ.",
+          "requirements": ["exists-reftarget"],
+          "doIt": false,
+          "skippable": true
+        },
+        {
+          "type": "interactive",
+          "action": "button",
+          "reftarget": "Save Primary Label",
+          "content": "Click **Save Primary Label**. For a secondary label, the button reads **Save Secondary Label**.",
+          "requirements": ["exists-reftarget"],
+          "skippable": true,
+          "hint": "The button is enabled once a metrics key is selected. If you are adding a secondary label, click Save Secondary Label."
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "section:contains('Telemetry attribution') h4",
+          "content": "Confirm that your label is listed under **Telemetry attribution** with its Metrics, Logs, and Traces keys.",
+          "requirements": ["on-page:/a/grafana-cmab-app/settings", "exists-reftarget"],
+          "doIt": false,
+          "skippable": true
+        }
+      ]
+    },
+    {
+      "type": "markdown",
+      "content": "You configured a Telemetry attribution label. Grafana Cloud now attributes Metrics, Logs, and Traces usage and cost by its values, and the form tells you that attribution data populates within a few hours of saving."
+    },
+    {
+      "type": "markdown",
+      "content": "To configure attribution labels, you need the permissions granted by the **Cost attribution admin** role. Refer to [Set up cost attribution](https://grafana.com/docs/grafana-cloud/platform/cost-management-and-billing/cost-attributions/set-up/) and [Understand attribution labels](https://grafana.com/docs/grafana-cloud/platform/cost-management-and-billing/cost-attributions/labels/)."
+    }
+  ]
+}
