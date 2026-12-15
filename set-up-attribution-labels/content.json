@@ -18,6 +18,13 @@
       "blocks": [
         {
           "type": "interactive",
+          "action": "popout",
+          "targetvalue": "floating",
+          "content": "Pop this guide out into a floating window.\n\nThe floating window stays visible when the label form opens.",
+          "tooltip": "The label form opens as a dialog that would otherwise cover this guide."
+        },
+        {
+          "type": "interactive",
           "action": "navigate",
           "reftarget": "/a/grafana-cmab-app",
           "content": "Open **Cost Management and Billing**.",
@@ -31,13 +38,29 @@
           "requirements": ["on-page:/a/grafana-cmab-app", "exists-reftarget"]
         },
         {
-          "type": "interactive",
-          "action": "highlight",
-          "reftarget": "section:contains('Telemetry attribution') button:contains('attribution label')",
-          "content": "Under **Telemetry attribution**, click **Configure an attribution label**.\n\nIf a label is already configured, the link reads **Select another attribution label**, and the label you add becomes your secondary label.",
-          "requirements": ["on-page:/a/grafana-cmab-app/settings", "exists-reftarget"],
-          "skippable": true,
-          "hint": "When two labels are already configured, this link is not shown. Edit or delete one of the existing labels instead."
+          "type": "conditional",
+          "conditions": ["exists-reftarget"],
+          "reftarget": "section:contains('Telemetry attribution') button:contains('Configure an attribution label')",
+          "whenTrue": [
+            {
+              "type": "interactive",
+              "action": "highlight",
+              "reftarget": "section:contains('Telemetry attribution') button:contains('Configure an attribution label')",
+              "content": "Under **Telemetry attribution**, click **Configure an attribution label**.",
+              "requirements": ["on-page:/a/grafana-cmab-app/settings", "exists-reftarget"]
+            }
+          ],
+          "whenFalse": [
+            {
+              "type": "interactive",
+              "action": "highlight",
+              "reftarget": "section:contains('Telemetry attribution') button:contains('Select another attribution label')",
+              "content": "Under **Telemetry attribution**, click **Select another attribution label**.\n\nA label is already configured on this stack, so the label you add becomes your secondary label.",
+              "requirements": ["on-page:/a/grafana-cmab-app/settings", "exists-reftarget"],
+              "skippable": true,
+              "hint": "When two labels are already configured, this link is not shown. Edit or delete one of the existing labels instead."
+            }
+          ]
         },
         {
           "type": "interactive",
