@@ -141,15 +141,13 @@ def warn_drift(directory, catalog, manifest, content, blocks):
 
 
 def validate_package(directory, manifest, validators):
+    sidecar = directory / "website.yaml"
+    if not sidecar.exists():
+        return None
     content_path = directory / "content.json"
     content = read_mapping(content_path)
     root_blocks = content.get("blocks", [])
     blocks = list(sections(root_blocks, content_path))
-    sidecar = directory / "website.yaml"
-    if not sidecar.exists():
-        if blocks:
-            raise PackageError(f"{sidecar}: standalone guide with sections needs catalog visibility")
-        return None
     catalog = read_mapping(sidecar).get("catalog")
     if not isinstance(catalog, dict):
         raise PackageError(f"{sidecar}: catalog must be a mapping")

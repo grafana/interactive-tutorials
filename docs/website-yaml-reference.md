@@ -168,7 +168,9 @@ description: Learn how to configure Grafana Alloy to collect IIS request rates, 
 
 ## Standalone guide catalog
 
-The Marketplace on the Grafana website uses the `catalog` entry in `website.yaml` to list a guide and show readers what they’ll learn. Only guides with a public entry can appear. When you create a standalone guide with sections, add `website.yaml` beside its `manifest.json` and `content.json`. Each nested standalone guide gets its own entry. Sectionless parent packages can omit the file. The [version 1 schema](schemas/website-catalog-v1.json) defines the fields for public and internal entries.
+To list a standalone guide in the Marketplace, add a `website.yaml` file with a public `catalog` entry beside its `manifest.json` and `content.json`. Add a separate public entry for each nested standalone guide you want to list. The [version 1 schema](schemas/website-catalog-v1.json) defines the fields for public and internal entries.
+
+A standalone guide without `website.yaml` stays off the Marketplace and doesn't fail CI for missing catalog metadata. If you add the file, CI validates it.
 
 ### Fill out a public entry
 
@@ -241,7 +243,7 @@ The website repo handles colors, featured placement, and reading-time estimates.
 
 ### Keep a guide internal
 
-For a standalone guide that should stay out of the Marketplace, use this complete entry:
+To explicitly mark a standalone guide as internal, use this complete entry. You can also omit `website.yaml` to keep the guide off the Marketplace.
 
 ```yaml
 catalog:
@@ -251,7 +253,7 @@ catalog:
 
 ### Check your changes
 
-Update `website.yaml` in the same PR when you change the guide’s sections, launch destination, or learning outcomes. From the repository root, with PyYAML and jsonschema installed, run:
+If the guide has a public catalog entry, update `website.yaml` in the same PR when you change the guide’s sections, launch destination, or learning outcomes. From the repository root, with PyYAML and jsonschema installed, run:
 
 ```sh
 python3 scripts/validate-website-catalog.py

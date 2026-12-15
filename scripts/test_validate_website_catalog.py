@@ -60,18 +60,19 @@ class CatalogTest(unittest.TestCase):
         self.assertEqual(result, code, stderr.getvalue())
         return stderr.getvalue()
 
+    def test_guide_with_sections_can_omit_website_yaml(self):
+        self.guide("unlisted", visibility=None)
+        self.assertEqual(self.check(0), "")
+
     def test_branch_order_and_visibility(self):
         branch = {"type": "conditional", "whenTrue": [section("a")], "whenFalse": [
             {"type": "conditional", "whenFalse": [section("b")]}]}
         blocks = [section("first"), branch, section("last")]
         self.guide("listed", ("first", "last"), blocks=blocks)
-        self.guide("missing", blocks=[branch], visibility=None)
         self.guide("internal", blocks=[branch], visibility="internal")
         self.guide("empty", blocks=[], visibility=None)
         output = self.check(1)
         self.assertIn("listed/website.yaml", output)
-        self.assertIn("missing/website.yaml", output)
-        self.guide("missing", blocks=[branch], visibility="internal")
         for ids in [("first", "b", "a", "last"), ("first", "a", "a", "last")]:
             self.guide("listed", ids, blocks=blocks)
             self.assertIn("listed/website.yaml", self.check(1))
@@ -124,14 +125,14 @@ class CatalogTest(unittest.TestCase):
         self.guide("zulu", related=["alpha"])
         self.check(0)
         self.guide("internal", visibility="internal")
-        self.guide("empty", blocks=[], visibility=None)
+        self.guide("unlisted", visibility=None)
         self.guide("path/descendant")
         self.guide("milestone")
         self.guide("path", visibility=None)
         Path("path/manifest.json").write_text('{"type":"path","milestones":["milestone"]}')
         self.guide("bad")
         Path("bad/content.json").write_text('{"id":"wrong"}')
-        invalid = ["internal", "empty", "unknown", "descendant", "milestone", "bad"]
+        invalid = ["internal", "unlisted", "unknown", "descendant", "milestone", "bad"]
         self.guide("zulu", related=invalid)
         output = self.check(1)
         for key in invalid:
