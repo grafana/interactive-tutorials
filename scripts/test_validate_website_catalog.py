@@ -86,6 +86,39 @@ class CatalogTest(unittest.TestCase):
         self.guide("listed", ("first", "a", "b", "last"), blocks=blocks)
         self.assertEqual(self.check(0), "")
 
+    def test_legacy_section_identity(self):
+        for guide, position, preview_id, title in [
+            ("find-and-investigate-your-first-insight-ml8n", 2, "navigate-to-the-entity-catalog", "Navigate to the entity catalog"),
+            ("show-hide-rules-1l2h", 1, "steps", "Steps"),
+        ]:
+            with self.subTest(guide=guide):
+                section_block = {"type": "section", "title": title}
+                blocks = [{"type": "markdown"}] * position + [section_block]
+                directory = self.guide(guide, (preview_id,), blocks=blocks)
+                sidecar = directory / "website.yaml"
+                data = yaml.safe_load(sidecar.read_text())
+                preview = data["catalog"]["sections"][0]
+                preview["heading"] = title
+                sidecar.write_text(yaml.safe_dump(data))
+                self.assertEqual(self.check(0), "")
+
+                for field in ("heading", "id"):
+                    original = preview[field]
+                    preview[field] = "wrong"
+                    sidecar.write_text(yaml.safe_dump(data))
+                    self.assertIn(str(sidecar), self.check(1))
+                    preview[field] = original
+                sidecar.write_text(yaml.safe_dump(data))
+
+                for changed in (blocks[1:], blocks + [section("extra")],
+                                blocks[:-1] + [dict(section_block, id=preview_id)]):
+                    (directory / "content.json").write_text(json.dumps({"id": guide, "blocks": changed}))
+                    self.assertIn(str(sidecar), self.check(1))
+                shutil.rmtree(directory)
+
+        self.guide("new-guide", ("steps",), blocks=[{"type": "markdown"}, {"type": "section", "title": "steps"}])
+        self.assertIn("new-guide/website.yaml", self.check(1))
+
     def test_related_visibility_and_order(self):
         self.guide("folder/alpha", related=["zulu"])
         self.guide("zulu", related=["alpha"])

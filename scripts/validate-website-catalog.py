@@ -10,6 +10,14 @@ import yaml
 from jsonschema import Draft202012Validator
 
 
+# Pathfinder stores progress for these anonymous sections by their original
+# top-level block index. Their IDs belong only to the website preview.
+LEGACY_SECTIONS = {
+    "find-and-investigate-your-first-insight-ml8n": (2, "navigate-to-the-entity-catalog"),
+    "show-hide-rules-1l2h": (1, "steps"),
+}
+
+
 class PackageError(ValueError):
     """An author-facing diagnostic with the source filename."""
 
@@ -135,7 +143,8 @@ def warn_drift(directory, catalog, manifest, content, blocks):
 def validate_package(directory, manifest, validators):
     content_path = directory / "content.json"
     content = read_mapping(content_path)
-    blocks = list(sections(content.get("blocks", []), content_path))
+    root_blocks = content.get("blocks", [])
+    blocks = list(sections(root_blocks, content_path))
     sidecar = directory / "website.yaml"
     if not sidecar.exists():
         if blocks:
@@ -157,9 +166,7 @@ def validate_package(directory, manifest, validators):
         return None
     if catalog["id"] != manifest["id"]:
         raise PackageError(f"{sidecar}: guide ID {catalog['id']!r} differs from manifest ID {manifest['id']!r}")
-    ids = [block.get("id") for block in blocks]
-    if ids != [s["id"] for s in catalog["sections"]] or len(set(ids)) != len(ids):
-        raise PackageError(f"{sidecar}: catalog section IDs must match unique content section IDs in order")
+    validate_sections(sidecar, catalog, root_blocks, blocks)
     target = catalog["launch"]
     targeting = manifest.get("targeting", {})
     if not isinstance(targeting, dict):
@@ -171,6 +178,28 @@ def validate_package(directory, manifest, validators):
         raise PackageError(f"{sidecar}: Play launch requires matching public Play targeting and startingLocation")
     warn_drift(directory, catalog, manifest, content, blocks)
     return catalog
+
+
+def validate_sections(sidecar, catalog, root_blocks, sections):
+    previews = catalog["sections"]
+    legacy = LEGACY_SECTIONS.get(catalog["id"])
+    if legacy:
+        position, preview_id = legacy
+        if (
+            len(sections) != 1
+            or len(previews) != 1
+            or position >= len(root_blocks)
+            or root_blocks[position] is not sections[0]
+            or "id" in sections[0]
+        ):
+            raise PackageError(f"{sidecar}: saved progress requires one anonymous section at blocks[{position}]")
+        if previews[0]["id"] != preview_id or previews[0]["heading"] != sections[0].get("title"):
+            raise PackageError(f"{sidecar}: expected preview ID {preview_id!r} and the original section's heading")
+        return
+
+    ids = [block.get("id") for block in sections]
+    if ids != [s["id"] for s in previews] or len(set(ids)) != len(ids):
+        raise PackageError(f"{sidecar}: catalog section IDs must match unique content section IDs in order")
 
 
 def main():

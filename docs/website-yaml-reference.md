@@ -219,6 +219,13 @@ catalog:
    - `outcomes` — List one or more skills readers will gain from the whole guide.
    - `sections` — Copy every section’s ID and title from `content.json` in reading order, using the title as `heading`. Include sections inside conditional blocks, listing the true branch before the false branch. Describe when each branch applies. Write one concrete `outcome` per section (240 characters maximum). Keep IDs stable when you rename sections.
 
+     Make catalog edits in `website.yaml`. Two older guides use a section ID only in the catalog. Pathfinder saves progress by the section’s position in `content.json` for these guides. Keep the section in place, leave its ID out of the guide, and match its title exactly in the preview.
+
+     | Guide | Section position | Preview ID |
+     | --- | --- | --- |
+     | `find-and-investigate-your-first-insight-ml8n` | `blocks[2]` | `navigate-to-the-entity-catalog` |
+     | `show-hide-rules-1l2h` | `blocks[1]` | `steps` |
+
 4. **Choose where the guide opens**
 
    - `launch.target` — Use `stack` for a reader’s own stack and omit `launch.path`. This requires targeting without a host restriction. Use `play` for Grafana Play. Every targeting alternative in the manifest must then require `play.grafana.org`. Use the existing hostname spelling or the exact regex `^play\.grafana\.org$`. A catch-all source (`.*`) allows any host. Other host restrictions cannot establish a stack launch.
