@@ -1,0 +1,294 @@
+{
+  "schemaVersion": "1.1.0",
+  "id": "create-a-cardinality-spike-alert-rule",
+  "title": "Create a cardinality-spike alert rule",
+  "blocks": [
+    {
+      "type": "markdown",
+      "content": "In this guide you create a Grafana-managed alert rule that fires when your stack adds more than 50,000 active series in 15 minutes. The rule queries `grafanacloud_instance_active_series` on the `grafanacloud-usage` data source, which is preinstalled in every Grafana Cloud stack and moves within minutes of a change, so the rule reports a label explosion long before it reaches the billed figure.\n\nKeep the following in mind:\n\n- The threshold of 50,000 is a starting point. Tune it to the size of your stack.\n- The rule evaluates every minute and fires after the condition holds for 5 minutes.\n- When the query returns no data, the rule holds that state and doesn't fire. A rule that goes quiet needs checking."
+    },
+    {
+      "type": "markdown",
+      "content": "To create the rule, complete the following steps:"
+    },
+    {
+      "type": "section",
+      "id": "open-and-name-the-rule",
+      "title": "Open and name the rule",
+      "blocks": [
+        {
+          "type": "interactive",
+          "action": "navigate",
+          "reftarget": "/alerting/list",
+          "content": "Open **Alerting** > **Alert rules**.",
+          "verify": "on-page:/alerting/list"
+        },
+        {
+          "type": "interactive",
+          "action": "navigate",
+          "reftarget": "/alerting/new/alerting",
+          "content": "Click **New alert rule**. The form that opens creates a Grafana-managed rule.",
+          "verify": "on-page:/alerting/new/alerting"
+        },
+        {
+          "type": "interactive",
+          "action": "formfill",
+          "reftarget": "[data-testid='data-testid alert-rule name-field']",
+          "targetvalue": "Unusual cardinality increase",
+          "content": "Name the rule `Unusual cardinality increase`. The name is the first thing a notification shows.",
+          "requirements": [
+            "on-page:/alerting/new/alerting",
+            "exists-reftarget"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "add-the-query-and-condition",
+      "title": "Add the query and the condition",
+      "requirements": [
+        "has-datasource:grafanacloud-usage"
+      ],
+      "blocks": [
+        {
+          "type": "interactive",
+          "action": "formfill",
+          "reftarget": "[data-testid='data-testid Query editor row'] input[data-testid='data-testid Select a data source']",
+          "targetvalue": "grafanacloud-usage",
+          "content": "In query **A**, select **grafanacloud-usage** as the data source. It holds your stack's usage metrics.",
+          "requirements": [
+            "on-page:/alerting/new/alerting",
+            "exists-reftarget"
+          ]
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "[data-testid='data-testid QueryEditorModeToggle'] label[title='Code']",
+          "content": "Select **Code** if it isn't already selected.",
+          "requirements": [
+            "on-page:/alerting/new/alerting",
+            "exists-reftarget"
+          ],
+          "skippable": true
+        },
+        {
+          "type": "interactive",
+          "action": "formfill",
+          "reftarget": "[data-testid='data-testid Query editor row'] textarea.inputarea",
+          "targetvalue": "delta(grafanacloud_instance_active_series[15m])",
+          "content": "In the query field, enter `delta(grafanacloud_instance_active_series[15m])`.\n\n`delta()` gives the change in a value over a time window, so this query returns how many active series your stack added in the last 15 minutes. A negative value means series were dropped.",
+          "requirements": [
+            "on-page:/alerting/new/alerting",
+            "exists-reftarget"
+          ]
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "label:contains('WHEN QUERY')",
+          "content": "In **Alert condition**, keep **Is above**. The rule fires when the query's value is above the threshold.",
+          "requirements": [
+            "on-page:/alerting/new/alerting",
+            "exists-reftarget"
+          ],
+          "doIt": false,
+          "skippable": true
+        },
+        {
+          "type": "interactive",
+          "action": "formfill",
+          "reftarget": "[data-testid='data-testid alert-rule threshold-input']",
+          "targetvalue": "50000",
+          "content": "Set the threshold to `50000`. Tune this to your stack. A stack with 100,000 series needs a lower threshold than one with 5 million.",
+          "requirements": [
+            "on-page:/alerting/new/alerting",
+            "exists-reftarget"
+          ],
+          "skippable": true
+        },
+        {
+          "type": "interactive",
+          "action": "button",
+          "reftarget": "Preview alert rule condition",
+          "content": "Click **Preview alert rule condition**. The result shows the current 15-minute change and whether the condition would fire now. **Normal** is the expected result on a quiet stack.",
+          "requirements": [
+            "on-page:/alerting/new/alerting",
+            "exists-reftarget"
+          ],
+          "skippable": true
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "set-folder-and-evaluation",
+      "title": "Set the folder, the evaluation group, and the pending period",
+      "blocks": [
+        {
+          "type": "multistep",
+          "content": "Click **New folder**, name it `Usage alerts`, and click **Create**. If you already have a folder for usage rules, select it instead.",
+          "requirements": [
+            "on-page:/alerting/new/alerting"
+          ],
+          "steps": [
+            {
+              "action": "highlight",
+              "reftarget": "[data-testid='data-testid alert-rule folder-picker'] button:contains('New folder')",
+              "requirements": [
+                "on-page:/alerting/new/alerting",
+                "exists-reftarget"
+              ]
+            },
+            {
+              "action": "formfill",
+              "reftarget": "input[data-testid='data-testid alert-rule name-folder-name-field']",
+              "targetvalue": "Usage alerts",
+              "requirements": [
+                "on-page:/alerting/new/alerting",
+                "exists-reftarget"
+              ]
+            },
+            {
+              "action": "highlight",
+              "reftarget": "[data-testid='data-testid alert-rule name-folder-name-create-button']",
+              "requirements": [
+                "on-page:/alerting/new/alerting",
+                "exists-reftarget"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "multistep",
+          "content": "Click **New evaluation group**, name it `Usage alerts every minute`, set **Evaluation interval** to `1m`, and click **Create**. Every rule in the group is checked once a minute.",
+          "requirements": [
+            "on-page:/alerting/new/alerting"
+          ],
+          "steps": [
+            {
+              "action": "highlight",
+              "reftarget": "[data-testid='data-testid alert-rule new-evaluation-group-button']",
+              "requirements": [
+                "on-page:/alerting/new/alerting",
+                "exists-reftarget"
+              ]
+            },
+            {
+              "action": "formfill",
+              "reftarget": "[data-testid='data-testid alert-rule new-evaluation-group-name']",
+              "targetvalue": "Usage alerts every minute",
+              "requirements": [
+                "on-page:/alerting/new/alerting",
+                "exists-reftarget"
+              ]
+            },
+            {
+              "action": "formfill",
+              "reftarget": "[data-testid='data-testid alert-rule new-evaluation-group-interval']",
+              "targetvalue": "1m",
+              "requirements": [
+                "on-page:/alerting/new/alerting",
+                "exists-reftarget"
+              ]
+            },
+            {
+              "action": "highlight",
+              "reftarget": "[data-testid='data-testid alert-rule new-evaluation-group-create-button']",
+              "requirements": [
+                "on-page:/alerting/new/alerting",
+                "exists-reftarget"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "interactive",
+          "action": "formfill",
+          "reftarget": "#eval-for-input",
+          "targetvalue": "5m",
+          "content": "Set **Pending period** to `5m`. The condition must hold for 5 minutes before the rule fires, so a one-minute blip sends nothing.",
+          "requirements": [
+            "on-page:/alerting/new/alerting",
+            "exists-reftarget"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "choose-contact-point-and-save",
+      "title": "Choose a contact point and save",
+      "blocks": [
+        {
+          "type": "multistep",
+          "content": "In **Contact point**, select where the notification goes, such as an email address or a Slack channel.",
+          "requirements": [
+            "on-page:/alerting/new/alerting"
+          ],
+          "steps": [
+            {
+              "action": "highlight",
+              "reftarget": "input[data-testid='data-testid alert-rule contact-point-input']",
+              "requirements": [
+                "on-page:/alerting/new/alerting",
+                "exists-reftarget"
+              ]
+            },
+            {
+              "action": "highlight",
+              "reftarget": "[role='listbox'] [role='option']",
+              "requirements": [
+                "exists-reftarget"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "interactive",
+          "action": "formfill",
+          "reftarget": "[data-testid='annotation-value-0']",
+          "targetvalue": "Active series grew by {{ $value }} in 15 minutes. Check for new deployments or label explosions.",
+          "content": "In **Summary**, enter `Active series grew by {{ $value }} in 15 minutes. Check for new deployments or label explosions.` The notification carries this text.",
+          "requirements": [
+            "on-page:/alerting/new/alerting",
+            "exists-reftarget"
+          ],
+          "skippable": true
+        },
+        {
+          "type": "interactive",
+          "action": "button",
+          "reftarget": "[data-testid='data-testid alert-rule save-rule-button']",
+          "content": "Click **Save**. Grafana saves the rule and opens its page.",
+          "tooltip": "Saving creates a real rule that sends notifications to your contact point.",
+          "requirements": [
+            "on-page:/alerting/new/alerting",
+            "exists-reftarget"
+          ]
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "h1:contains('Unusual cardinality increase')",
+          "content": "Confirm the rule's page shows **Unusual cardinality increase**. Its state reads **Normal** until the condition is met, and **Pending** for 5 minutes before it fires.",
+          "requirements": [
+            "on-page:/alerting/grafana/",
+            "exists-reftarget"
+          ],
+          "doIt": false,
+          "skippable": true
+        }
+      ]
+    },
+    {
+      "type": "markdown",
+      "content": "You created an alert rule on the count of active series. It is evaluated once a minute and notifies your contact point when your stack adds more than 50,000 series in 15 minutes for 5 minutes running. To tune the threshold or change the contact point later, open the rule from **Alerting** > **Alert rules**."
+    },
+    {
+      "type": "markdown",
+      "content": "To create alert rules, you need Grafana Alerting edit permissions, which the Admin role has. Refer to [Configure Grafana-managed alert rules](https://grafana.com/docs/grafana-cloud/observe-and-act/alert-and-measure-reliability/alerting/alerting-rules/create-grafana-managed-rule/) and [Understand metrics usage and cost](https://grafana.com/docs/grafana-cloud/platform/cost-management-and-billing/understand-usage-cost/metrics/)."
+    }
+  ]
+}
