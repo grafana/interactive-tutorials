@@ -13,7 +13,7 @@ Full reference documentation lives in `docs/`. AI-oriented references live in `.
 ## Critical Rules
 
 1. **Use `navmenu-open`** for any step targeting navigation menu elements
-2. **Use stable selectors** -- prefer `data-testid`, button text, and semantic attributes over CSS classes
+2. **Use stable selectors** -- follow the [selector strategy](https://github.com/grafana/grafana-pathfinder-app/blob/main/docs/developer/interactive-examples/selectors-reference.md#selector-strategy) and verify the target in each supported locale
 3. **No markdown titles in guides** -- the guide `title` is rendered by the app frame; a leading `## Title` duplicates it
 4. **No multistep singletons** -- a `multistep` with one step must be a plain `interactive` block
 5. **Include `exists-reftarget` for selector-targeting steps** -- the repo convention is to list `exists-reftarget` in the `requirements` array for any block or step with a `reftarget`.
@@ -32,7 +32,7 @@ Full reference documentation lives in `docs/`. AI-oriented references live in `.
 18. **`schemaVersion` is optional** -- if included, use `"schemaVersion": "1.1.0"`; the schema defaults to `"1.1.0"` when omitted
 19. **`popout` requires `targetvalue`** -- `popout` actions MUST set `targetvalue` to exactly `"sidebar"` or `"floating"`; the schema rejects any other value, and `popout` is not allowed inside `guided` blocks
 20. **Use `openGuide`, not `?doc=`** -- to chain a follow-up guide after a `navigate` step, set `openGuide: "bundled:<guide-id>"` on the interactive block; the legacy `?doc=` query param is back-compat only
-21. **Use supported lazy discovery** -- for targets absent until scrolling, set `lazyRender: true` and a verified `scrollContainer` (often `#pageContent` with the Grafana sidebar open) on the `interactive` block or the `guided` step; both support it. Choose `guided` only when the learner's own action must be observed, not to get scrolling. See [guided-interactions.md](docs/guided-interactions.md#lazy-targets).
+21. **Use supported lazy discovery** -- for targets absent until scrolling, set `lazyRender: true` and a verified `scrollContainer` (often `#pageContent` with the Grafana sidebar open) on the `interactive` block or the `guided` step; both support it. Choose `guided` only when the learner's own action must be observed, not to get scrolling. See [Guided interactions](https://github.com/grafana/grafana-pathfinder-app/blob/main/docs/developer/interactive-examples/guided-interactions.md#lazy-targets).
 
 ## Task Routing
 
@@ -60,11 +60,11 @@ Full reference documentation lives in `docs/`. AI-oriented references live in `.
 | Document | Purpose |
 |----------|---------|
 | [learning-path-authoring.md](docs/learning-path-authoring.md) | Docs-team entry point for interactive learning paths |
-| [json-guide-reference.md](docs/json-guide-reference.md) | All 21 block types, properties, and guide structure |
-| [interactive-actions.md](docs/interactive-actions.md) | Action type behavior: `highlight`, `button`, `formfill`, `navigate`, `hover`, `noop`, `popout` |
-| [requirements-reference.md](docs/requirements-reference.md) | All requirement types (fixed + parameterized) |
-| [selectors-and-testids.md](docs/selectors-and-testids.md) | Stable selector patterns and pseudo-selectors |
-| [guided-interactions.md](docs/guided-interactions.md) | Guided block deep dive |
+| [JSON guide format](https://github.com/grafana/grafana-pathfinder-app/blob/main/docs/developer/interactive-examples/json-guide-format.md) | Block types, properties, and guide structure |
+| [Interactive types](https://github.com/grafana/grafana-pathfinder-app/blob/main/docs/developer/interactive-examples/interactive-types.md) | Action type behavior: `highlight`, `button`, `formfill`, `navigate`, `hover`, `noop`, `popout` |
+| [Requirements reference](https://github.com/grafana/grafana-pathfinder-app/blob/main/docs/developer/interactive-examples/requirements-reference.md) | All requirement types (fixed + parameterized) |
+| [selectors-and-testids.md](docs/selectors-and-testids.md) | Local Grafana selector examples |
+| [Guided interactions](https://github.com/grafana/grafana-pathfinder-app/blob/main/docs/developer/interactive-examples/guided-interactions.md) | Guided block deep dive |
 | [manifest-reference.md](docs/manifest-reference.md) | Manifest field reference and derivation rules |
 | [website-yaml-reference.md](docs/website-yaml-reference.md) | Learning Hub metadata in `website.yaml` |
 

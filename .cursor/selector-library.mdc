@@ -5,15 +5,9 @@ globs:
 ---
 # Selector Library Quick Reference
 
-> **Full documentation**: See [docs/selectors-and-testids.md](../docs/selectors-and-testids.md)
+> **Full documentation**: See [Selector strategy](https://github.com/grafana/grafana-pathfinder-app/blob/main/docs/developer/interactive-examples/selectors-reference.md)
 
-## Selector Priority
-
-1. `data-testid` attributes (most stable)
-2. Semantic attributes: `href`, `aria-*`, `id`, `role`
-3. `:contains()` text matching (reliable for buttons/labels)
-4. `:has()` structural matching (match by descendants)
-5. **Avoid**: Auto-generated CSS classes like `.css-8mjxyo`
+Use the [canonical selector strategy](https://github.com/grafana/grafana-pathfinder-app/blob/main/docs/developer/interactive-examples/selectors-reference.md#selector-strategy) and check the [local examples](../docs/selectors-and-testids.md).
 
 ## Navigation Selectors
 
@@ -26,14 +20,9 @@ Connections: a[data-testid='data-testid Nav menu item'][href='/connections']
 Admin:       a[data-testid='data-testid Nav menu item'][href='/admin']
 ```
 
-## Button by Text (Preferred)
+## Button targets
 
-Use `action: "button"` instead of CSS selectors:
-```json
-{ "action": "button", "reftarget": "Save & test" }
-{ "action": "button", "reftarget": "Add new data source" }
-{ "action": "button", "reftarget": "New" }
-```
+See [button targeting](https://github.com/grafana/grafana-pathfinder-app/blob/main/docs/developer/interactive-examples/interactive-types.md#button). Check for duplicate labels and changes across locales.
 
 ## Form Elements
 
@@ -85,14 +74,6 @@ Use multistep or guided:
 }
 ```
 
-## Lazy-Rendered Containers
+## Lazy targets
 
-Virtualized tables, paginated lists, and dashboard rows below the fold do not render off-screen elements. Set `lazyRender: true` on the `interactive` block or `guided` step (and a verified `scrollContainer` — default `.scrollbar-view`) to scroll the target into view first. Choose `guided` only when the learner's own action must be observed. See [docs/guided-interactions.md — Lazy targets](../docs/guided-interactions.md#lazy-targets).
-
-## Performance Tips
-
-- Engine tries native `querySelector()` first, falls back to JS parsing
-- Use specific base selectors to narrow scope
-- Prefer `data-testid` for speed and stability
-- Test in target browsers when using `:has()` on older Firefox
-- For virtualized targets, set `lazyRender: true` so the engine scrolls them into view
+Follow [lazy discovery guidance](https://github.com/grafana/grafana-pathfinder-app/blob/main/docs/developer/interactive-examples/guided-interactions.md#lazy-targets) and verify the scrolling container in the target layout.

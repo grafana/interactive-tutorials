@@ -72,7 +72,7 @@ website/                        # read-only; needed for create/convert, not for 
 
 ## Required artifacts
 
-- `content.json` holds what the learner sees and does. The path-level file is the journey overview. Each milestone folder has its own file for that stop’s steps ([json-guide-reference.md](json-guide-reference.md)).
+- `content.json` holds what the learner sees and does. The path-level file is the journey overview. Each milestone folder has its own file for that stop’s steps ([JSON guide format](https://github.com/grafana/grafana-pathfinder-app/blob/main/docs/developer/interactive-examples/json-guide-format.md)).
 - `manifest.json` controls packaging and recommendations. The path-level file lists milestones. Milestone-level files set depends/recommends ([manifest-reference.md](manifest-reference.md)).
 - `website.yaml` holds Learning Hub / website metadata for the path and each milestone ([website-yaml-reference.md](website-yaml-reference.md)).
 
@@ -84,13 +84,13 @@ Use the path `manifest.json` for requirements learners must already satisfy befo
 
 Use a milestone manifest only for a pre-start requirement unique to that guide. Milestones do not inherit path requirements, including when a learner opens a milestone directly.
 
-Each `id` and `label` needs at least one non-whitespace character. IDs must be stable and exact-string unique within that manifest. Pathfinder preserves the order and exact strings; it does not trim or normalize them. Labels are plain text by default. Omit `format` unless a label needs supported inline Markdown or a setup link. See [prerequisites](manifest-reference.md#prerequisites) for the allowed syntax and safety rules.
+Each `id` and `label` needs at least one non-whitespace character. IDs must be stable and exact-string unique within that manifest. Pathfinder preserves the order and exact strings; it does not trim or normalize them. Labels are plain text by default. Omit `format` unless a label needs supported inline Markdown or a setup link. See [prerequisites](https://github.com/grafana/grafana-pathfinder-app/blob/main/docs/developer/package-authoring.md#prerequisites) for the allowed syntax and safety rules.
 
 Do not infer prerequisites from guide content or copy path prerequisites into milestone manifests. List necessary prior access, permissions, tools, or external resources, not resources created or skills taught by the tutorial. The field informs learners; it does not check state or block progress. Use guide requirements and objectives for runtime conditions.
 
 If a pre-start requirement applies only to a specific setup, state that condition in its label, such as "If using a self-hosted instance, permission to add a data source." Short setup links can appear in Markdown labels. Keep detailed setup instructions, context, optional preparation, and recommended knowledge in `content.json` under a specific heading, such as "Preparation help" or "Recommended knowledge."
 
-For the field format, see [prerequisites](manifest-reference.md#prerequisites).
+For the field format, see [prerequisites](https://github.com/grafana/grafana-pathfinder-app/blob/main/docs/developer/package-authoring.md#prerequisites).
 
 ## Screenshots and videos (website-only in Pathfinder)
 
@@ -134,7 +134,7 @@ Pathfinder already highlights the live Grafana UI, so screenshots and embedded v
 }
 ```
 
-Do not gate plain YouTube *links* in “More to explore” (text links only). `website.yaml` `cta.image` is Learning Hub chrome and does not need this wrapper. See [`renderer:website`](requirements-reference.md#rendererrenderer) and [image / video / conditional blocks](json-guide-reference.md).
+Do not gate plain YouTube *links* in “More to explore” (text links only). `website.yaml` `cta.image` is Learning Hub chrome and does not need this wrapper. See [`renderer:website`](https://github.com/grafana/grafana-pathfinder-app/blob/main/docs/developer/interactive-examples/requirements-reference.md#renderer-context-requirements) and [image / video / conditional blocks](https://github.com/grafana/grafana-pathfinder-app/blob/main/docs/developer/interactive-examples/json-guide-format.md).
 
 ## How to test and review
 
@@ -142,7 +142,7 @@ Interactive milestones store CSS selectors inside each step in `content.json`. P
 
 Think of a selector as a street address for a button, menu item, or field. A precise, stable address still works when nearby UI changes. A fragile one (for example, position-based or data-dependent) breaks on another stack, after a permission difference, or when the feature is already configured.
 
-You do not write selectors by hand in the happy path. During create and convert, the agent discovers them with Playwright against your live stack. Your job is to log in when asked, then prove the steps work in the Block Editor and report failures so the agent can fix them. Prefer stable selectors such as `data-testid` when the UI provides them. For patterns and anti-patterns, see [selectors-and-testids.md](selectors-and-testids.md).
+You do not write selectors by hand in the happy path. During create and convert, the agent discovers them with Playwright against your live stack. Your job is to log in when asked, then prove the steps work in the Block Editor and report failures so the agent can fix them. Prefer stable selectors such as `data-testid` when the UI provides them. For patterns and anti-patterns, see [Selector strategy](https://github.com/grafana/grafana-pathfinder-app/blob/main/docs/developer/interactive-examples/selectors-reference.md).
 
 ### When selectors apply
 
@@ -199,10 +199,10 @@ Preflight reports under `.cursor/lp-preflight-state/` are local and gitignored. 
 | Convert existing markdown | [`.cursor/commands/build-interactive-lj.md`](../.cursor/commands/build-interactive-lj.md) |
 | Preflight (author self-review) | [`.cursor/commands/preflight-learning-path.md`](../.cursor/commands/preflight-learning-path.md) |
 | Review an LP PR | [`.cursor/commands/review-learning-path-pr.md`](../.cursor/commands/review-learning-path-pr.md) |
-| Guide JSON blocks | [json-guide-reference.md](json-guide-reference.md) |
-| Interactive actions (**Show me** / **Do it**) | [interactive-actions.md](interactive-actions.md) |
+| Guide JSON blocks | [JSON guide format](https://github.com/grafana/grafana-pathfinder-app/blob/main/docs/developer/interactive-examples/json-guide-format.md) |
+| Interactive actions (**Show me** / **Do it**) | [Interactive types](https://github.com/grafana/grafana-pathfinder-app/blob/main/docs/developer/interactive-examples/interactive-types.md) |
 | Manifests | [manifest-reference.md](manifest-reference.md) |
 | `website.yaml` fields | [website-yaml-reference.md](website-yaml-reference.md) |
-| Selectors | [selectors-and-testids.md](selectors-and-testids.md) |
+| Selectors | [Selector strategy](https://github.com/grafana/grafana-pathfinder-app/blob/main/docs/developer/interactive-examples/selectors-reference.md) |
 | Block Editor / dev mode UI screenshots | [README.md](../README.md) |
 | Pathfinder plugin docs | [grafana-pathfinder-app docs](https://grafana.com/docs/plugins/grafana-pathfinder-app/latest/) |
