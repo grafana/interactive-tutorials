@@ -147,12 +147,13 @@
           "type": "interactive",
           "action": "button",
           "reftarget": "Save",
-          "content": "Click **Save** at the bottom of the form, beside **Back**.\n\nThe guard is stored and enabled, and the **Guards** list opens.",
+          "content": "Click **Save** at the bottom of the form, beside **Back**.\n\nThe guard is stored and enabled, and its own page opens.",
           "requirements": [
             "on-page:/a/grafana-agento11y-app/evaluation/guards/new",
             "exists-reftarget"
           ],
-          "verify": "on-page:/a/grafana-agento11y-app/evaluation/guards"
+          "verify": "on-page:/a/grafana-agento11y-app/evaluation/guards/redact_connection_string",
+          "authorNote": "Save calls createHookRule and then goToView, which navigates to /evaluation/guards/<id> (GuardDetailPage.tsx:288-292, 613-616, grafana/sigil main 8c99372, 2026-12-16). Until 2026-12-16 the verify expected the Guards list; the reviewer's E2E run on 2026-12-14 failed here and passed with the guard page."
         }
       ]
     },
@@ -162,7 +163,7 @@
     },
     {
       "type": "markdown",
-      "content": "Confirm the guard in the list."
+      "content": "Confirm the guard on its page."
     },
     {
       "type": "section",
@@ -173,14 +174,14 @@
         {
           "type": "interactive",
           "action": "highlight",
-          "reftarget": "tr:contains('redact_connection_string')",
-          "content": "Read the row **redact_connection_string**.\n\n**Type** reads **Redact**, **Priority** reads **0**, and **Selector** reads **all**. The **Activity** column reads **0 matches**, because no request has reached the guard. The row opens the guard's own page, which shows its match and redaction counts and its patterns.",
+          "reftarget": "h2:contains('redact_connection_string')",
+          "content": "Read the guard's page.\n\nThe title reads **redact_connection_string**, with the badges **Enabled** and **Redact** beside it. The line under the title reads **preflight · all · redacts matches · last 24h**. That is the phase, the selector, what the guard does with a match, and the window the counts cover. **MATCHES** and **REDACTED** both read **0**, because no request has reached the guard. **Redaction patterns** lists your pattern under the ID **connection_string**.",
           "requirements": [
-            "on-page:/a/grafana-agento11y-app/evaluation/guards",
+            "on-page:/a/grafana-agento11y-app/evaluation/guards/redact_connection_string",
             "exists-reftarget"
           ],
           "doIt": false,
-          "authorNote": "Added 2026-12-07 after the audit: the confirm section had no interactive step. The Guards table is a Grafana InteractiveTable with one tr per guard and no row test ID; the row text holds the guard ID, so tr:contains() matches one row. The step fails when the guard is missing."
+          "authorNote": "Rewritten 2026-12-16 for the guard page, which Save opens. PageHeader renders a page title as h2 (PageHeader.tsx:26) with the rule ID as its text and the Enabled and Redact badges as titleSuffix; the subtitle is `${phase} · ${selector} · redacts matches · last 24h`; the KPI cells are MATCHES and REDACTED for a redact guard; the patterns table's panelTitle is Redaction patterns with ID and Regex pattern columns (GuardViewPage.tsx:20, 216-283; guardTypes.ts:28-33; grafana/sigil main 8c99372). A new redact guard's phase is preflight (GuardDetailPage.tsx:239). The step fails when the guard is missing. Before 2026-12-16 this step read the row on the Guards list."
         }
       ]
     },
@@ -190,7 +191,7 @@
     },
     {
       "type": "markdown",
-      "content": "**Save** does nothing or shows an error? Check these in order:\n\n1. **Guard ID** uses only letters, digits, **_**, and **.**.\n2. The pattern field is not empty and the regex compiles. The form shows the error under the field.\n3. There is no extra empty pattern row. A second click on **Add pattern** adds one; remove it before you save.\n\n**Guard ID** already exists? You created **redact_connection_string** in an earlier run. Click **Cancel** and skip to Confirm the guard.\n\nA permission error at **Save**? Creating a guard needs guards write permission, which the Agent Observability Admin role has.\n\nNo **New guard** button? Creating a guard needs guards write permission. Ask an administrator for the Agent Observability Admin role, or a custom role with the guards write permission."
+      "content": "**Save** does nothing or shows an error? Check these in order:\n\n1. **Guard ID** uses only letters, digits, **_**, and **.**.\n2. The pattern field is not empty and the regex compiles. The form shows the error under the field.\n3. There is no extra empty pattern row. A second click on **Add pattern** adds one; remove it before you save.\n\n**Guard ID** already exists? You created **redact_connection_string** in an earlier run. Click **Back** to return to the **Guards** list, click the row **redact_connection_string** to open the guard's page, and skip to Confirm the guard.\n\nA permission error at **Save**? Creating a guard needs guards write permission, which the Agent Observability Admin role has.\n\nNo **New guard** button? Creating a guard needs guards write permission. Ask an administrator for the Agent Observability Admin role, or a custom role with the guards write permission."
     }
   ]
 }
