@@ -507,7 +507,7 @@
       "blocks": [
         {
           "type": "multistep",
-          "content": "Wrap the JSON query in `count_over_time` with a one-hour window, then run it:\n\n`count_over_time({service_name=\"nginx_access_log\", host=\"appfelstrudel\"} | json | status = \"500\" [1h])`",
+          "content": "Count the 5xx server errors per hour: wrap the JSON query in `count_over_time` with a one-hour window, then run it:\n\n`count_over_time({service_name=\"nginx_access_log\", host=\"appfelstrudel\"} | json | status =~ \"5..\" [1h])`",
           "requirements": [
             "on-page:/explore"
           ],
@@ -515,7 +515,7 @@
             {
               "action": "formfill",
               "reftarget": "textarea.inputarea.monaco-mouse-cursor-text",
-              "targetvalue": "count_over_time({service_name=\"nginx_access_log\", host=\"appfelstrudel\"} | json | status = \"500\" [1h])",
+              "targetvalue": "count_over_time({service_name=\"nginx_access_log\", host=\"appfelstrudel\"} | json | status =~ \"5..\" [1h])",
               "requirements": [
                 "exists-reftarget"
               ],
@@ -546,7 +546,7 @@
         },
         {
           "type": "multistep",
-          "content": "Wrap the query in `sum()` to combine all series into one, then run it:\n\n`sum(count_over_time({service_name=\"nginx_access_log\", host=\"appfelstrudel\"} | json | status = \"500\" [1h]))`",
+          "content": "Wrap the query in `sum()` to combine all series into one, then run it:\n\n`sum(count_over_time({service_name=\"nginx_access_log\", host=\"appfelstrudel\"} | json | status =~ \"5..\" [1h]))`",
           "requirements": [
             "on-page:/explore"
           ],
@@ -554,7 +554,7 @@
             {
               "action": "formfill",
               "reftarget": "textarea.inputarea.monaco-mouse-cursor-text",
-              "targetvalue": "sum(count_over_time({service_name=\"nginx_access_log\", host=\"appfelstrudel\"} | json | status = \"500\" [1h]))",
+              "targetvalue": "sum(count_over_time({service_name=\"nginx_access_log\", host=\"appfelstrudel\"} | json | status =~ \"5..\" [1h]))",
               "requirements": [
                 "exists-reftarget"
               ],
