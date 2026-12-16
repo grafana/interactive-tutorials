@@ -6,6 +6,8 @@ These tables are candidate selectors for individual Grafana screens. Verify the 
 
 ## Common Stable Selectors
 
+On Grafana 13.3.1 at `/dashboards`, the Home selector below matched no element in English or Spanish. Check the current navigation before using it. The Connections link was present for a signed-in admin and absent for an anonymous editor in the test instances.
+
 ### Navigation Elements
 
 | Component               | Selector                                                          |
