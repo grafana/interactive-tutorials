@@ -1,0 +1,189 @@
+{
+  "id": "irm-acknowledge-resolve-alert",
+  "title": "Acknowledge and resolve an alert group in Grafana IRM",
+  "blocks": [
+    {
+      "type": "markdown",
+      "content": "Firing alert groups in IRM keep escalating and notifying responders until someone responds. In this guide, you find a firing alert group on the **Alert groups** page, review it, acknowledge it to stop escalation, and resolve it."
+    },
+    {
+      "type": "section",
+      "id": "find-a-firing-alert-group",
+      "title": "Find a firing alert group",
+      "requirements": [],
+      "blocks": [
+        {
+          "type": "interactive",
+          "action": "navigate",
+          "reftarget": "/a/grafana-irm-app/alert-groups",
+          "content": "Open the **Alert groups** page. By default, it lists firing and acknowledged alert groups, newest first.",
+          "requirements": [],
+          "doIt": true,
+          "tooltip": "By default, this list shows firing and acknowledged alert groups, newest first."
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "[data-testid='alert-group-first-title-link']",
+          "content": "Open the firing alert group you want to respond to. **Do it** opens the first one in the list. If nothing is firing, skip ahead to the last step to see alert groups that are already resolved.",
+          "tooltip": "Click a title to open that alert group's details.",
+          "requirements": [
+            "exists-reftarget",
+            "on-page:/a/grafana-irm-app/alert-groups"
+          ],
+          "skippable": true,
+          "doIt": true
+        }
+      ]
+    },
+    {
+      "type": "markdown",
+      "content": "You're on the alert group's page, which shows details such as where the alert came from and what IRM has done since it arrived."
+    },
+    {
+      "type": "markdown",
+      "content": "Before you respond, review the alert group to decide whether you're the right person to handle it."
+    },
+    {
+      "type": "section",
+      "id": "review-the-alert-group",
+      "title": "Review the alert group",
+      "requirements": [],
+      "blocks": [
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "[data-testid='alert-group-status-indicator']",
+          "content": "Start with its status.",
+          "tooltip": "Firing means no one has responded yet, and escalation continues until the alert group is acknowledged or resolved.",
+          "requirements": [
+            "exists-reftarget",
+            "on-page:/a/grafana-irm-app/alert-groups"
+          ],
+          "skippable": true,
+          "doIt": false
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "[data-testid='ag-integration-link']",
+          "content": "See which integration sent this alert to IRM.",
+          "tooltip": "Integrations connect IRM to your alert sources and route each alert to an escalation chain.",
+          "requirements": [
+            "exists-reftarget",
+            "on-page:/a/grafana-irm-app/alert-groups"
+          ],
+          "skippable": true,
+          "doIt": false
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "[data-testid='ag-escalation-chain-link']",
+          "content": "See which escalation chain IRM is following for this alert group. If no chain is assigned, skip this step.",
+          "tooltip": "Escalation chains decide who IRM notifies, in what order, and how long it waits between steps.",
+          "requirements": [
+            "exists-reftarget",
+            "on-page:/a/grafana-irm-app/alert-groups"
+          ],
+          "skippable": true,
+          "doIt": false
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "[data-testid='alertGroupParticipants']",
+          "content": "See who IRM has notified about this alert group. The list is empty if IRM hasn't paged anyone yet.",
+          "tooltip": "Anyone already involved in this alert group appears here, whether escalation paged them or someone added them.",
+          "requirements": [
+            "exists-reftarget",
+            "on-page:/a/grafana-irm-app/alert-groups"
+          ],
+          "skippable": true,
+          "doIt": false
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "[data-testid='incident-timeline-list']",
+          "content": "Check the **Escalation timeline** to see what's happened since the alert fired.",
+          "tooltip": "The alert group's activity shows up here in time order, including who was notified, who took action, status changes, and resolution notes.",
+          "requirements": [
+            "exists-reftarget",
+            "on-page:/a/grafana-irm-app/alert-groups"
+          ],
+          "skippable": true,
+          "doIt": false
+        }
+      ]
+    },
+    {
+      "type": "markdown",
+      "content": "You now know where the alert came from, which escalation chain IRM is following, and who has been notified."
+    },
+    {
+      "type": "markdown",
+      "content": "Now acknowledge the alert group so escalation stops, then resolve it once the problem is fixed."
+    },
+    {
+      "type": "section",
+      "id": "acknowledge-and-resolve-the-alert-group",
+      "title": "Acknowledge and resolve the alert group",
+      "requirements": [],
+      "blocks": [
+        {
+          "type": "interactive",
+          "action": "button",
+          "reftarget": "[data-testid='alert-group-acknowledge-button']",
+          "content": "Click **Acknowledge** to show you're responding to this alert group.",
+          "tooltip": "Acknowledging stops further escalation and lets everyone else know you're handling this alert group.",
+          "requirements": [
+            "exists-reftarget",
+            "on-page:/a/grafana-irm-app/alert-groups"
+          ],
+          "skippable": true,
+          "doIt": true
+        },
+        {
+          "type": "interactive",
+          "action": "button",
+          "reftarget": "[data-testid='alert-group-resolve-button']",
+          "content": "Once the problem is fixed, click **Resolve** to close the alert group. If your organization requires a resolution note, post one in the timeline first.",
+          "tooltip": "Resolving closes the alert group and tells others you've taken care of the issue.",
+          "requirements": [
+            "exists-reftarget",
+            "on-page:/a/grafana-irm-app/alert-groups"
+          ],
+          "skippable": true,
+          "doIt": true
+        },
+        {
+          "type": "interactive",
+          "action": "button",
+          "reftarget": "[data-testid='alert-group-unresolve-button']",
+          "content": "Check that it worked: the status now reads **Resolved**. If the problem comes back, a new alert starts a new alert group. To keep working in this one, click **Unresolve** to reopen it.",
+          "tooltip": "Unresolving reopens the alert group and restarts escalation, so use it only when the issue needs more work.",
+          "requirements": [
+            "exists-reftarget",
+            "on-page:/a/grafana-irm-app/alert-groups"
+          ],
+          "skippable": true,
+          "doIt": false
+        },
+        {
+          "type": "interactive",
+          "action": "navigate",
+          "reftarget": "/a/grafana-irm-app/alert-groups?status=2",
+          "content": "Open the resolved alert groups to see the ones that are already closed. If the list doesn't change, click the **Resolved** tile to update the filter.",
+          "requirements": [],
+          "doIt": true,
+          "tooltip": "Every alert group you resolve ends up in this list."
+        }
+      ]
+    },
+    {
+      "type": "markdown",
+      "content": "Next time IRM notifies you about an alert group, open it, review it, and acknowledge it to stop escalation. Once the problem is fixed, resolve it.\n\nFor more information, refer to [Respond to alerts in Grafana IRM](https://grafana.com/docs/grafana-cloud/observe-and-act/respond-to-incidents/respond-to-alerts/)."
+    }
+  ]
+}
