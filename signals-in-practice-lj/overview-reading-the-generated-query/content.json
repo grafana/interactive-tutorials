@@ -1,0 +1,129 @@
+{
+  "schemaVersion": "1.1.0",
+  "id": "signals-in-practice-overview-reading-the-generated-query",
+  "title": "Reading the generated query",
+  "blocks": [
+    {
+      "type": "markdown",
+      "content": "You do not need to write queries, but you will see them constantly, because every Drilldown app hands off to Explore, and you can open the queries Assistant uses. This section shows you how to look at one and judge whether it matches your question."
+    },
+    {
+      "type": "markdown",
+      "content": "PromQL covers metrics, LogQL (Loki query language) covers logs, and TraceQL (Tempo query language) covers traces. Profiles don't require a query language."
+    },
+    {
+      "type": "markdown",
+      "content": "### Almost every query has three parts\n\n- **A selector** names what is being measured. It is the subject of the sentence.\n- **A filter** narrows it to the slice you care about.\n- **An aggregation** combines many measurements into fewer, by adding them up, averaging them, or counting them."
+    },
+    {
+      "type": "markdown",
+      "content": "In PromQL the selector is a metric name, any filters sit in curly braces beside it, and the aggregation wraps the whole expression:\n\n```\nsum by (job) (rate(http_requests_total[5m]))\n```"
+    },
+    {
+      "type": "markdown",
+      "content": "Try it yourself first. Then select the heading to compare."
+    },
+    {
+      "type": "collapsible",
+      "title": "Read it as a sentence",
+      "collapsed": true,
+      "blocks": [
+        {
+          "type": "markdown",
+          "content": "Take the per-second rate of the total HTTP (Hypertext Transfer Protocol) request count over a five-minute window, then add the rates together, keeping one line per job. The `[5m]` is the window the rate is measured over, `by (job)` is the dimension kept in the answer, and everything else collapses."
+        }
+      ]
+    },
+    {
+      "type": "markdown",
+      "content": "In LogQL the selector comes first and is required, and filters chain after it with pipes:\n\n```\nsum by (host) (rate({job=\"mysql\"} |= \"error\" != \"timeout\" | json | duration > 10s [1m]))\n```"
+    },
+    {
+      "type": "markdown",
+      "content": "Try it yourself first. Then select the heading to compare."
+    },
+    {
+      "type": "collapsible",
+      "title": "Read it as a sentence",
+      "collapsed": true,
+      "blocks": [
+        {
+          "type": "markdown",
+          "content": "That reads: from the `mysql` job's logs, keep lines containing `error`, drop lines containing `timeout`, read the remaining lines as JSON, keep those where a duration longer than ten seconds was recorded, and count them per second, per host."
+        }
+      ]
+    },
+    {
+      "type": "markdown",
+      "content": "In TraceQL the selector sits inside curly braces and describes a span:\n\n```\n{ span:status = error } | rate() by(resource.service.name)\n```"
+    },
+    {
+      "type": "markdown",
+      "content": "Try it yourself first. Then select the heading to compare."
+    },
+    {
+      "type": "collapsible",
+      "title": "Read it as a sentence",
+      "collapsed": true,
+      "blocks": [
+        {
+          "type": "markdown",
+          "content": "That reads: error spans, counted per second, with one line per service."
+        }
+      ]
+    },
+    {
+      "type": "markdown",
+      "content": "### Checking a query against your question\n\n- Does the selector name the thing you asked about? If you asked about checkout latency and the selector names a different service, the answer is about something else.\n- Does the filter match the slice you meant? A filter you did not ask for can quietly exclude the very thing you were looking for.\n- Does the aggregation answer your question or a neighboring one? A sum answers \"how much in total,\" an average answers \"how much typically,\" and a count answers \"how many of them,\" and they are easy to mistake for one another."
+    },
+    {
+      "type": "markdown",
+      "content": "Get Grafana to read it for you: The query editors carry an **Explain** (Prometheus) or **Explain query** (Loki) toggle, which displays a step-by-step explanation of all query components and operations. Assistant will do the same in words: paste the query and ask \"Explain this query,\" or ask it to show you the underlying PromQL. To learn the syntax itself, start in Builder mode in the query editor and switch to Code mode to see the query your visual selections produced."
+    },
+    {
+      "type": "markdown",
+      "content": "The time range usually sits outside the query: It lives in the time picker, and you set it through your visualization tool. So when a result looks wrong, check the time picker before you blame the query."
+    },
+    {
+      "type": "markdown",
+      "content": "### Knowledge check (True/False)\n\nSelect one answer. A wrong answer tells you why, and you can try again."
+    },
+    {
+      "type": "quiz",
+      "id": "check-reading-the-generated-query",
+      "question": "If a generated query's selector names a different service from the one you asked about, the result may still answer your question.",
+      "shuffle": false,
+      "choices": [
+        {
+          "id": "true",
+          "text": "True",
+          "hint": "The selector names what is being measured, so a different selector means the answer is about something else."
+        },
+        {
+          "id": "false",
+          "text": "False",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "type": "markdown",
+      "content": "### Exercise 6: read three queries\n\nOpen any panel on any dashboard you have access to, open the panel menu, and click **Explore** to look at its query. Do the same for a query a Drilldown app produced, and for one Assistant generated in exercise 5 (three prompts, in this order). For each, write one plain sentence naming the selector, the filter, and the aggregation. Then toggle on **Explain** (Prometheus) or **Explain query** (Loki) in the query editor, or ask Assistant `Explain this query`, and compare the explanation with your sentence.\n\nGrafana Play alternative: the sample dashboards at [https://play.grafana.org/](https://play.grafana.org/) all carry real queries you can read this way."
+    },
+    {
+      "type": "markdown",
+      "content": "Try it yourself first. Then select the heading to compare."
+    },
+    {
+      "type": "collapsible",
+      "title": "A good result",
+      "collapsed": true,
+      "blocks": [
+        {
+          "type": "markdown",
+          "content": "Your sentence and the explanation agree on what is being measured. Where they disagree, the explanation is the one to trust, and the disagreement tells you which of the three parts you are still misreading."
+        }
+      ]
+    }
+  ]
+}

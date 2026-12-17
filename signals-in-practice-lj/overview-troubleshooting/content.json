@@ -1,0 +1,199 @@
+{
+  "schemaVersion": "1.1.0",
+  "id": "signals-in-practice-overview-troubleshooting",
+  "title": "Troubleshooting",
+  "blocks": [
+    {
+      "type": "markdown",
+      "content": "Some of what looks broken here is working as designed, and knowing the difference saves you time. Here are the cases people hit most."
+    },
+    {
+      "type": "markdown",
+      "content": "Select an item to see the details. Select it again to hide it."
+    },
+    {
+      "type": "collapsible",
+      "title": "An empty panel usually has one of these causes",
+      "collapsed": true,
+      "blocks": [
+        {
+          "type": "markdown",
+          "content": "Your time range is outside the data, a filter has excluded everything, the data source has nothing for that signal, or a limit has quietly truncated your request. Check them in that order."
+        }
+      ]
+    },
+    {
+      "type": "collapsible",
+      "title": "Everything shows as unknown_service in Logs Drilldown",
+      "collapsed": true,
+      "blocks": [
+        {
+          "type": "markdown",
+          "content": "The cause is a Loki configuration matter, resolved by your Grafana administrator through the volume endpoint and a label that identifies services. You cannot fix it from the app."
+        }
+      ]
+    },
+    {
+      "type": "collapsible",
+      "title": "An empty Patterns tab is usually correct",
+      "collapsed": true,
+      "blocks": [
+        {
+          "type": "markdown",
+          "content": "Patterns are ephemeral and are only mined from the previous three hours of your logs, so a time range entirely older than three hours ago shows you none. The app may also tell you \"No patterns match these filters,\" which means nothing came back with those filters or time range, or \"Sorry, we could not detect any patterns,\" which means no patterns were found at all."
+        }
+      ]
+    },
+    {
+      "type": "collapsible",
+      "title": "Logs Drilldown needs at least one positive filter",
+      "collapsed": true,
+      "blocks": [
+        {
+          "type": "markdown",
+          "content": "\"No labels selected\" means Logs Drilldown requires at least one label filter to display results. \"Invalid labels selected\" means your label filters are in an invalid state, which typically happens when all remaining filters use negative matching, such as not equal or not regex match. The fix: keep at least one label filter with positive, inclusive matching, because you cannot explore by exclusion alone."
+        }
+      ]
+    },
+    {
+      "type": "collapsible",
+      "title": "In Metrics Drilldown, a missing metric may still be in your data",
+      "collapsed": true,
+      "blocks": [
+        {
+          "type": "markdown",
+          "content": "Some Prometheus metrics may not appear in Metrics Drilldown even though you can view them in Explore. This happens in a high-cardinality environment, meaning one where a data source carries a very large number of distinct label values, because the Prometheus data source enforces a series limit. You can tell this is the cause when the metric shows up in Explore. The fix: narrow with the name filter until the metric you want is in range. Raising the limit is an administrator's decision and carries a caution about performance."
+        }
+      ]
+    },
+    {
+      "type": "collapsible",
+      "title": "In Metrics Drilldown, refresh is off by default",
+      "collapsed": true,
+      "blocks": [
+        {
+          "type": "markdown",
+          "content": "Refresh sits at **Off** until you change it, so a panel you are watching during an incident will sit still until you set an interval or reload."
+        }
+      ]
+    },
+    {
+      "type": "collapsible",
+      "title": "In Traces Drilldown, a green dot means data is still arriving",
+      "collapsed": true,
+      "blocks": [
+        {
+          "type": "markdown",
+          "content": "The green dot indicates that Traces Drilldown is displaying data that is still being received, or streamed, which lets you view partial query results before the entire query completes. The numbers change while you watch, which matters if you are reading them out to someone."
+        }
+      ]
+    },
+    {
+      "type": "collapsible",
+      "title": "In Traces Drilldown, a long time range can empty the graphs",
+      "collapsed": true,
+      "blocks": [
+        {
+          "type": "markdown",
+          "content": "The rate, error, and duration graphs are built from TraceQL metrics, and the default maximum time range for a metrics query is 24 hours, while traces themselves are retained longer. So a seven-day range can return graphs that show \"No data\" or an error even though the traces exist. Grafana Cloud carries the same 24-hour figure, and an increase is available through Grafana Support."
+        }
+      ]
+    },
+    {
+      "type": "collapsible",
+      "title": "In Profiles Drilldown, an old time range can look empty",
+      "collapsed": true,
+      "blocks": [
+        {
+          "type": "markdown",
+          "content": "Requests for data older than the queryable window do not fail. The range is silently truncated to the allowed window, which looks like missing data. Retention and the queryable window are two different things, and the second is usually shorter. Flame graphs also time out as you widen the range. The fix: start with a short window, such as five minutes, then widen it gradually to find the largest range that renders reliably."
+        }
+      ]
+    },
+    {
+      "type": "collapsible",
+      "title": "A missing mode in Assistant has one of two causes",
+      "collapsed": true,
+      "blocks": [
+        {
+          "type": "markdown",
+          "content": "If you don't see **Investigation** mode, ask your Grafana administrator for the Assistant Investigation User role. If you don't see **Dashboarding** mode, ask your Grafana administrator to enable it for your stack."
+        }
+      ]
+    },
+    {
+      "type": "collapsible",
+      "title": "Assistant may stop and ask permission mid-question",
+      "collapsed": true,
+      "blocks": [
+        {
+          "type": "markdown",
+          "content": "Read what is being requested before you allow it.\n\n- Infinity query approval: Review the requested URL before you click **Allow**. The approval applies only to the current conversation.\n- Loki query cost approval: Review the request before you click **Allow**, and select **Always allow** to save a preference."
+        }
+      ]
+    },
+    {
+      "type": "collapsible",
+      "title": "Read the warnings that come with a result",
+      "collapsed": true,
+      "blocks": [
+        {
+          "type": "markdown",
+          "content": "Review any scope or missing-data warnings with the results, because a partial inventory or an unavailable metric does not establish that a service is healthy. An empty graph may say more about your query than about your systems."
+        }
+      ]
+    },
+    {
+      "type": "collapsible",
+      "title": "Something else",
+      "collapsed": true,
+      "blocks": [
+        {
+          "type": "markdown",
+          "content": "If you hit something this section does not describe, contact Grafana Support."
+        }
+      ]
+    },
+    {
+      "type": "markdown",
+      "content": "### Knowledge check (True/False)\n\nSelect one answer. A wrong answer tells you why, and you can try again."
+    },
+    {
+      "type": "quiz",
+      "id": "check-troubleshooting",
+      "question": "An empty Patterns tab in Logs Drilldown means something is broken.",
+      "shuffle": false,
+      "choices": [
+        {
+          "id": "true",
+          "text": "True",
+          "hint": "Patterns are mined only from the previous three hours of logs, so a time range entirely older than three hours ago returns no patterns by design."
+        },
+        {
+          "id": "false",
+          "text": "False",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "type": "markdown",
+      "content": "### Exercise 8: make an empty state on purpose\n\nTake the exploration from exercise 4 (one app, one breakdown) and deliberately break it in two ways, one at a time. First, set the time range to a window where you know there is no data, and read what the app tells you. Second, add a filter you know matches nothing, and read what it tells you then. Undo both.\n\nGrafana Play alternative: do both at [https://play.grafana.org/](https://play.grafana.org/), where breaking something has no consequences at all."
+    },
+    {
+      "type": "markdown",
+      "content": "Try it yourself first. Then select the heading to compare."
+    },
+    {
+      "type": "collapsible",
+      "title": "A good result",
+      "collapsed": true,
+      "blocks": [
+        {
+          "type": "markdown",
+          "content": "You can tell the two empty states apart on sight, and you know which question to ask first the next time a panel is blank. Nothing was changed permanently, because neither a time range nor a filter is saved."
+        }
+      ]
+    }
+  ]
+}
