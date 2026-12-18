@@ -106,15 +106,56 @@ class ReportTest(unittest.TestCase):
             (root / "a-guide" / "manifest.json").write_text(json.dumps(GOOD))
             (root / "no-manifest").mkdir()
             (root / "no-manifest" / "content.json").write_text("{}")
+            # shared/ is outside the guide scope of the missing-manifest check.
+            (root / "shared" / "snippets" / "s").mkdir(parents=True)
+            (root / "shared" / "snippets" / "s" / "content.json").write_text("{}")
             out = subprocess.run([sys.executable, str(SCRIPT)], cwd=root,
                                  capture_output=True, text=True)
         self.assertEqual(out.returncode, 0, out.stderr)
         self.assertIn("- No manifest: 1 guides", out.stdout)
         self.assertIn("- `no-manifest`", out.stdout)
+        self.assertNotIn("snippets", out.stdout)
+
+    def test_match_nested_past_the_recursion_limit_fails_only_that_guide(self):
+        deep = "{\"urlPrefix\": \"/x\"}"
+        for _ in range(2000):
+            deep = "{\"and\": [" + deep + "]}"
+        result = run({"a-guide": GOOD, "deep": '{"targeting": {"match": ' + deep + '}}'})
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("::error file=deep/manifest.json::invalid manifest", result.stdout)
+        self.assertIn("- Passed: 1", result.stdout)
 
     def test_node_modules_manifests_are_ignored(self):
         result = run({"a-guide": GOOD, "node_modules": BROAD})
         self.assertEqual(result.returncode, 0, result.stdout)
+
+
+
+LINT = Path(__file__).resolve().parents[2] / "scripts" / "lint-targeting.py"
+
+
+class StandaloneLintTest(unittest.TestCase):
+    """The standalone lint keeps stopping on a manifest it cannot read as an object."""
+
+    def standalone(self, files, *extra):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name, content in files.items():
+                (root / name).mkdir()
+                (root / name / "manifest.json").write_text(content)
+            return subprocess.run([sys.executable, str(LINT), *extra], cwd=root,
+                                  capture_output=True, text=True)
+
+    def test_non_object_manifest_stops_the_lint(self):
+        good = json.dumps(GOOD)
+        for extra in ((), ("--report",)):
+            result = self.standalone({"a": good, "b": "[1]"}, *extra)
+            self.assertNotEqual(result.returncode, 0, extra)
+
+    def test_malformed_json_is_still_skipped_with_a_message(self):
+        result = self.standalone({"a": json.dumps(GOOD), "b": "{x"})
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertIn("b/manifest.json", result.stderr)
 
 
 if __name__ == "__main__":

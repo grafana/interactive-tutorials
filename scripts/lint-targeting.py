@@ -159,8 +159,11 @@ def inventory(root):
         package = str(path.parent.relative_to(root))
         try:
             data = json.loads(path.read_text())
-        except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        except json.JSONDecodeError as exc:
             invalid.append((package, f"invalid JSON -- {exc}"))
+            continue
+        except (OSError, ValueError, RecursionError) as exc:
+            invalid.append((package, f"unreadable -- {type(exc).__name__}: {exc}"))
             continue
         if not isinstance(data, dict):
             invalid.append((package, "manifest root is not an object"))
@@ -180,6 +183,10 @@ def inventory(root):
 def load_manifests(root):
     targeted, _, invalid = inventory(root)
     for package, reason in invalid:
+        # Only malformed JSON was ever skipped here; any other unreadable or
+        # misshapen manifest has always stopped the lint, so it still does.
+        if not reason.startswith("invalid JSON"):
+            raise SystemExit(f"{package}/manifest.json: {reason}")
         print(f"  {package}/manifest.json: {reason}", file=sys.stderr)
     return targeted
 

@@ -16,6 +16,8 @@ import importlib.util
 import sys
 from pathlib import Path
 
+# Same scope as the "guides missing manifest.json" step in validate-json.yml.
+GUIDE_EXCLUDED = {"node_modules", "shared", "pathfinder-app", ".git"}
 LINT_PATH = Path(__file__).resolve().parents[2] / "scripts" / "lint-targeting.py"
 
 
@@ -36,7 +38,7 @@ def collect(root, lint_module):
     """Return (results, skipped, invalid, unmanifested) for every guide under root.
 
     results maps package -> list of finding strings (empty list means passed).
-    unmanifested lists directories holding content.json but no manifest.json;
+    unmanifested lists guide directories holding content.json but no manifest.json;
     the existing missing-manifest check owns failing on those.
     """
     targeted, skipped, invalid = lint_module.inventory(root)
@@ -44,13 +46,14 @@ def collect(root, lint_module):
     for package, match in targeted.items():
         try:
             results[package] = [f for _, f in lint_module.lint(package, match)]
-        except (TypeError, AttributeError) as exc:
+        except (TypeError, AttributeError, RecursionError) as exc:
             # A malformed match (e.g. `and` that is not a list) must not hide other guides.
             invalid.append((package, f"cannot lint match: {exc}"))
     unmanifested = sorted(
         str(path.parent.relative_to(root))
         for path in root.glob("**/content.json")
-        if "node_modules" not in path.parts and not (path.parent / "manifest.json").exists()
+        if not set(path.relative_to(root).parts) & GUIDE_EXCLUDED
+        and not (path.parent / "manifest.json").exists()
     )
     return results, skipped, sorted(invalid), unmanifested
 
