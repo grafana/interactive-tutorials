@@ -168,11 +168,11 @@ def inventory(root):
         if not isinstance(data, dict):
             invalid.append((package, "manifest root is not an object"))
             continue
-        targeting = data.get("targeting")
-        if targeting is not None and not isinstance(targeting, dict):
+        targeting = data.get("targeting") or {}
+        if not isinstance(targeting, dict):
             invalid.append((package, "targeting is not an object"))
             continue
-        match = (targeting or {}).get("match")
+        match = targeting.get("match")
         if match:
             targeted[package] = match
         else:
@@ -183,8 +183,8 @@ def inventory(root):
 def load_manifests(root):
     targeted, _, invalid = inventory(root)
     for package, reason in invalid:
-        # Only malformed JSON was ever skipped here; any other unreadable or
-        # misshapen manifest has always stopped the lint, so it still does.
+        # Malformed JSON has always been skipped with a message; any other
+        # unreadable or misshapen manifest has always stopped the lint.
         if not reason.startswith("invalid JSON"):
             raise SystemExit(f"{package}/manifest.json: {reason}")
         print(f"  {package}/manifest.json: {reason}", file=sys.stderr)

@@ -152,6 +152,14 @@ class StandaloneLintTest(unittest.TestCase):
             result = self.standalone({"a": good, "b": "[1]"}, *extra)
             self.assertNotEqual(result.returncode, 0, extra)
 
+    def test_falsey_targeting_is_still_skipped_not_fatal(self):
+        files = {"a": json.dumps(GOOD)}
+        for i, value in enumerate(("[]", "false", "0", '""', "null")):
+            files[f"f{i}"] = '{"targeting": ' + value + "}"
+        for extra in ((), ("--report",)):
+            result = self.standalone(files, *extra)
+            self.assertEqual(result.returncode, 0, (extra, result.stderr))
+
     def test_malformed_json_is_still_skipped_with_a_message(self):
         result = self.standalone({"a": json.dumps(GOOD), "b": "{x"})
         self.assertEqual(result.returncode, 0, result.stdout)
