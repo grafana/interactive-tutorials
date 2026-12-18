@@ -380,3 +380,25 @@ jobs:
           repository.json
           graph.json
         retention-days: 30
+
+  lint-targeting:
+    name: Lint Recommendation Targeting
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    # A separate job on a clean checkout: the glob in scripts/lint-targeting.py
+    # would otherwise also lint the pathfinder-app guides that validate-packages
+    # checks out beside this repository's own.
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      with:
+        persist-credentials: false
+        submodules: false
+
+    - name: Test targeting lint report
+      run: python3 -m unittest discover -s .github/scripts -p test_lint_targeting_report.py
+
+    - name: Lint targeting for all guides
+      run: python3 .github/scripts/lint_targeting_report.py --summary "$GITHUB_STEP_SUMMARY"
