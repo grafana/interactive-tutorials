@@ -5,20 +5,14 @@ globs:
 ---
 # Selector Library Quick Reference
 
-> **Full documentation**: See [docs/selectors-and-testids.md](../docs/selectors-and-testids.md)
+> **Full documentation**: See [Selector strategy](https://github.com/grafana/grafana-pathfinder-app/blob/main/docs/developer/interactive-examples/selectors-reference.md)
 
-## Selector Priority
-
-1. `data-testid` attributes (most stable)
-2. Semantic attributes: `href`, `aria-*`, `id`, `role`
-3. `:contains()` text matching (reliable for buttons/labels)
-4. `:has()` structural matching (match by descendants)
-5. **Avoid**: Auto-generated CSS classes like `.css-8mjxyo`
+Use the [canonical selector strategy](https://github.com/grafana/grafana-pathfinder-app/blob/main/docs/developer/interactive-examples/selectors-reference.md#selector-strategy) and check the [local examples](../docs/selectors-and-testids.md).
 
 ## Navigation Selectors
 
 ```
-Home:        a[data-testid='data-testid Nav menu item'][href='/']
+Home:        Check the current link. The root href did not match in Grafana 13.3.1.
 Dashboards:  a[data-testid='data-testid Nav menu item'][href='/dashboards']
 Explore:     a[data-testid='data-testid Nav menu item'][href='/explore']
 Alerting:    a[data-testid='data-testid Nav menu item'][href='/alerting']
@@ -26,19 +20,14 @@ Connections: a[data-testid='data-testid Nav menu item'][href='/connections']
 Admin:       a[data-testid='data-testid Nav menu item'][href='/admin']
 ```
 
-## Button by Text (Preferred)
+## Button targets
 
-Use `action: "button"` instead of CSS selectors:
-```json
-{ "action": "button", "reftarget": "Save & test" }
-{ "action": "button", "reftarget": "Add new data source" }
-{ "action": "button", "reftarget": "New" }
-```
+See [button targeting](https://github.com/grafana/grafana-pathfinder-app/blob/main/docs/developer/interactive-examples/interactive-types.md#button). Check for duplicate labels and changes across locales.
 
 ## Form Elements
 
 ```
-Data source name:  input[id='basic-settings-name']
+Data source name:  Inspect the current field. The old name ID had no match on 13.3.3.
 Connection URL:    input[id='connection-url']
 Query editor:      textarea.inputarea.monaco-mouse-cursor-text
 ```
@@ -64,35 +53,15 @@ Query editor:      textarea.inputarea.monaco-mouse-cursor-text
 
 ```
 Metrics drilldown app: a[data-testid='data-testid Nav menu item'][href='/a/grafana-metricsdrilldown-app/drilldown']
-Select metric action:  button[data-testid="select-action_<metric_name>"]
-Related metrics tab:   button[data-testid="data-testid Tab Related metrics"]
-Related logs tab:      button[data-testid="data-testid Tab Related logs"]
+Select metric action:  button[data-testid="select-action-<metric_name>"]
+Related metrics tab:   button[data-testid="metric-action-tab-related"]
+Related logs tab:      button[data-testid="metric-action-tab-logs"]
 ```
 
 ## Hover-Dependent UI
 
-**Show mode**: highlights element without triggering hover events.
-**Do mode**: dispatches mouseenter/mouseover/mousemove, triggers CSS `:hover` states. Maintains hover for 2 seconds.
+See [hover actions](https://github.com/grafana/grafana-pathfinder-app/blob/main/docs/developer/interactive-examples/selectors-reference.md#hover-dependent-selectors).
 
-Use multistep or guided:
-```json
-{
-  "type": "multistep",
-  "steps": [
-    { "action": "hover", "reftarget": "tr[data-row-id='123']" },
-    { "action": "button", "reftarget": "Edit" }
-  ]
-}
-```
+## Lazy targets
 
-## Lazy-Rendered Containers
-
-Virtualized tables, paginated lists, and dashboard rows below the fold do not render off-screen elements. Set `lazyRender: true` on the `interactive` block or `guided` step (and a verified `scrollContainer` — default `.scrollbar-view`) to scroll the target into view first. Choose `guided` only when the learner's own action must be observed. See [docs/guided-interactions.md — Lazy targets](../docs/guided-interactions.md#lazy-targets).
-
-## Performance Tips
-
-- Engine tries native `querySelector()` first, falls back to JS parsing
-- Use specific base selectors to narrow scope
-- Prefer `data-testid` for speed and stability
-- Test in target browsers when using `:has()` on older Firefox
-- For virtualized targets, set `lazyRender: true` so the engine scrolls them into view
+Follow [lazy discovery guidance](https://github.com/grafana/grafana-pathfinder-app/blob/main/docs/developer/interactive-examples/guided-interactions.md#lazy-targets) and verify the scrolling container in the target layout.

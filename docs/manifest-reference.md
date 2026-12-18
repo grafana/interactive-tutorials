@@ -68,7 +68,7 @@ The Pathfinder schema requires only `id` and `type`; `description` and `author` 
 | `startingLocation` | `string` | Recommended | `"/"` | URL path where the guide should be launched. |
 | `targeting` | `object` | No | — | Contextual recommendation rules. See [targeting](#targeting). |
 | `testEnvironment` | `object` | No | `{ "tier": "cloud" }` | Where to test this guide. See [testEnvironment](#testenvironment). |
-| `prerequisites` | `Prerequisite[]` | No | `[]` | Requirements learners must already satisfy before starting the guide or path. See [prerequisites](#prerequisites). |
+| `prerequisites` | `Prerequisite[]` | No | `[]` | Requirements learners must already satisfy before starting the guide or path. See [prerequisites](https://github.com/grafana/grafana-pathfinder-app/blob/main/docs/developer/package-authoring.md#prerequisites). |
 | `depends` | `DependencyList` | No | `[]` | Hard package dependencies. See [dependency syntax](#dependency-syntax). |
 | `recommends` | `DependencyList` | No | `[]` | Soft prerequisites (recommended, not blocking). |
 | `suggests` | `DependencyList` | No | `[]` | Loosely related package IDs. |
@@ -269,11 +269,11 @@ Rules are evaluated most-specific-first:
 
 **What counts.** Every block counts once, except containers (`section`, `assistant`, `collapsible`), which contribute their contents and nothing of their own. `multistep` and `guided` each count as one; their inner steps are outside the denominator. `conditional` counts as one and neither branch is descended into. `snippet-ref` counts as one, and its resolved contents inherit that single position — the stamped number is the pre-inlining count. A `path` rolls up as its own cover page followed by its milestones in declared order.
 
-**Reaching 100%.** Completion is `n / blockCount` with no special case, so a guide reaches 100% only when `finalCompletablePosition === blockCount`. Anything less means the guide needs a "Mark as complete" affordance at its foot; that field is the signal for it. Most packages in this repo are currently in that state.
+**Reaching 100%.** In a linear guide, the final completable block can earn 100% even when prose follows it. See [how the reader calculates progress](https://github.com/grafana/grafana-pathfinder-app/blob/main/docs/developer/interactive-examples/completion.md#guide-percentage-and-the-final-block).
 
 **Where it comes from.** Both CI workflows run `build-stats` over the package tree immediately before `build-repository` — `.github/workflows/deploy.yml` stamps the staged `packages/` tree that ships to the CDN, and `.github/workflows/validate-json.yml` stamps a throwaway copy at PR time as a fail-fast gate. Neither commits the result: like `repository.json`, `graph.json`, and the snippet and course indexes, `stats` is a build artifact, and the committed `manifest.json` files in this repo stay free of it.
 
-The ordering of the two commands matters. `build-stats` writes the manifests and `build-repository` denormalizes them into `repository.json`. As of this writing `build-repository` does not forward the `stats` key, so `repository.json` carries no stats either way; the ordering becomes load-bearing once [grafana-pathfinder-app#1662](https://github.com/grafana/grafana-pathfinder-app/pull/1662) lands and unknown manifest keys start flowing through.
+Run `build-stats` first so `build-repository` can include the updated `stats` in `repository.json`. See [build-stats](https://github.com/grafana/grafana-pathfinder-app/blob/main/docs/developer/CLI_TOOLS.md#build-stats-command).
 
 **`build-stats` is deliberately stricter than its siblings.** A milestone missing from the scanned tree, a duplicated milestone, a milestone reachable through two parents, or a manifest that fails schema validation each abort the whole run and leave the tree completely unstamped rather than half-stamped. `build-graph` warns in the same situations and `build-repository` degrades a bad manifest to a warning. The practical consequence for CI: if an `--exclude`d subtree contains a package that a path lists as a milestone, `build-stats` fails where `build-repository` would have quietly omitted the entry. Before adding an `--exclude` to either workflow, check that the excluded tree holds no milestone any path references.
 

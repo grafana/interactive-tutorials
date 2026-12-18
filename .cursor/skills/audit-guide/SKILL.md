@@ -275,7 +275,7 @@ You are the **Semantic Audit** phase of the audit-guide skill. Read the followin
 2. [.cursor/authoring-guide.mdc](../../../.cursor/authoring-guide.mdc) — best practices and code smells
 3. [.cursor/best-practices.mdc](../../../.cursor/best-practices.mdc) — decision trees, canonical code smells (§6), quality checklist (§7)
 4. [../../../AGENTS.md](../../../AGENTS.md) — canonical 21 critical rules (cited by number in findings)
-5. [.cursor/docs/requirements-reference.md](../../../docs/requirements-reference.md) — for chain validation
+5. [Requirements reference](https://github.com/grafana/grafana-pathfinder-app/blob/main/docs/developer/interactive-examples/requirements-reference.md) — for chain validation
 6. [./severity-rubric.md](./severity-rubric.md) — how to classify findings
 7. {guide_dir}/assets/audit-input.json — the flattened block tree
 
