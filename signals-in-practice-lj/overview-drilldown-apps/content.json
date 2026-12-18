@@ -1,0 +1,149 @@
+{
+  "schemaVersion": "1.1.0",
+  "id": "signals-in-practice-overview-drilldown-apps",
+  "title": "The Drilldown apps",
+  "blocks": [
+    {
+      "type": "markdown",
+      "content": "The Drilldown apps let you see what is in your data without writing a query. There is one app for each signal, and each reads one kind of data source. You browse what is there, filter it, and click into whatever stands out. When you want more control, every app hands off to Explore. You'll find all four apps under **Drilldown** in the left-side menu, and each one has an interactive guide you can run in your own stack as you reach it."
+    },
+    {
+      "type": "markdown",
+      "content": "### Metrics Drilldown\n\nGrafana Metrics Drilldown is a queryless experience for browsing Prometheus-compatible metrics. You find related metrics in a few clicks, with no PromQL (Prometheus Query Language) to write, and you narrow what you are looking at with label filters, keyword search, and the time picker."
+    },
+    {
+      "type": "markdown",
+      "content": "Try it out: [The value of Metrics Drilldown](https://interactive-learning.grafana.net/packages/drilldown-metrics-lj/business-value-drilldown-metrics/content.json)"
+    },
+    {
+      "type": "markdown",
+      "content": "The **Sort by** dropdown opens on **Default**, which means alphabetical with recently selected metrics first, so the list reorders as you work. The other options sort alphabetically in either direction, by how often a metric appears in dashboard panel queries, or by how often it appears in alerting rules."
+    },
+    {
+      "type": "markdown",
+      "content": "Selecting a metric opens up to four tabs:\n\n- **Breakdown** splits one number into one chart per label value, so a single error count becomes an error count per region, per cluster, or per customer tier.\n- **Related metrics** shows other metrics with similar names and common prefixes.\n- **Related logs** shows how many related log lines match your metric.\n- **Query results** appears only when the Prometheus query results component is available in your Grafana instance."
+    },
+    {
+      "type": "callout",
+      "title": "Keep in mind",
+      "content": "One filtering rule surprises people, so keep it in mind: multiple selections inside one filter apply OR logic, and selections between filters apply AND logic. This rule applies to the sidebar filters: **prefix**, **suffix**, and **category**."
+    },
+    {
+      "type": "markdown",
+      "content": "### Logs Drilldown\n\nLogs Drilldown lets you explore your logs without writing a query, whatever your level of experience. It opens on the **Overview page**, which shows every service in your selected Loki instance, ordered by log volume, with time series and log visualizations for each."
+    },
+    {
+      "type": "markdown",
+      "content": "Try it out: [The value of Logs Drilldown](https://interactive-learning.grafana.net/packages/drilldown-logs-lj/business-value-log-metrics/content.json)"
+    },
+    {
+      "type": "markdown",
+      "content": "Inside a service, the tabs carry the exploration, and each works the same way: browse what was detected, find something interesting, and select it.\n\n- **Labels** shows the labels Loki has indexed for this service. These are the coarse dimensions: the cluster, the namespace, the environment.\n- **Fields** shows values pulled out of the log lines themselves, and it has a control the Labels tab does not. **Extract fields from logs** applies logfmt and JSON (JavaScript Object Notation) parsers to your queries, so fields detected in the log lines appear alongside indexed labels and structured metadata.\n- **Patterns** groups log lines that share a shape, so a million near-identical lines collapse into a handful of templates. **Include** targets one pattern and **Exclude** hides it."
+    },
+    {
+      "type": "markdown",
+      "content": "A single log line's detail is grouped three ways, and for Loki the groups are **Indexed labels**, **Structured metadata**, and **Parsed fields**. That grouping shows you the difference between a label and a field."
+    },
+    {
+      "type": "markdown",
+      "content": "### Traces Drilldown\n\nTraces Drilldown shows you your Tempo traces as three things: how often requests happen (rate), how often they fail (errors), and how long they take (duration). Together those are called the RED metrics, and Tempo generates them from your traces. The first view gives you a **Rate** graph, an **Errors** graph, and a **Duration** heat map. From there you can pick a metric, filter, and drill in, in any order and as many times as you need."
+    },
+    {
+      "type": "markdown",
+      "content": "Try it out: [The value of Traces Drilldown](https://interactive-learning.grafana.net/packages/drilldown-traces-lj/business-value-drilldown-traces/content.json)"
+    },
+    {
+      "type": "markdown",
+      "content": "Traces Drilldown opens on **Root spans**, one span per trace, which gives you accurate service-level insight. Switching between **Root spans** and **All spans** changes what the word \"errors\" means:\n\n- **Root spans** show traces whose root span has an error status.\n- **All spans** show traces that contain errors anywhere in the call chain."
+    },
+    {
+      "type": "markdown",
+      "content": "A failure deep in a call chain can be invisible on the default. The tabs also change with the metric you picked:\n\n- **Breakdown** and **Comparison** are always present.\n- **Duration** adds **Root cause latency** and **Slow traces**.\n- **Errors** adds **Root cause errors**, **Exceptions**, and **Errored traces**.\n- **Rate** adds **Service structure** and **Traces**."
+    },
+    {
+      "type": "markdown",
+      "content": "The **Breakdown** tab is the same idea as in Metrics Drilldown. It splits the selected metric by the values of a chosen resource or span attribute, and the **Attributes** control switches between **Favorites**, **All**, **Resource**, and **Span**."
+    },
+    {
+      "type": "markdown",
+      "content": "### Profiles Drilldown\n\nProfiles Drilldown opens on **All services**, the default view the first time you go in, and the **Profile type** dropdown changes which measurement you are looking at. The Exploration tabs are **All services**, **Profile types**, **Labels**, **Flame graph**, **Diff flame graph**, and **Favorites**. Which profile types you see depends on your own systems, because the available profile types follow from how you have instrumented your app to generate profiling data."
+    },
+    {
+      "type": "markdown",
+      "content": "Try it out: [The value of Profiles Drilldown](https://interactive-learning.grafana.net/packages/drilldown-profiles-lj/business-value-drilldown-profiles/content.json)"
+    },
+    {
+      "type": "markdown",
+      "content": "A flame graph reads top to bottom: the top bar is the whole program, and each bar below it is a function called by the one above. The width of a bar is the share of the measurement spent inside that function and everything it called. The comparison view normalizes before it subtracts, which is easy to misread. It compares the percentage of total time spent in each function, which makes the resulting flame graph a comparison of shares. So a function can grow as a share while shrinking in absolute terms. Absolute values also move with your time picker, because they grow as the time range gets bigger, while the relative values stay meaningful."
+    },
+    {
+      "type": "markdown",
+      "content": "### Knowledge check (True/False)\n\nSelect one answer, then select **Check Answer**. A wrong answer tells you why, and you can try again."
+    },
+    {
+      "type": "quiz",
+      "id": "check-drilldown-apps",
+      "question": "In Traces Drilldown, the default **Root spans** view and the **All spans** view define an error the same way.",
+      "shuffle": false,
+      "choices": [
+        {
+          "id": "true",
+          "text": "True",
+          "hint": "Root spans shows traces whose root span has an error status, and all spans shows traces that contain errors anywhere in the call chain, so a failure deep in a chain can be absent from the default view."
+        },
+        {
+          "id": "false",
+          "text": "False",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "type": "markdown",
+      "content": "### Exercise 4: one app, one breakdown"
+    },
+    {
+      "type": "interactive",
+      "action": "highlight",
+      "reftarget": "a[data-testid='data-testid Nav menu item'][href='/drilldown']",
+      "requirements": [
+        "navmenu-open",
+        "exists-reftarget"
+      ],
+      "doIt": false,
+      "skippable": true,
+      "content": "Pick whichever Drilldown app matches the data source you confirmed in exercise 2 (confirm a target you can use later) and open it from the **Drilldown** menu."
+    },
+    {
+      "type": "interactive",
+      "action": "highlight",
+      "reftarget": "button[data-testid='data-testid TimePicker Open Button']",
+      "requirements": [
+        "exists-reftarget"
+      ],
+      "doIt": false,
+      "skippable": true,
+      "hint": "Open a Drilldown app first.",
+      "content": "Set a short time range, something like the last fifteen minutes or the last hour."
+    },
+    {
+      "type": "markdown",
+      "content": "Find something that looks interesting and select it to open the breakdown. Then answer three questions out loud: what is being measured, which dimension did the breakdown split it by, and which value stands out.\n\nGrafana Play alternative: run the same exploration at [https://play.grafana.org/](https://play.grafana.org/), where all four signals have sample data behind them."
+    },
+    {
+      "type": "markdown",
+      "content": "Try it yourself first. Then select the heading to compare."
+    },
+    {
+      "type": "collapsible",
+      "title": "A good result",
+      "collapsed": true,
+      "blocks": [
+        {
+          "type": "markdown",
+          "content": "You can answer all three questions, and you changed nothing. If your breakdown shows many near-identical charts, add one filter and look again. If a panel is empty, read the Troubleshooting section before you conclude the data is missing."
+        }
+      ]
+    }
+  ]
+}
