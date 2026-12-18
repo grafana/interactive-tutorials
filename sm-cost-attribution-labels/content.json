@@ -1,0 +1,219 @@
+{
+  "id": "sm-cost-attribution-labels",
+  "title": "Attribute Synthetic Monitoring costs to teams and services",
+  "blocks": [
+    {
+      "type": "markdown",
+      "content": "Group Synthetic Monitoring costs by team. **Check Suggestions** lists every check that is missing a cost attribution label, so you can label them one by one. Creating a key requires Cost attribution admin permission."
+    },
+    {
+      "type": "markdown",
+      "content": "Use an existing Synthetics attribution key, or create `team` if none is configured."
+    },
+    {
+      "type": "section",
+      "id": "open-the-starting-page",
+      "title": "Set up cost attribution",
+      "requirements": [],
+      "blocks": [
+        {
+          "type": "interactive",
+          "action": "navigate",
+          "reftarget": "/a/grafana-cmab-app/settings",
+          "content": "Open **Cost Management and Billing → Settings**.",
+          "tooltip": "Start with the keys your organization uses to divide its costs.",
+          "requirements": [],
+          "doIt": true,
+          "showMe": true,
+          "verify": "on-page:/a/grafana-cmab-app/settings"
+        },
+        {
+          "type": "conditional",
+          "id": "attribution-settings-open",
+          "conditions": [
+            "on-page:/a/grafana-cmab-app/settings"
+          ],
+          "whenTrue": [
+            {
+              "type": "conditional",
+              "id": "synthetics-key-slot-available",
+              "conditions": [
+                "exists-reftarget"
+              ],
+              "reftarget": "[data-testid='synthetics-attribution-configure']",
+              "whenTrue": [
+                {
+                  "type": "conditional",
+                  "id": "synthetics-key-configured",
+                  "conditions": [
+                    "exists-reftarget"
+                  ],
+                  "reftarget": "section:has([data-testid='synthetics-attribution-configure']) h4",
+                  "whenTrue": [
+                    {
+                      "type": "markdown",
+                      "content": "A Synthetics attribution key is already configured. Continue to label your check."
+                    }
+                  ],
+                  "whenFalse": [
+                    {
+                      "type": "interactive",
+                      "id": "configure-attribution-key",
+                      "action": "highlight",
+                      "reftarget": "[data-testid='synthetics-attribution-configure']",
+                      "content": "Create an attribution key: choose **Configure an attribution label**, enter `team` and select it from the list, then choose **Save Synthetics Label**.",
+                      "tooltip": "Opens the form where you name the key that groups Synthetics costs.",
+                      "requirements": [
+                        "exists-reftarget",
+                        "on-page:/a/grafana-cmab-app/settings",
+                        "has-permission:grafana-cmab-app.costattribution:write"
+                      ],
+                      "doIt": false,
+                      "showMe": true,
+                      "skippable": true
+                    }
+                  ]
+                }
+              ],
+              "whenFalse": [
+                {
+                  "type": "markdown",
+                  "content": "Synthetics attribution keys are already configured. Continue to label your check."
+                }
+              ]
+            }
+          ],
+          "whenFalse": []
+        }
+      ],
+      "autoCollapse": false
+    },
+    {
+      "type": "markdown",
+      "content": "The attribution key defines how Synthetics costs are grouped."
+    },
+    {
+      "type": "markdown",
+      "content": "Use **Check Suggestions** to find a check without a team or service value and label it."
+    },
+    {
+      "type": "section",
+      "id": "attribute-synthetic-monitoring-costs-to",
+      "title": "Label your check",
+      "requirements": [],
+      "blocks": [
+        {
+          "type": "interactive",
+          "action": "navigate",
+          "reftarget": "/a/grafana-synthetic-monitoring-app/reliability-inbox",
+          "content": "Open **Check Suggestions**.",
+          "tooltip": "Synthetic Monitoring reviews your checks and lists the ones that need attention.",
+          "requirements": [],
+          "doIt": true,
+          "showMe": true,
+          "verify": "on-page:/a/grafana-synthetic-monitoring-app/reliability-inbox"
+        },
+        {
+          "type": "conditional",
+          "id": "cost-attribution-finding-listed",
+          "conditions": [
+            "exists-reftarget"
+          ],
+          "reftarget": "button[aria-pressed]:contains('Cost attribution')",
+          "whenTrue": [
+            {
+              "type": "interactive",
+              "action": "highlight",
+              "reftarget": "button[aria-pressed]:contains('Cost attribution')",
+              "content": "Open **Cost attribution**.",
+              "tooltip": "The number shows how many checks are missing at least one cost attribution label.",
+              "requirements": [
+                "exists-reftarget",
+                "on-page:/a/grafana-synthetic-monitoring-app/reliability-inbox"
+              ],
+              "doIt": true,
+              "showMe": true
+            },
+            {
+              "type": "interactive",
+              "action": "highlight",
+              "reftarget": "a[aria-label^='Add labels to']:nth-match(1)",
+              "content": "Choose **Add labels** for the first check in the list.",
+              "tooltip": "Opens that check on its labels, ready for the missing values.",
+              "requirements": [
+                "exists-reftarget",
+                "on-page:/a/grafana-synthetic-monitoring-app/reliability-inbox"
+              ],
+              "doIt": true,
+              "showMe": true
+            }
+          ],
+          "whenFalse": [
+            {
+              "type": "markdown",
+              "content": "**Cost attribution** is not listed, so no check is missing a label, or the finding was dismissed. A new attribution key can take a moment to appear here. You can skip the remaining steps."
+            }
+          ]
+        },
+        {
+          "type": "conditional",
+          "id": "check-labels-open",
+          "conditions": [
+            "exists-reftarget"
+          ],
+          "reftarget": "[data-testid='checkEditor navigation labels'][aria-selected='true']",
+          "whenTrue": [
+            {
+              "type": "conditional",
+              "id": "attribution-fields-available",
+              "conditions": [
+                "exists-reftarget"
+              ],
+              "reftarget": "[data-testid='costAttribution fields']",
+              "whenTrue": [],
+              "whenFalse": [
+                {
+                  "type": "markdown",
+                  "content": "Attribution fields may take a moment to appear. Reopen the check; if they are still missing, ask your administrator about the setup."
+                }
+              ]
+            }
+          ],
+          "whenFalse": []
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "[data-testid='costAttribution fields']",
+          "content": "Under **Cost attribution labels**, enter the team or service responsible for this check, for example `platform`. Keep any existing correct values.",
+          "tooltip": "Fill only missing or incorrect values and preserve labels that already describe ownership.",
+          "requirements": [
+            "exists-reftarget",
+            "on-page:/a/grafana-synthetic-monitoring-app/checks"
+          ],
+          "doIt": false,
+          "showMe": true,
+          "skippable": true
+        },
+        {
+          "type": "interactive",
+          "action": "button",
+          "reftarget": "[data-testid='checkEditor form submit']",
+          "content": "Save the check. Skip this step if you kept its existing values.",
+          "tooltip": "Confirm the saved check carries the intended cost dimensions and values.",
+          "requirements": [
+            "exists-reftarget",
+            "on-page:/a/grafana-synthetic-monitoring-app/checks"
+          ],
+          "doIt": true,
+          "showMe": true,
+          "skippable": true
+        }
+      ]
+    },
+    {
+      "type": "markdown",
+      "content": "The check leaves the **Cost attribution** list once every label has a value. Return to **Check Suggestions** to label the next one. New usage is attributed using that value; historical usage is not backfilled."
+    }
+  ]
+}

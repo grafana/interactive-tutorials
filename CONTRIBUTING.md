@@ -64,4 +64,5 @@ Do not duplicate these in your PR. Read them before you edit a guide:
 
 - [AGENTS.md](AGENTS.md#critical-rules): the critical rules. All are blocking.
 - [.cursor/authoring-guide.mdc](.cursor/authoring-guide.mdc): how to author and edit guides.
-- [docs/](docs/): block, action, requirement, and selector references.
+- [Authoring references](https://github.com/grafana/grafana-pathfinder-app/blob/main/docs/developer/interactive-examples/authoring-interactive-journeys.md) for the guide format, actions, requirements and selectors.
+- [Local selector examples](docs/selectors-and-testids.md) and [package policy](docs/manifest-reference.md).

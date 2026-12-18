@@ -220,7 +220,7 @@ You are the **Structural Audit** phase of the audit-guide skill. Read the follow
 - Critical rule 18 (`schemaVersion` is optional but if set must be `"1.1.0"`)
 - Critical rule 19 (`popout` requires `targetvalue` of exactly `"sidebar"` or `"floating"`)
 - Critical rule 20 (`navigate` actions chaining to another guide should use `openGuide` not `?doc=`)
-- Critical rule 21 (virtualised targets need `guided` + `lazyRender: true`) — heuristic: any step targeting a selector containing `[data-cy='wb-list-item']`, `tr[data-row-id`, table-row selectors, or `:contains(` text-match patterns in a list context is a candidate. Flag plain `interactive` blocks with such targets.
+- Critical rule 21 (unmounted targets need `lazyRender: true` plus a verified `scrollContainer`, on an `interactive` block or a `guided` step) — heuristic: any step targeting a selector containing `[data-cy='wb-list-item']`, `tr[data-row-id`, table-row selectors, or `:contains(` text-match patterns in a list context is a candidate. Flag such targets that lack `lazyRender`; do not flag a block type.
 
 **Output: a structured markdown report at `{guide_dir}/assets/structural-report.md`** with the standard frontmatter disclaimer and these sections:
 
@@ -275,7 +275,7 @@ You are the **Semantic Audit** phase of the audit-guide skill. Read the followin
 2. [.cursor/authoring-guide.mdc](../../../.cursor/authoring-guide.mdc) — best practices and code smells
 3. [.cursor/best-practices.mdc](../../../.cursor/best-practices.mdc) — decision trees, canonical code smells (§6), quality checklist (§7)
 4. [../../../AGENTS.md](../../../AGENTS.md) — canonical 21 critical rules (cited by number in findings)
-5. [.cursor/docs/requirements-reference.md](../../../docs/requirements-reference.md) — for chain validation
+5. [Requirements reference](https://github.com/grafana/grafana-pathfinder-app/blob/main/docs/developer/interactive-examples/requirements-reference.md) — for chain validation
 6. [./severity-rubric.md](./severity-rubric.md) — how to classify findings
 7. {guide_dir}/assets/audit-input.json — the flattened block tree
 

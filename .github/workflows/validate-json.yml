@@ -117,7 +117,7 @@ jobs:
         persist-credentials: false
 
     - name: Setup Node.js
-      uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
       with:
         # Track pathfinder-app's engines.node so `npm ci` runs on a compatible version.
         node-version-file: pathfinder-app/package.json
@@ -343,6 +343,27 @@ jobs:
         node pathfinder-app/dist/cli/cli/index.js build-repository . --exclude pathfinder-app --exclude shared -o repository.json
         echo ""
         echo "📦 repository.json generated successfully"
+
+    - name: Test spotlight aggregation
+      run: python3 -m unittest discover -s .github/scripts -p test_build_spotlights.py
+
+    - name: Checkout trusted spotlight validator
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      with:
+        ref: main
+        path: .spotlight-trusted
+        sparse-checkout: .github/scripts
+        persist-credentials: false
+
+    - name: Validate team spotlights with main
+      run: |
+        validator=.spotlight-trusted/.github/scripts/build_spotlights.py
+        if [[ -f "$validator" ]]; then
+          python3 "$validator" spotlight repository.json spotlights.json
+        elif compgen -G 'spotlight/*.json' >/dev/null; then
+          echo "::error::Publish the trusted validator on main before adding team files"
+          exit 1
+        fi
 
     - name: Build dependency graph
       continue-on-error: true

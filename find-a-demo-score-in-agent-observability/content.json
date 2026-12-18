@@ -1,0 +1,148 @@
+{
+  "schemaVersion": "1.1.0",
+  "id": "find-a-demo-score-in-agent-observability",
+  "title": "Find a score on a demo conversation",
+  "blocks": [
+    {
+      "type": "markdown",
+      "content": "The Agent Observability demo data comes with one evaluation that has already scored the demo agents' answers. One of those answers failed. This guide opens the conversation that holds it and reads the score on the answer, so you see what a score looks like before you build anything."
+    },
+    {
+      "type": "markdown",
+      "content": "Find the demo conversation that has a failed score."
+    },
+    {
+      "type": "section",
+      "id": "find-the-scored-conversation",
+      "title": "Find the scored conversation",
+      "autoCollapse": true,
+      "blocks": [
+        {
+          "type": "interactive",
+          "action": "navigate",
+          "reftarget": "/a/grafana-agento11y-app/conversations?from=now-29d&to=now",
+          "content": "Go to **Observability** > **Agent** > **Conversations**.\n\nThis link sets the time range to the last 29 days, which covers a demo seeded in the last month.",
+          "verify": "on-page:/a/grafana-agento11y-app/conversations",
+          "requirements": [
+            "plugin-enabled:grafana-agento11y-app"
+          ]
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "button[aria-label='Sort by Evals']",
+          "content": "Find the **Evals** column, the last column of the list.\n\nOn a narrow window, scroll the list to the right to see it. Most demo conversations read **100%**.",
+          "doIt": false,
+          "skippable": true,
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/conversations",
+            "exists-reftarget"
+          ],
+          "authorNote": "Live probe 2026-12-07: the column header is a sort button with aria-label 'Sort by Evals'; the th and span carry hashed classes only."
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "tr[aria-label='select conversation sigil.demo.conv.lazy-coding']",
+          "content": "Find the row **API Rate Limiter**.\n\nIts **Evals** cell reads **50%** and **1p · 1f**, which is one answer that passed and one that failed.",
+          "doIt": false,
+          "skippable": true,
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/conversations",
+            "exists-reftarget"
+          ],
+          "authorNote": "Live probe 2026-12-07: each list row is a tr with role=button and aria-label 'select conversation <conversation id>'."
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "a[href*='sigil.demo.conv.lazy-coding']",
+          "content": "Click **API Rate Limiter** in that row.\n\nThe conversation opens.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/conversations",
+            "exists-reftarget"
+          ],
+          "authorNote": "Live probe 2026-12-07: the title cell is a link to the conversation's explore page; a JS click navigates. Replaced a navigate step at Chris's word ('Go there' teaches nothing)."
+        }
+      ]
+    },
+    {
+      "type": "markdown",
+      "content": "You found the one demo conversation with a failed score."
+    },
+    {
+      "type": "markdown",
+      "content": "Read the score on the answer that failed."
+    },
+    {
+      "type": "section",
+      "id": "read-the-score",
+      "title": "Read the score",
+      "autoCollapse": true,
+      "blocks": [
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "div[aria-label^='Evaluations:']",
+          "content": "Read **Evaluations** in the conversation header.\n\nIt shows one pass and one fail for the whole conversation.",
+          "doIt": false,
+          "skippable": true,
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/conversations/sigil.demo.conv.lazy-coding",
+            "exists-reftarget"
+          ],
+          "authorNote": "Live probe 2026-12-07: the header summary is a div with aria-label 'Evaluations: 1 passed, 1 failed, 0 neutral'. The prefix match keeps the step working if the counts are shown differently."
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "section:has(button[aria-label='Failed evaluation: response_quality false'])",
+          "content": "Find **Step 1** in the **Conversation thread**.\n\nThe user asks for a rate limiter design with code, and the agent, **sigil.demo.code-reviewer**, answers in two words, *Use Redis.*\n\nUnder that answer, **Evaluations** reads **response quality: false**. That line is the score. It belongs to the answer above it, not to the conversation as a whole.",
+          "doIt": false,
+          "skippable": true,
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/conversations/sigil.demo.conv.lazy-coding",
+            "exists-reftarget"
+          ],
+          "authorNote": "Live probe 2026-12-07: the score line under a message is a button with aria-label 'Failed evaluation: <evaluator> <result>' or 'Passing evaluation: ...'; guide 28 uses the same prefix for its chip. The target is the step card (section) that holds the chip, not the chip: Pathfinder scrolls a highlight target to the top of its scroll pane, and Chris saw the one-line chip land under the sticky header with the outline off target. The card stays visible after that scroll."
+        },
+        {
+          "type": "markdown",
+          "content": "Read **Step 2**.\n\nThe user asks for more detail, the agent answers with a design, and the score under that answer reads **response quality: true**. The same test gave the two answers different results."
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "button[aria-label^='Open generation detail: Step 1']",
+          "content": "Click the **Step 1** header in the thread.\n\nThe generation's detail view opens, the same view that **Open step** beside the message opens.",
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/conversations/sigil.demo.conv.lazy-coding",
+            "exists-reftarget"
+          ],
+          "authorNote": "Live probe 2026-12-07: the step header is a button with aria-label 'Open generation detail: Step 1 · <agent> · <model>'; a JS click adds node=gen::sigil.demo.gen.017 to the URL and the detail view shows the evaluator name."
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "button:contains('sigil.demo.response_quality')",
+          "content": "Read the **Evaluations** section of the detail view.\n\nIt names the test, **sigil.demo.response_quality**, and its result, **response_quality: false**. **Output** shows the two-word answer the score was given for.",
+          "doIt": false,
+          "skippable": true,
+          "requirements": [
+            "on-page:/a/grafana-agento11y-app/conversations/sigil.demo.conv.lazy-coding",
+            "exists-reftarget"
+          ],
+          "authorNote": "Live probe 2026-12-07: in the detail view the evaluator name sits in a button; the thread's chips read 'response quality' with a space, so this text matches only the detail view."
+        }
+      ]
+    },
+    {
+      "type": "markdown",
+      "content": "You read a score on one answer and saw where it sits, under the answer in the thread and in the generation's detail view."
+    },
+    {
+      "type": "markdown",
+      "content": "No **Evals** value on **API Rate Limiter**, or no demo rows at all? Check these in order:\n\n1. The time range covers the moment the demo was seeded. Widen it and click **Refresh**.\n2. The demo data is on this stack. Demo conversations carry a **Demo** badge; if none does, complete the Seed the demo data guide first.\n\nFor the reference on scores, refer to [Evaluation](https://grafana.com/docs/grafana-cloud/observe-and-act/agent-observability/evaluate-and-improve/evaluation/)."
+    }
+  ]
+}
