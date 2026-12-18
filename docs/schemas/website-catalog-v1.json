@@ -1,0 +1,194 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Website guide catalog metadata",
+  "description": "Validates the catalog mapping inside a guide-local website.yaml.",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "visibility": {
+          "const": "internal"
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "visibility"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "visibility": {
+          "const": "public"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "title": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "summary": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "topic": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "author": {
+          "enum": [
+            "grafana",
+            "community"
+          ]
+        },
+        "products": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "level": {
+          "enum": [
+            "Beginner",
+            "Intermediate",
+            "Advanced"
+          ]
+        },
+        "outcomes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "launch": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "target": {
+                  "const": "stack"
+                }
+              },
+              "required": [
+                "target"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "target": {
+                  "const": "play"
+                },
+                "path": {
+                  "type": "string",
+                  "pattern": "^/([a-zA-Z0-9_-][a-zA-Z0-9_/-]*)?$"
+                }
+              },
+              "required": [
+                "target",
+                "path"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "sections": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "heading": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "outcome": {
+                "type": "string",
+                "pattern": "\\S",
+                "maxLength": 240
+              }
+            },
+            "required": [
+              "id",
+              "heading",
+              "outcome"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "keywords": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "sourceDocs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^(https://[^/\\s]+/|/docs/)\\S*$"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "related": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "\\S"
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "visibility",
+        "id",
+        "title",
+        "summary",
+        "topic",
+        "author",
+        "products",
+        "level",
+        "outcomes",
+        "launch",
+        "sections"
+      ],
+      "additionalProperties": false
+    }
+  ]
+}
