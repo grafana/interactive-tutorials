@@ -1,0 +1,206 @@
+{
+  "schemaVersion": "1.1.0",
+  "id": "create-an-anomaly-alert",
+  "title": "Create an anomaly alert",
+  "blocks": [
+    {
+      "type": "markdown",
+      "content": "In this guide you create an anomaly alert on your Logs usage in Cost Management and Billing. An anomaly alert compares a rolling average of current usage with bounds drawn from usage at the same time one week earlier, so it reports a spike or a drop that no fixed threshold would catch.\n\nKeep the following in mind:\n\n- The sensitivity sets how far usage can drift before the alert fires. Medium is the default.\n- The alert fires on drops below the lower bound as well as spikes, unless you turn that off.\n- You can't change the product after you save the alert."
+    },
+    {
+      "type": "markdown",
+      "content": "To create the anomaly alert, complete the following steps:"
+    },
+    {
+      "type": "section",
+      "id": "open-the-anomaly-form",
+      "title": "Open the anomaly alert form",
+      "blocks": [
+        {
+          "type": "interactive",
+          "action": "popout",
+          "targetvalue": "floating",
+          "content": "Pop this guide out into a floating window.\n\nThe floating window stays visible when the alert form opens.",
+          "tooltip": "The alert form opens as a side panel that would otherwise cover this guide.",
+          "id": "anomaly-01-pop-this-guide-out-into"
+        },
+        {
+          "type": "interactive",
+          "action": "navigate",
+          "reftarget": "/a/grafana-cmab-app/usage-alerts",
+          "content": "Open the **Usage Alerts** tab in **Cost Management and Billing**.",
+          "verify": "on-page:/a/grafana-cmab-app/usage-alerts",
+          "id": "anomaly-02-open-the-usage-alerts-tab"
+        },
+        {
+          "type": "multistep",
+          "content": "Click **Create alert**, then select **Anomaly** under **Start with an alert type**.",
+          "requirements": [
+            "on-page:/a/grafana-cmab-app/usage-alerts"
+          ],
+          "steps": [
+            {
+              "action": "highlight",
+              "reftarget": "[data-testid='cmab-create-alert-menu-button']",
+              "requirements": [
+                "exists-reftarget",
+                "on-page:/a/grafana-cmab-app/usage-alerts"
+              ]
+            },
+            {
+              "action": "highlight",
+              "reftarget": "[data-testid='cmab-alert-menu-type-anomaly']",
+              "requirements": [
+                "exists-reftarget",
+                "on-page:/a/grafana-cmab-app/usage-alerts"
+              ]
+            }
+          ],
+          "id": "anomaly-03-click-create-alert-then-select"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "configure-the-anomaly-alert",
+      "title": "Choose the product and the sensitivity",
+      "blocks": [
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": ".alert-drawer input[role='combobox']:nth-match(1)",
+          "content": "In **Product**, select **Logs**.\n\nThe form opens on **Metrics**. You can choose **Metrics**, **Logs**, or **Traces**.",
+          "requirements": [
+            "exists-reftarget",
+            "on-page:/a/grafana-cmab-app/usage-alerts"
+          ],
+          "doIt": false,
+          "skippable": true,
+          "id": "anomaly-04-in-product-select-logs"
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "h4:contains('Anomalies')",
+          "content": "Read the preview.\n\nIt plots your current usage, the usage one week earlier, and the expected range between the bounds. Marks outside the range are where the alert would have fired.",
+          "requirements": [
+            "exists-reftarget",
+            "on-page:/a/grafana-cmab-app/usage-alerts"
+          ],
+          "doIt": false,
+          "skippable": true,
+          "id": "anomaly-05-read-the-preview"
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "[data-testid='cmab-anomaly-sensitivity-medium']",
+          "content": "Under **Alert sensitivity**, keep **Medium**.\n\n**Low** fires only on large deviations. **High** fires on smaller deviations and raises more false positives.",
+          "requirements": [
+            "exists-reftarget",
+            "on-page:/a/grafana-cmab-app/usage-alerts"
+          ],
+          "doIt": false,
+          "id": "anomaly-06-under-alert-sensitivity-keep-medium"
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "[data-testid='cmab-anomaly-include-drops']",
+          "content": "Leave **Alert on unexpected usage drops** on.\n\nA drop can mean telemetry stopped arriving without any error.",
+          "requirements": [
+            "exists-reftarget",
+            "on-page:/a/grafana-cmab-app/usage-alerts"
+          ],
+          "doIt": false,
+          "skippable": true,
+          "id": "anomaly-07-leave-alert-on-unexpected-usage"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "choose-contact-point-and-save",
+      "title": "Choose a contact point and save",
+      "blocks": [
+        {
+          "type": "conditional",
+          "conditions": [
+            "exists-reftarget"
+          ],
+          "reftarget": "[id='contact-point-selector']",
+          "whenTrue": [
+            {
+              "type": "interactive",
+              "action": "highlight",
+              "reftarget": "[id='contact-point-selector']",
+              "content": "In **Contact point**, choose where the notification goes, such as an email address or a Slack channel.",
+              "tooltip": "The create button stays disabled until you choose a contact point.",
+              "requirements": [
+                "exists-reftarget",
+                "on-page:/a/grafana-cmab-app/usage-alerts"
+              ],
+              "doIt": false,
+              "id": "anomaly-08-in-contact-point-choose-where"
+            },
+            {
+              "type": "interactive",
+              "action": "button",
+              "reftarget": "[data-testid='cmab-alert-drawer-submit']",
+              "content": "Click **Create alert** to save the anomaly alert.",
+              "tooltip": "Saving creates a real alert that sends notifications to your contact point.",
+              "requirements": [
+                "exists-reftarget",
+                "on-page:/a/grafana-cmab-app/usage-alerts"
+              ],
+              "id": "anomaly-09-click-create-alert-to-save"
+            }
+          ],
+          "whenFalse": [
+            {
+              "type": "interactive",
+              "action": "highlight",
+              "reftarget": "[data-testid='cmab-manage-contact-points-link']",
+              "content": "Create a contact point in **Manage contact points**, then return to this guide to finish the alert.\n\nNo contact point is configured on this stack. If you can't create one, ask an Alerting administrator.",
+              "requirements": [
+                "exists-reftarget",
+                "on-page:/a/grafana-cmab-app/usage-alerts"
+              ],
+              "doIt": false,
+              "id": "anomaly-10-create-a-contact-point-in"
+            }
+          ],
+          "id": "anomaly-cond-01"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "confirm-the-saved-alert",
+      "title": "Confirm the saved alert",
+      "blocks": [
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "[data-testid='cmab-usage-alert-name'][data-alert-type='anomaly']",
+          "content": "Find your new alert in the list.\n\nIts name gives the product and the sensitivity, **Anomaly: Logs Usage (Medium sensitivity)**.",
+          "requirements": [
+            "exists-reftarget",
+            "on-page:/a/grafana-cmab-app/usage-alerts"
+          ],
+          "doIt": false,
+          "skippable": true,
+          "id": "anomaly-11-find-your-new-alert-in"
+        }
+      ]
+    },
+    {
+      "type": "markdown",
+      "content": "You created an anomaly alert on your Logs usage. It is active as soon as it is saved and notifies your contact point when usage leaves the bounds, above or below. To change the sensitivity, the drop setting, or the contact point later, click the alert in the **Usage Alerts** list. To watch a different product, create another anomaly alert."
+    },
+    {
+      "type": "markdown",
+      "content": "To create usage alerts, you need the permissions granted by the **Usage alerts admin** role. Refer to [Create anomaly alerts](https://grafana.com/docs/grafana-cloud/platform/cost-management-and-billing/usage-cost-alerts/anomaly-alerts/)."
+    }
+  ]
+}
