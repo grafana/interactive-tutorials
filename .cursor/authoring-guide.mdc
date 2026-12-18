@@ -10,18 +10,18 @@ globs:
 
 | Topic | Reference |
 |-------|-----------|
-| Block types & properties | [docs/json-guide-reference.md](../docs/json-guide-reference.md) |
-| Action type behavior | [docs/interactive-actions.md](../docs/interactive-actions.md) |
-| Requirement types | [docs/requirements-reference.md](../docs/requirements-reference.md) |
-| Selectors & test IDs | [docs/selectors-and-testids.md](../docs/selectors-and-testids.md) |
-| Guided interactions | [docs/guided-interactions.md](../docs/guided-interactions.md) |
+| Block types & properties | [JSON guide format](https://github.com/grafana/grafana-pathfinder-app/blob/main/docs/developer/interactive-examples/json-guide-format.md) |
+| Action type behavior | [Interactive types](https://github.com/grafana/grafana-pathfinder-app/blob/main/docs/developer/interactive-examples/interactive-types.md) |
+| Requirement types | [Requirements reference](https://github.com/grafana/grafana-pathfinder-app/blob/main/docs/developer/interactive-examples/requirements-reference.md) |
+| Selectors & test IDs | [Selector strategy](https://github.com/grafana/grafana-pathfinder-app/blob/main/docs/developer/interactive-examples/selectors-reference.md) |
+| Guided interactions | [Guided interactions](https://github.com/grafana/grafana-pathfinder-app/blob/main/docs/developer/interactive-examples/guided-interactions.md) |
 | Selector catalog | [selector-library.mdc](selector-library.mdc) |
 | Workflow templates | [common-workflows.mdc](common-workflows.mdc) |
 | Guide patterns | [tutorial-patterns.mdc](tutorial-patterns.mdc) |
 | Full example guide | [complete-example-tutorial.mdc](complete-example-tutorial.mdc) |
 | Edge cases | [edge-cases-and-troubleshooting.mdc](edge-cases-and-troubleshooting.mdc) |
 | Best practices & decision trees | [best-practices.mdc](best-practices.mdc) |
-| Grot Guide (decision tree) block | [docs/json-guide-reference.md#grot-guide-block](../docs/json-guide-reference.md#grot-guide-block) |
+| Grot Guide (decision tree) block | [docs/json-guide-reference.md#grot-guide-block](https://github.com/grafana/grafana-pathfinder-app/blob/main/docs/developer/interactive-examples/json-guide-format.md#grot-guide-block) |
 | Manifest (package metadata) | [docs/manifest-reference.md](../docs/manifest-reference.md) |
 | Authoring MCP, CLI, local e2e runner | [Pathfinder authoring tools](#pathfinder-authoring-tools) below |
 | Migration record (historical) | [docs/history/migration-record.md](../docs/history/migration-record.md) |
@@ -79,7 +79,7 @@ The schema defines 21 block types.
 
 ```
 Click something:
-  └─ Button with stable text     → action: "button",    reftarget: "Button Text"
+  └─ Button with stable selector     → action: "button",    reftarget: "<selector>"
   └─ Element with CSS selector   → action: "highlight",  reftarget: "css-selector"
   └─ Multiple related clicks     → type: "multistep"     with steps array
 
@@ -154,7 +154,7 @@ Use for: skip data source setup if exists, skip navigation if already on page, s
 
 ## Selector Best Practices
 
-**Use**: `data-testid` attributes, button text via `action: "button"`, semantic attributes (`href`, `aria-*`, `id`).
+**Use**: the [selector strategy](https://github.com/grafana/grafana-pathfinder-app/blob/main/docs/developer/interactive-examples/selectors-reference.md#selector-strategy).
 
 **Avoid**: auto-generated CSS classes (`.css-xyz123`), deep nesting (`div > div > div > button`), brittle partial matches.
 
@@ -227,7 +227,7 @@ Targets already in the DOM scroll into view automatically. For a target that is 
 }
 ```
 
-`#pageContent` is Grafana's scrolling main region when the extension sidebar is open; verify it for the target layout. Discovery scrolls the selected container, not pagination controls or every nested scroller. See [Lazy targets](../docs/guided-interactions.md#lazy-targets) for the evidence and the `guided` form.
+`#pageContent` is Grafana's scrolling main region when the extension sidebar is open; verify it for the target layout. Discovery scrolls the selected container, not pagination controls or every nested scroller. See [Lazy targets](https://github.com/grafana/grafana-pathfinder-app/blob/main/docs/developer/interactive-examples/guided-interactions.md#lazy-targets) for the evidence and the `guided` form.
 
 ## Schema Details Worth Knowing
 
@@ -318,7 +318,7 @@ Every interactive step that touches the DOM should have contextual requirements 
 
 ### Fragile Selectors
 
-Never use auto-generated CSS classes, bare `div`/`span`, or `nth-of-type` without a stable parent. Prefer `data-testid`, button text, or semantic attributes.
+Never use auto-generated CSS classes, bare `div`/`span`, or `nth-of-type` without a stable parent. Prefer a stable selector from the [selector strategy](https://github.com/grafana/grafana-pathfinder-app/blob/main/docs/developer/interactive-examples/selectors-reference.md#selector-strategy).
 
 ### Missing Lazy Discovery
 
@@ -333,7 +333,7 @@ Don't author new guides that append `?doc=...` to a navigate URL. Use `openGuide
 Before finalizing a guide:
 
 - [ ] `navmenu-open` on all navigation element interactions
-- [ ] Stable selectors (`data-testid`, button text, semantic attributes)
+- [ ] Stable selectors verified in the target locale
 - [ ] Clear, action-focused step content
 - [ ] Tooltips for educational value (under 250 chars)
 - [ ] Objectives for auto-completion of already-done steps
@@ -364,7 +364,7 @@ Key points:
 - The `id` in `manifest.json` must match the `id` in `content.json`
 - `targeting.match` uses the same expression syntax as `index.json` rules
 - Learning path steps use `type: "guide"`; the `*-lj` root uses `type: "path"` with a `milestones` array
-- Use `prerequisites` for requirements learners must already satisfy before starting: necessary access, permissions, tools, or external resources. Exclude resources created or skills taught by the tutorial, optional preparation, and runtime conditions; see [prerequisites](../docs/manifest-reference.md#prerequisites). Each `id` and `label` needs at least one non-whitespace character. IDs must be stable, exact-string unique within the manifest, and unchanged when labels change. Labels are literal by default. Set `format: "markdown"` only when you need supported inline formatting or a setup link.
+- Use `prerequisites` for requirements learners must already satisfy before starting: necessary access, permissions, tools, or external resources. Exclude resources created or skills taught by the tutorial, optional preparation, and runtime conditions; see [prerequisites](https://github.com/grafana/grafana-pathfinder-app/blob/main/docs/developer/package-authoring.md#prerequisites). Each `id` and `label` needs at least one non-whitespace character. IDs must be stable, exact-string unique within the manifest, and unchanged when labels change. Labels are literal by default. Set `format: "markdown"` only when you need supported inline formatting or a setup link.
 - A path manifest lists pre-start requirements for completing its milestones. A guide shows only its own pre-start requirements; milestones do not inherit parent-path requirements.
 - If a pre-start requirement applies only to a specific setup, state the condition in its label, such as "If using a self-hosted instance, permission to add a data source." Short setup links can appear in Markdown labels. Keep detailed setup instructions and optional advice in `content.json`; use guide requirements and objectives for runtime conditions.
 - Build the CLI from the Pathfinder commit pinned in [`.github/pathfinder-app-ref`](../.github/pathfinder-app-ref), as the validation and deployment workflows do. Validate with `validate --package <dir>`.

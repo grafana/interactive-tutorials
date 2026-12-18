@@ -67,7 +67,7 @@ The URL Tester accepts:
 
 **NOTE**: URL Tester and Block Editor only appear when dev mode is enabled.
 
-**Need help with selectors?** The Block Editor captures them automatically via Record mode. For advanced patterns, see [Selectors Reference](docs/selectors-and-testids.md).
+**Need help with selectors?** Start with [examples for this repository](docs/selectors-and-testids.md). The Block Editor captures them automatically via Record mode. For advanced patterns, see [Selectors Reference](https://github.com/grafana/grafana-pathfinder-app/blob/main/docs/developer/interactive-examples/selectors-reference.md).
 
 **Record Mode** (for sections)
 
@@ -85,13 +85,13 @@ The URL Tester accepts:
 
 Both methods use intelligent selector generation that prefers stable `data-testid` attributes, falls back to semantic attributes (`href`, `aria-label`, `id`), and warns about fragile selectors.
 
-For advanced selector patterns and manual writing, see [docs/selectors-and-testids.md](docs/selectors-and-testids.md).
+For advanced selector patterns and manual writing, see [Selector strategy](https://github.com/grafana/grafana-pathfinder-app/blob/main/docs/developer/interactive-examples/selectors-reference.md).
 
 ### Need Help? Ask Cursor
 
 Cursor knows this repo well. Use Ask mode to query how interactive elements work—it reads the `docs/` folder automatically.
 
-[Download Cursor](https://cursor.com/downloads) | [JSON Guide Reference](docs/json-guide-reference.md)
+[Download Cursor](https://cursor.com/downloads) | [JSON Guide Reference](https://github.com/grafana/grafana-pathfinder-app/blob/main/docs/developer/interactive-examples/json-guide-format.md)
 
 ## Demo: Understand What We're Building!
 
@@ -123,8 +123,8 @@ Primary documentation files in this repo:
 | Topic | File |
 |-------|------|
 | Learning path authoring (docs writers) | [docs/learning-path-authoring.md](docs/learning-path-authoring.md) |
-| Guide Reference | [docs/json-guide-reference.md](docs/json-guide-reference.md) |
+| Guide Reference | [JSON guide format](https://github.com/grafana/grafana-pathfinder-app/blob/main/docs/developer/interactive-examples/json-guide-format.md) |
 | Optional PR E2E testing | [docs/pr-e2e-testing.md](docs/pr-e2e-testing.md) |
-| Action Types | [docs/interactive-actions.md](docs/interactive-actions.md) |
-| Requirements | [docs/requirements-reference.md](docs/requirements-reference.md) |
-| Selectors | [docs/selectors-and-testids.md](docs/selectors-and-testids.md) |
+| Action Types | [Interactive types](https://github.com/grafana/grafana-pathfinder-app/blob/main/docs/developer/interactive-examples/interactive-types.md) |
+| Requirements | [Requirements reference](https://github.com/grafana/grafana-pathfinder-app/blob/main/docs/developer/interactive-examples/requirements-reference.md) |
+| Selectors | [Selector strategy](https://github.com/grafana/grafana-pathfinder-app/blob/main/docs/developer/interactive-examples/selectors-reference.md) |

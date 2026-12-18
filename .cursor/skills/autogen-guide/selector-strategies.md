@@ -3,7 +3,7 @@
 Selector assessment specific to generating guides from source code. This file covers **only what's unique to the autogen workflow** -- grading selectors found in source, mapping grades to guide actions, and producing a quality report.
 
 For selector priority ordering, fallback patterns, advanced pseudo-selectors (`:contains`, `:has`, `:nth-match`), and known stable Grafana selectors, see:
-- [docs/selectors-and-testids.md](../../../docs/selectors-and-testids.md) -- full selector reference
+- [Selector strategy](https://github.com/grafana/grafana-pathfinder-app/blob/main/docs/developer/interactive-examples/selectors-reference.md) -- full selector reference
 - [selector-library.mdc](../../selector-library.mdc) -- quick-reference catalog of known selectors
 
 ---

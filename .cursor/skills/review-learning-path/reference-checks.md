@@ -4,7 +4,7 @@ Checklists for [review-learning-path/SKILL.md](SKILL.md) Phase 1 (static pass). 
 
 **Comment voice:** [comment-style.md](comment-style.md)
 
-**Selector authority:** [docs/selectors-and-testids.md](../../../docs/selectors-and-testids.md). Do not apply build-interactive-lj autogen "never `:contains()`" rules to hand-authored guides.
+**Selector authority:** [Selector strategy](https://github.com/grafana/grafana-pathfinder-app/blob/main/docs/developer/interactive-examples/selectors-reference.md). Do not apply build-interactive-lj autogen "never `:contains()`" rules to hand-authored guides.
 
 **Publishing model (PR [#416](https://github.com/grafana/interactive-tutorials/pull/416)):** LP PRs are single-repo. Package `website.yaml` is authoritative; website repo is read-only for conversion.
 
