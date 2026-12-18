@@ -145,20 +145,43 @@ def lint(package, match):
     return [(package, finding) for finding in findings]
 
 
-def load_manifests(root):
-    manifests = {}
+def inventory(root):
+    """Scan every manifest.json under root once.
+
+    Returns (targeted, skipped, invalid): targeted maps package -> match,
+    skipped lists packages with no targeting.match, and invalid lists
+    (package, reason) for manifests that cannot be read as a JSON object.
+    """
+    targeted, skipped, invalid = {}, [], []
     for path in sorted(root.glob("**/manifest.json")):
         if "node_modules" in path.parts:
             continue
+        package = str(path.parent.relative_to(root))
         try:
             data = json.loads(path.read_text())
-        except json.JSONDecodeError as exc:
-            print(f"  {path}: invalid JSON -- {exc}", file=sys.stderr)
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+            invalid.append((package, f"invalid JSON -- {exc}"))
             continue
-        match = (data.get("targeting") or {}).get("match")
+        if not isinstance(data, dict):
+            invalid.append((package, "manifest root is not an object"))
+            continue
+        targeting = data.get("targeting")
+        if targeting is not None and not isinstance(targeting, dict):
+            invalid.append((package, "targeting is not an object"))
+            continue
+        match = (targeting or {}).get("match")
         if match:
-            manifests[str(path.parent.relative_to(root))] = match
-    return manifests
+            targeted[package] = match
+        else:
+            skipped.append(package)
+    return targeted, skipped, invalid
+
+
+def load_manifests(root):
+    targeted, _, invalid = inventory(root)
+    for package, reason in invalid:
+        print(f"  {package}/manifest.json: {reason}", file=sys.stderr)
+    return targeted
 
 
 # --- contention report -------------------------------------------------------

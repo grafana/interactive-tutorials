@@ -58,17 +58,59 @@ class ReportTest(unittest.TestCase):
     def test_invalid_json_fails_instead_of_being_skipped(self):
         result = run({"a-guide": GOOD, "broken": "{not json"})
         self.assertEqual(result.returncode, 1)
-        self.assertIn("::error file=broken/manifest.json::invalid JSON", result.stdout)
+        self.assertIn("::error file=broken/manifest.json::invalid manifest: invalid JSON", result.stdout)
 
     def test_no_targeted_manifests_is_an_error(self):
         result = run({"c-guide": UNTARGETED})
         self.assertEqual(result.returncode, 2)
 
-    def test_summary_file_receives_the_table(self):
+    def test_summary_file_on_failing_run_names_every_result(self):
         with tempfile.NamedTemporaryFile("r", suffix=".md") as summary:
-            result = run({"a-guide": GOOD}, "--summary", summary.name)
-            self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertIn("## Targeting lint", summary.read())
+            result = run(
+                {"a-guide": GOOD, "broad-guide": BROAD, "c-guide": UNTARGETED},
+                "--summary", summary.name,
+            )
+            text = summary.read()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("- Passed: 1", text)
+        self.assertIn("- Failed: 1 (1 finding(s))", text)
+        self.assertIn("| `broad-guide` | match: urlPrefix", text)
+        self.assertIn("- `a-guide`", text)
+        self.assertIn("- `c-guide`", text)
+
+    def test_malformed_manifests_fail_individually_and_others_stay_visible(self):
+        result = run({
+            "a-guide": GOOD,
+            "list-root": "[1, 2]",
+            "bad-targeting": {"targeting": "nope"},
+            "bad-and": {"targeting": {"match": {"and": 5}}},
+            "z-guide": GOOD,
+        })
+        self.assertEqual(result.returncode, 1)
+        for name in ("list-root", "bad-targeting", "bad-and"):
+            self.assertIn(f"::error file={name}/manifest.json::invalid manifest", result.stdout)
+        self.assertIn("- Passed: 2", result.stdout)
+        self.assertIn("- `z-guide`", result.stdout)
+
+    def test_all_skipped_tree_still_publishes_inventory_before_failing(self):
+        with tempfile.NamedTemporaryFile("r", suffix=".md") as summary:
+            result = run({"c-guide": UNTARGETED}, "--summary", summary.name)
+            text = summary.read()
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("- `c-guide`", text)
+
+    def test_guide_without_manifest_is_listed_but_does_not_fail(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "a-guide").mkdir()
+            (root / "a-guide" / "manifest.json").write_text(json.dumps(GOOD))
+            (root / "no-manifest").mkdir()
+            (root / "no-manifest" / "content.json").write_text("{}")
+            out = subprocess.run([sys.executable, str(SCRIPT)], cwd=root,
+                                 capture_output=True, text=True)
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertIn("- No manifest: 1 guides", out.stdout)
+        self.assertIn("- `no-manifest`", out.stdout)
 
     def test_node_modules_manifests_are_ignored(self):
         result = run({"a-guide": GOOD, "node_modules": BROAD})

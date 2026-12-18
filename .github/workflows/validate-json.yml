@@ -392,6 +392,7 @@ jobs:
     # checks out beside this repository's own.
     steps:
     - name: Checkout code
+      id: checkout
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       with:
         persist-credentials: false
@@ -400,5 +401,7 @@ jobs:
     - name: Test targeting lint report
       run: python3 -m unittest discover -s .github/scripts -p test_lint_targeting_report.py
 
+    # Runs even if the report's own tests fail, so every build still shows results.
     - name: Lint targeting for all guides
+      if: ${{ !cancelled() && steps.checkout.outcome == 'success' }}
       run: python3 .github/scripts/lint_targeting_report.py --summary "$GITHUB_STEP_SUMMARY"
