@@ -1,0 +1,229 @@
+{
+  "schemaVersion": "1.1.0",
+  "id": "set-a-budget-and-alert-levels",
+  "title": "Set a budget and alert levels",
+  "blocks": [
+    {
+      "type": "markdown",
+      "content": "In this guide you create a Global Spend alert in Cost Management and Billing. You enter a monthly budget in dollars, choose the levels of that budget at which you are notified, and choose a contact point to receive the notifications.\n\nBefore you start, decide the budget. Start from this month's spend on the **Usage** tab and add the room you are willing to allow. Keep the following in mind:\n\n- The alert watches your usage cost. Your plan's subscription fee is not included.\n- Each level you choose is saved as its own alert.\n- An alert notifies you. It doesn't stop or limit ingestion."
+    },
+    {
+      "type": "markdown",
+      "content": "To create the budget alert, complete the following steps:"
+    },
+    {
+      "type": "section",
+      "id": "open-the-budget-form",
+      "title": "Open the budget form",
+      "blocks": [
+        {
+          "type": "interactive",
+          "action": "popout",
+          "targetvalue": "floating",
+          "content": "Pop this guide out into a floating window.\n\nThe floating window stays visible when the alert form opens.",
+          "tooltip": "The alert form opens as a side panel that would otherwise cover this guide.",
+          "id": "budget-01-pop-this-guide-out-into"
+        },
+        {
+          "type": "interactive",
+          "action": "navigate",
+          "reftarget": "/a/grafana-cmab-app/usage-alerts",
+          "content": "Open the **Usage Alerts** tab in **Cost Management and Billing**.",
+          "verify": "on-page:/a/grafana-cmab-app/usage-alerts",
+          "id": "budget-02-open-the-usage-alerts-tab"
+        },
+        {
+          "type": "multistep",
+          "content": "Click **Create alert**, then select **All Products**.\n\nThis sets a budget on your monthly organization spend.",
+          "requirements": [
+            "on-page:/a/grafana-cmab-app/usage-alerts"
+          ],
+          "steps": [
+            {
+              "action": "highlight",
+              "reftarget": "[data-testid='cmab-create-alert-menu-button']",
+              "requirements": [
+                "exists-reftarget",
+                "on-page:/a/grafana-cmab-app/usage-alerts"
+              ]
+            },
+            {
+              "action": "highlight",
+              "reftarget": "[data-testid='cmab-alert-menu-product-global-spend']",
+              "requirements": [
+                "exists-reftarget",
+                "on-page:/a/grafana-cmab-app/usage-alerts"
+              ]
+            }
+          ],
+          "id": "budget-03-click-create-alert-then-select"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "set-the-budget-and-levels",
+      "title": "Set the budget and the alert levels",
+      "blocks": [
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "[data-testid='cmab-alert-type-selector']",
+          "content": "Check that **Global usage** is selected.\n\nThis alert type compares your organization's spend with a monthly threshold.",
+          "requirements": [
+            "exists-reftarget",
+            "on-page:/a/grafana-cmab-app/usage-alerts"
+          ],
+          "doIt": false,
+          "id": "budget-04-check-that-global-usage-is"
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "[data-testid='cmab-threshold-input']",
+          "content": "In **Global Spend threshold**, enter your monthly budget in dollars, for example `1000`.\n\nThe alert levels are percentages of this amount.",
+          "tooltip": "The alert levels below are enabled once the threshold is a valid amount.",
+          "requirements": [
+            "exists-reftarget",
+            "on-page:/a/grafana-cmab-app/usage-alerts"
+          ],
+          "doIt": false,
+          "id": "budget-05-in-global-spend-threshold-enter"
+        },
+        {
+          "type": "conditional",
+          "conditions": [
+            "exists-reftarget"
+          ],
+          "reftarget": "[data-testid='cmab-predefined-percentage-50']",
+          "whenTrue": [
+            {
+              "type": "interactive",
+              "action": "highlight",
+              "reftarget": "[data-testid='cmab-predefined-percentage-50']",
+              "content": "Under **Select alert levels**, select the levels at which you want to be notified, for example **50% of threshold**, **70% of threshold**, and **85% of threshold**.\n\nEach row shows the dollar amount for its level.",
+              "requirements": [
+                "exists-reftarget",
+                "on-page:/a/grafana-cmab-app/usage-alerts"
+              ],
+              "doIt": false,
+              "id": "budget-06-under-select-alert-levels-select"
+            }
+          ],
+          "whenFalse": [
+            {
+              "type": "interactive",
+              "action": "highlight",
+              "reftarget": "[data-testid='cmab-custom-percentage-input']",
+              "content": "Enter a percentage of the threshold, for example `85`, and click **Add alert level** for each further level.\n\nA Global Spend alert already exists on this stack, so the form offers custom levels only.",
+              "requirements": [
+                "exists-reftarget",
+                "on-page:/a/grafana-cmab-app/usage-alerts"
+              ],
+              "doIt": false,
+              "id": "budget-07-enter-a-percentage-of-the"
+            }
+          ],
+          "id": "budget-cond-01"
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "[data-testid='cmab-custom-percentage-input']",
+          "content": "To add a level that the list doesn't offer, enter a percentage of the threshold in the custom field, for example `95`.",
+          "requirements": [
+            "exists-reftarget",
+            "on-page:/a/grafana-cmab-app/usage-alerts"
+          ],
+          "doIt": false,
+          "skippable": true,
+          "id": "budget-08-to-add-a-level-that"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "choose-contact-point-and-save",
+      "title": "Choose a contact point and save",
+      "blocks": [
+        {
+          "type": "conditional",
+          "conditions": [
+            "exists-reftarget"
+          ],
+          "reftarget": "[id='contact-point-selector']",
+          "whenTrue": [
+            {
+              "type": "interactive",
+              "action": "highlight",
+              "reftarget": "[id='contact-point-selector']",
+              "content": "In **Contact point**, choose where the notifications go, such as an email address or a Slack channel.",
+              "tooltip": "The create button stays disabled until you choose a contact point.",
+              "requirements": [
+                "exists-reftarget",
+                "on-page:/a/grafana-cmab-app/usage-alerts"
+              ],
+              "doIt": false,
+              "id": "budget-09-in-contact-point-choose-where"
+            },
+            {
+              "type": "interactive",
+              "action": "button",
+              "reftarget": "[data-testid='cmab-alert-drawer-submit']",
+              "content": "Click the create button to save the alerts.\n\nIts label counts the levels you chose, for example **Create 3 alerts**.",
+              "tooltip": "Saving creates real alerts that send notifications to your contact point.",
+              "requirements": [
+                "exists-reftarget",
+                "on-page:/a/grafana-cmab-app/usage-alerts"
+              ],
+              "id": "budget-10-click-the-create-button-to"
+            }
+          ],
+          "whenFalse": [
+            {
+              "type": "interactive",
+              "action": "highlight",
+              "reftarget": "[data-testid='cmab-manage-contact-points-link']",
+              "content": "Create a contact point in **Manage contact points**, then return to this guide to finish the alert.\n\nNo contact point is configured on this stack. If you can't create one, ask an Alerting administrator.",
+              "requirements": [
+                "exists-reftarget",
+                "on-page:/a/grafana-cmab-app/usage-alerts"
+              ],
+              "doIt": false,
+              "id": "budget-11-create-a-contact-point-in"
+            }
+          ],
+          "id": "budget-cond-02"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "confirm-the-saved-alerts",
+      "title": "Confirm the saved alerts",
+      "blocks": [
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "[data-testid='cmab-usage-alert-name'][data-alert-type='threshold_percent']",
+          "content": "Find your new alerts in the list.\n\nEach one is named for its level and your budget, for example **Global Spend: 50% of $1,000**.",
+          "requirements": [
+            "exists-reftarget",
+            "on-page:/a/grafana-cmab-app/usage-alerts"
+          ],
+          "doIt": false,
+          "skippable": true,
+          "id": "budget-12-find-your-new-alerts-in"
+        }
+      ]
+    },
+    {
+      "type": "markdown",
+      "content": "You created a Global Spend alert for each level you chose. Each one is active as soon as it is saved and notifies your contact point when your spend for the month reaches its level. To change a threshold or a contact point later, click the alert in the **Usage Alerts** list."
+    },
+    {
+      "type": "markdown",
+      "content": "To create usage alerts, you need the permissions granted by the **Usage alerts admin** role. Refer to [Create usage and cost alerts](https://grafana.com/docs/grafana-cloud/platform/cost-management-and-billing/usage-cost-alerts/create-alerts/) and [Manage usage and cost alerts](https://grafana.com/docs/grafana-cloud/platform/cost-management-and-billing/usage-cost-alerts/manage-alerts/)."
+    }
+  ]
+}
