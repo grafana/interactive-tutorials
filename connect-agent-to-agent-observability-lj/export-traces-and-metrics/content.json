@@ -9,7 +9,7 @@
     },
     {
       "type": "markdown",
-      "content": "Set the OTLP variables in your shell, add providers to the Milestone 5 file, and run it again."
+      "content": "Set the OTLP variables in your shell, add providers to the file from *Install the SDK and capture a generation*, and run it again."
     },
     {
       "type": "section",
@@ -19,11 +19,11 @@
       "blocks": [
         {
           "type": "markdown",
-          "content": "Open the Grafana Cloud portal at `https://grafana.com/orgs/{org}/stacks/{stack-id}` and copy the two values from the **OpenTelemetry** card into your notes file.\n\n- **OTLP endpoint URL**, including `/otlp` but excluding signal paths such as `/v1/traces`. This is the value for `OTEL_EXPORTER_OTLP_ENDPOINT`.\n- **Instance ID** on the OpenTelemetry card. This is the basic-auth username for OTLP and can differ from the Agent Observability **Instance ID** from Milestone 2.\n\n> **Note:** Don't click **Generate now**. The access policy token from Milestone 3 already covers `metrics:write` and `traces:write`."
+          "content": "Open the Grafana Cloud portal at `https://grafana.com/orgs/{org}/stacks/{stack-id}` and copy the two values from the **OpenTelemetry** card into your notes file.\n\n- **OTLP endpoint URL**, including `/otlp` but excluding signal paths such as `/v1/traces`. This is the value for `OTEL_EXPORTER_OTLP_ENDPOINT`.\n- **Instance ID** on the OpenTelemetry card. This is the basic-auth username for OTLP and can differ from the Agent Observability **Instance ID** from *Copy the API URL and Instance ID*.\n\n> **Note:** Don't click **Generate now**. The access policy token from *Create the access policy and token* already covers `metrics:write` and `traces:write`."
         },
         {
           "type": "markdown",
-          "content": "Build the OTLP header from the token already in your shell. Copy the following command into the shell from Milestone 4, replace `{OTLP_INSTANCE_ID}` with the OpenTelemetry **Instance ID**, then run it. It reads the access policy token from `AGENTO11Y_AUTH_TOKEN`, so you don't paste the token again or save an encoded copy in a notes file.\n\n```bash\nexport OTEL_EXPORTER_OTLP_HEADERS=\"Authorization=Basic $(printf '%s' '{OTLP_INSTANCE_ID}:'\"$AGENTO11Y_AUTH_TOKEN\" | base64 | tr -d '\\n')\"\n```\n\nThe `tr -d '\\n'` is not optional. `base64` adds a trailing newline that invalidates the header. The value is Base64, not encryption, so treat it as secret as the token."
+          "content": "Build the OTLP header from the token already in your shell. Copy the following command into the shell where you set the variables, replace `{OTLP_INSTANCE_ID}` with the OpenTelemetry **Instance ID**, then run it. It reads the access policy token from `AGENTO11Y_AUTH_TOKEN`, so you don't paste the token again or save an encoded copy in a notes file.\n\n```bash\nexport OTEL_EXPORTER_OTLP_HEADERS=\"Authorization=Basic $(printf '%s' '{OTLP_INSTANCE_ID}:'\"$AGENTO11Y_AUTH_TOKEN\" | base64 | tr -d '\\n')\"\n```\n\nThe `tr -d '\\n'` is not optional. `base64` adds a trailing newline that invalidates the header. The value is Base64, not encryption, so treat it as secret as the token."
         },
         {
           "type": "markdown",
@@ -31,7 +31,7 @@
         },
         {
           "type": "markdown",
-          "content": "Open the file you created in Milestone 5. That file is the capture sample from your language page, with the client created in one line. In Python, that line is `client = Client()`."
+          "content": "Open the file you created in *Install the SDK and capture a generation*. That file is the capture sample from your language page, with the client created in one line. In Python, that line is `client = Client()`."
         },
         {
           "type": "markdown",
@@ -43,7 +43,7 @@
         },
         {
           "type": "markdown",
-          "content": "Run that same file again in the shell from Milestone 4, using the same command you used in Milestone 5. The variables you set in this milestone are in that shell, so the providers can read them."
+          "content": "Run that same file again in the shell where you set the variables, using the same command you used in *Install the SDK and capture a generation*. The variables you set in this milestone are in that shell, so the providers can read them."
         },
         {
           "type": "input",
@@ -131,7 +131,7 @@
     },
     {
       "type": "markdown",
-      "content": "No spans or metrics? Check these in order:\n\n1. The providers are configured before the client is created, and shut down after the client.\n2. `OTEL_EXPORTER_OTLP_HEADERS` was built with the OTLP **Instance ID** from the OpenTelemetry card, not the Agent Observability **Instance ID**, and with `tr -d '\\n'`. The shell that runs the sample still has `AGENTO11Y_AUTH_TOKEN` set, because the header command reads it.\n3. If the Python exporter logs `Header format invalid`, it is older than 1.27.0. Upgrade it, or write `Basic%20` in place of the space.\n4. `OTEL_EXPORTER_OTLP_ENDPOINT` ends in `/otlp` with no `/v1/traces` or `/v1/metrics` suffix.\n5. The access policy from Milestone 3 has `metrics:write` and `traces:write` selected.\n6. `OTEL_EXPORTER_OTLP_PROTOCOL` is `http/protobuf`. An exporter that defaults to gRPC can't use the `/otlp` HTTP endpoint.\n7. Look for exporter errors in the sample's output, such as a `401`, a `404`, or `Header format invalid`. A failed export is logged, not raised, so the sample can exit cleanly.\n8. The providers were shut down after the client, which flushes queued spans and metrics. Metrics export on an interval, so a short run needs the shutdown to push them.\n9. You are looking at **Traces** and **Metrics** in the same stack, with a time range that covers the rerun. Rerun the sample if the range has aged out."
+      "content": "No spans or metrics? Check these in order:\n\n1. The providers are configured before the client is created, and shut down after the client.\n2. `OTEL_EXPORTER_OTLP_HEADERS` was built with the OTLP **Instance ID** from the OpenTelemetry card, not the Agent Observability **Instance ID**, and with `tr -d '\\n'`. The shell that runs the sample still has `AGENTO11Y_AUTH_TOKEN` set, because the header command reads it.\n3. If the Python exporter logs `Header format invalid`, it is older than 1.27.0. Upgrade it, or write `Basic%20` in place of the space.\n4. `OTEL_EXPORTER_OTLP_ENDPOINT` ends in `/otlp` with no `/v1/traces` or `/v1/metrics` suffix.\n5. The access policy from *Create the access policy and token* has `metrics:write` and `traces:write` selected.\n6. `OTEL_EXPORTER_OTLP_PROTOCOL` is `http/protobuf`. An exporter that defaults to gRPC can't use the `/otlp` HTTP endpoint.\n7. Look for exporter errors in the sample's output, such as a `401`, a `404`, or `Header format invalid`. A failed export is logged, not raised, so the sample can exit cleanly.\n8. The providers were shut down after the client, which flushes queued spans and metrics. Metrics export on an interval, so a short run needs the shutdown to push them.\n9. You are looking at **Traces** and **Metrics** in the same stack, with a time range that covers the rerun. Rerun the sample if the range has aged out."
     }
   ]
 }
