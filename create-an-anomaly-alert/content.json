@@ -18,19 +18,11 @@
       "blocks": [
         {
           "type": "interactive",
-          "action": "popout",
-          "targetvalue": "floating",
-          "content": "Pop this guide out into a floating window.\n\nThe floating window stays visible when the alert form opens.",
-          "tooltip": "The alert form opens as a side panel that would otherwise cover this guide.",
-          "id": "anomaly-01-pop-this-guide-out-into"
-        },
-        {
-          "type": "interactive",
           "action": "navigate",
           "reftarget": "/a/grafana-cmab-app/usage-alerts",
           "content": "Open the **Usage Alerts** tab in **Cost Management and Billing**.",
           "verify": "on-page:/a/grafana-cmab-app/usage-alerts",
-          "id": "anomaly-02-open-the-usage-alerts-tab"
+          "id": "anomaly-01-open-the-usage-alerts-tab"
         },
         {
           "type": "multistep",
@@ -56,7 +48,7 @@
               ]
             }
           ],
-          "id": "anomaly-03-click-create-alert-then-select"
+          "id": "anomaly-02-click-create-alert-then-select"
         }
       ]
     },
@@ -76,7 +68,7 @@
           ],
           "doIt": false,
           "skippable": true,
-          "id": "anomaly-04-in-product-select-logs"
+          "id": "anomaly-03-in-product-select-logs"
         },
         {
           "type": "interactive",
@@ -89,7 +81,7 @@
           ],
           "doIt": false,
           "skippable": true,
-          "id": "anomaly-05-read-the-preview"
+          "id": "anomaly-04-read-the-preview"
         },
         {
           "type": "interactive",
@@ -101,7 +93,7 @@
             "on-page:/a/grafana-cmab-app/usage-alerts"
           ],
           "doIt": false,
-          "id": "anomaly-06-under-alert-sensitivity-keep-medium"
+          "id": "anomaly-05-under-alert-sensitivity-keep-medium"
         },
         {
           "type": "interactive",
@@ -114,7 +106,7 @@
           ],
           "doIt": false,
           "skippable": true,
-          "id": "anomaly-07-leave-alert-on-unexpected-usage"
+          "id": "anomaly-06-leave-alert-on-unexpected-usage"
         }
       ]
     },
@@ -124,53 +116,30 @@
       "title": "Choose a contact point and save",
       "blocks": [
         {
-          "type": "conditional",
-          "conditions": [
-            "exists-reftarget"
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "[id='contact-point-selector'], [data-testid='cmab-manage-contact-points-link']",
+          "content": "In **Contact point**, choose where the notification goes, such as an email address or a Slack channel.\n\nIf no contact point is configured on this stack, click **Manage contact points** to create one, then return to this guide. If you can't create one, ask an Alerting administrator.",
+          "tooltip": "The create button stays disabled until you choose a contact point.",
+          "requirements": [
+            "exists-reftarget",
+            "on-page:/a/grafana-cmab-app/usage-alerts"
           ],
-          "reftarget": "[id='contact-point-selector']",
-          "whenTrue": [
-            {
-              "type": "interactive",
-              "action": "highlight",
-              "reftarget": "[id='contact-point-selector']",
-              "content": "In **Contact point**, choose where the notification goes, such as an email address or a Slack channel.",
-              "tooltip": "The create button stays disabled until you choose a contact point.",
-              "requirements": [
-                "exists-reftarget",
-                "on-page:/a/grafana-cmab-app/usage-alerts"
-              ],
-              "doIt": false,
-              "id": "anomaly-08-in-contact-point-choose-where"
-            },
-            {
-              "type": "interactive",
-              "action": "button",
-              "reftarget": "[data-testid='cmab-alert-drawer-submit']",
-              "content": "Click **Create alert** to save the anomaly alert.",
-              "tooltip": "Saving creates a real alert that sends notifications to your contact point.",
-              "requirements": [
-                "exists-reftarget",
-                "on-page:/a/grafana-cmab-app/usage-alerts"
-              ],
-              "id": "anomaly-09-click-create-alert-to-save"
-            }
+          "doIt": false,
+          "skippable": true,
+          "id": "anomaly-07-in-contact-point-choose-where"
+        },
+        {
+          "type": "interactive",
+          "action": "button",
+          "reftarget": "[data-testid='cmab-alert-drawer-submit']",
+          "content": "Click **Create alert** to save the anomaly alert.",
+          "tooltip": "Saving creates a real alert that sends notifications to your contact point.",
+          "requirements": [
+            "exists-reftarget",
+            "on-page:/a/grafana-cmab-app/usage-alerts"
           ],
-          "whenFalse": [
-            {
-              "type": "interactive",
-              "action": "highlight",
-              "reftarget": "[data-testid='cmab-manage-contact-points-link']",
-              "content": "Create a contact point in **Manage contact points**, then return to this guide to finish the alert.\n\nNo contact point is configured on this stack. If you can't create one, ask an Alerting administrator.",
-              "requirements": [
-                "exists-reftarget",
-                "on-page:/a/grafana-cmab-app/usage-alerts"
-              ],
-              "doIt": false,
-              "id": "anomaly-10-create-a-contact-point-in"
-            }
-          ],
-          "id": "anomaly-cond-01"
+          "id": "anomaly-08-click-create-alert-to-save"
         }
       ]
     },
@@ -190,7 +159,7 @@
           ],
           "doIt": false,
           "skippable": true,
-          "id": "anomaly-11-find-your-new-alert-in"
+          "id": "anomaly-09-find-your-new-alert-in"
         }
       ]
     },
