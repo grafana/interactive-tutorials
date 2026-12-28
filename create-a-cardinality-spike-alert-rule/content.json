@@ -26,9 +26,13 @@
         },
         {
           "type": "interactive",
-          "action": "navigate",
-          "reftarget": "/alerting/new/alerting",
+          "action": "highlight",
+          "reftarget": "a[href^='/alerting/new']",
           "content": "Click **New alert rule**.\n\nThe form that opens creates a Grafana-managed rule.",
+          "requirements": [
+            "on-page:/alerting/list",
+            "exists-reftarget"
+          ],
           "verify": "on-page:/alerting/new/alerting",
           "id": "card-rule-02-click-new-alert-rule"
         },
@@ -94,7 +98,7 @@
           "type": "interactive",
           "action": "highlight",
           "reftarget": "label:contains('WHEN QUERY')",
-          "content": "In **Alert condition**, keep **Is above**.\n\nThe rule fires when the query's value is above the threshold.",
+          "content": "Next to **WHEN QUERY**, keep **Is above**.\n\nThe rule fires when the query's value is above the threshold.",
           "requirements": [
             "on-page:/alerting/new/alerting",
             "exists-reftarget"
@@ -179,28 +183,15 @@
       "title": "Choose a contact point and save",
       "blocks": [
         {
-          "type": "multistep",
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "input[data-testid='data-testid alert-rule contact-point-input']",
           "content": "In **Contact point**, select where the notification goes, such as an email address or a Slack channel.",
           "requirements": [
-            "on-page:/alerting/new/alerting"
+            "on-page:/alerting/new/alerting",
+            "exists-reftarget"
           ],
-          "steps": [
-            {
-              "action": "highlight",
-              "reftarget": "input[data-testid='data-testid alert-rule contact-point-input']",
-              "requirements": [
-                "on-page:/alerting/new/alerting",
-                "exists-reftarget"
-              ]
-            },
-            {
-              "action": "highlight",
-              "reftarget": "[role='listbox'] [role='option']",
-              "requirements": [
-                "exists-reftarget"
-              ]
-            }
-          ],
+          "doIt": false,
           "id": "card-rule-13-in-contact-point-select-where"
         },
         {
