@@ -120,19 +120,33 @@ def build_path_frontmatter(index_fm, manifest):
     if 'keywords' in index_fm:
         data['keywords'] = list(index_fm['keywords'])
 
-    related = index_fm.get('related_journeys') or {}
-    if related.get('items'):
-        data['related_journeys'] = {
-            'title': path_wording(related.get('title', 'Related paths')),
-            'heading': path_wording(related.get('heading', 'Consider taking the following paths before you start this path.')),
-            'items': [
-                {'title': i['title'], 'link': i['link']}
-                for i in related['items']
-                if 'title' in i and 'link' in i
-            ],
-        }
+    related = build_related_journeys(
+        index_fm, 'Consider taking the following paths before you start this path.'
+    )
+    if related:
+        data['related_journeys'] = related
 
     return data
+
+
+def build_related_journeys(fm, default_heading):
+    """Return the related_journeys block from frontmatter, or None if it has no items.
+
+    Text that calls a learning path a "journey" is rewritten to "path".
+    """
+    related = fm.get('related_journeys') or {}
+    items = [
+        {'title': i['title'], 'link': i['link']}
+        for i in related.get('items') or []
+        if 'title' in i and 'link' in i
+    ]
+    if not items:
+        return None
+    return {
+        'title': path_wording(related.get('title', 'Related paths')),
+        'heading': path_wording(related.get('heading', default_heading)),
+        'items': items,
+    }
 
 
 def build_milestone_frontmatter(milestone_fm):
@@ -155,6 +169,14 @@ def build_milestone_frontmatter(milestone_fm):
 
     if 'keywords' in milestone_fm:
         data['keywords'] = list(milestone_fm['keywords'])
+
+    # The final (conclusion) step can suggest paths to take next.
+    if cta_type == 'conclusion':
+        related = build_related_journeys(
+            milestone_fm, 'Consider taking the following paths after you complete this path.'
+        )
+        if related:
+            data['related_journeys'] = related
 
     # side_journeys ("More to explore (optional)") is deliberately not carried
     # over: a guide is often opened on its own, where "At this point in your
