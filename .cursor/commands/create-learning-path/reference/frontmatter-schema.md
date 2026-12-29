@@ -23,7 +23,7 @@ Most fields carry over by name (`menuTitle`, `description`, `weight`, `step`, `j
 - `{{< pathfinder/json >}}` (page body) — the body is no longer rendered from the website; conceptual prose is captured in `content.json` markdown blocks instead.
 - `side_journeys` — the "More to explore (optional)" links. A guide is often opened on its own (from a Learn journey, a recommendation, or search), where "At this point in your journey" is untrue, so packages don't carry these links in `website.yaml` or as `content.json` markdown. The `migrate-guide` skill may still read them to derive manifest `suggests`.
 
-When carrying over `related_journeys`, write "path", not "journey", in its `heading` (for example, "Consider taking the following paths after you complete this path."). In guide prose, a learning path is always a "path"; "journey" is reserved for Grafana Learn journeys.
+When carrying over `related_journeys` whose items are learning paths, write "path", not "journey", in its `title` and `heading` (for example, "Consider taking the following paths after you complete this path."). In guide prose, a learning path is always a "path"; "journey" is reserved for Grafana Learn journeys.
 
 `title` from the source front matter maps to the content package title (`content.json` `title`); `website.yaml` uses `menuTitle` as its title field. Refer to `docs/website-yaml-reference.md` for which fields the website build actually consumes.
 
@@ -131,7 +131,7 @@ side_journeys:
 
 ## Related Journeys (Conclusion Milestones)
 
-Legacy source wording; in `website.yaml`, change "this journey" to "this path":
+Legacy source wording; in `website.yaml`, change "this journey" to "this path" when the items are learning paths, and keep "journey" when an item links to a Grafana Learn journey (`/docs/learning-hub/`):
 
 ```yaml
 related_journeys:

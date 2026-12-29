@@ -72,7 +72,7 @@ These fields appear in current `website.yaml` files but are not read by any temp
 | `cta.troubleshooting.title`         | string | Heading for the troubleshooting block shown after a `success` CTA when the user clicks the "not successful" option. Read by `success.html`. |
 | `cta.troubleshooting.items[].title` | string | Display title of a troubleshooting link.                                                                                                    |
 | `cta.troubleshooting.items[].link`  | string | URL of a troubleshooting link.                                                                                                              |
-| `related_journeys`                  | object | Final step (`end-journey/`) only: paths to take next. Same fields as the [path-level](#path-level-fields) `related_journeys`.                 |
+| `related_journeys`                  | object | Final step (`end-journey/`) only: paths to take next, as metadata. The website doesn't render this block on a page rendered from `content.json`, so put visible links in a `content.json` markdown block. Same fields as the [path-level](#path-level-fields) `related_journeys`.                 |
 
 ### Rendered but no longer written
 
@@ -129,7 +129,9 @@ That would require:
 - The final step directory is conventionally named `end-journey/` (some paths use `end-<topic>/`).
   Its `cta.type` is `conclusion`.
 - `related_journeys` lives at the path level and, optionally, on the final step (`end-journey/`), where it suggests paths to take next.
-  Write "path", not "journey", in its `title` and `heading`.
+  On the final step it is metadata only: when the page renders from `content.json`, the website skips it, so the visible "Related paths" links must also be a markdown block in that step's `content.json`.
+  Where its items are learning paths, write "path", not "journey", in its `title` and `heading`.
+  Keep "journey" when an item links to a Grafana Learn journey (`/docs/learning-hub/`).
 - Don't add `side_journeys` to steps (see [Rendered but no longer written](#rendered-but-no-longer-written)).
 - Path-level `weight` values are spaced (for example, 100, 200, 300) so paths can be reordered without renumbering.
 - `description` should be a single sentence and avoid duplicating `menuTitle`.

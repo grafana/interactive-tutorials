@@ -429,7 +429,7 @@ Before proceeding to selector discovery, verify EACH content.json file:
 - [ ] Interactive blocks have empty `"reftarget": ""` (selectors added in Step 5)
 
 ### Supplementary Content:
-- [ ] **`related_journeys` from frontmatter** → included as "Related paths" markdown block (if present), with "path" rather than "journey" in its lead-in
+- [ ] **`related_journeys` from frontmatter** → included as "Related paths" markdown block (if present), with "path" rather than "journey" in its lead-in when the items are learning paths (keep "journey" for links to Grafana Learn journeys under `/docs/learning-hub/`)
 - [ ] **`cta.troubleshooting` from frontmatter** → included as "Troubleshooting" markdown block (if present)
 - [ ] **No `side_journeys`** → no "More to explore (optional)" block in `content.json` and no `side_journeys` in `website.yaml`
 - [ ] **No next-milestone teaser** → no "In the next milestone, you'll …" anywhere, including inside other markdown blocks

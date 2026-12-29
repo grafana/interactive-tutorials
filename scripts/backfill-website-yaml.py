@@ -132,7 +132,10 @@ def build_path_frontmatter(index_fm, manifest):
 def build_related_journeys(fm, default_heading):
     """Return the related_journeys block from frontmatter, or None if it has no items.
 
-    Text that calls a learning path a "journey" is rewritten to "path".
+    When every item links to a learning path, text that calls those paths
+    "journeys" is rewritten to "paths". When any item links elsewhere, such as
+    a Grafana Learn journey under /docs/learning-hub/, "journey" may be the
+    right word, so the title and heading are copied as written.
     """
     related = fm.get('related_journeys') or {}
     items = [
@@ -142,11 +145,22 @@ def build_related_journeys(fm, default_heading):
     ]
     if not items:
         return None
+    if all(is_learning_path_link(i['link']) for i in items):
+        return {
+            'title': path_wording(related.get('title', 'Related paths')),
+            'heading': path_wording(related.get('heading', default_heading)),
+            'items': items,
+        }
     return {
-        'title': path_wording(related.get('title', 'Related paths')),
-        'heading': path_wording(related.get('heading', default_heading)),
+        'title': related.get('title', 'Related journeys'),
+        'heading': related.get('heading', ''),
         'items': items,
     }
+
+
+def is_learning_path_link(link):
+    """Return True if link points to a learning path (not a Learn journey or doc)."""
+    return '/docs/learning-paths/' in link
 
 
 def build_milestone_frontmatter(milestone_fm):
@@ -170,7 +184,9 @@ def build_milestone_frontmatter(milestone_fm):
     if 'keywords' in milestone_fm:
         data['keywords'] = list(milestone_fm['keywords'])
 
-    # The final (conclusion) step can suggest paths to take next.
+    # The final (conclusion) step can suggest paths to take next. This is
+    # metadata only: the website skips it on pages rendered from content.json,
+    # so visible links must also be a markdown block in that step's content.json.
     if cta_type == 'conclusion':
         related = build_related_journeys(
             milestone_fm, 'Consider taking the following paths after you complete this path.'

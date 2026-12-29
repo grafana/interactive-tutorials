@@ -202,7 +202,7 @@ A guide is often opened on its own — a Grafana Learn journey hands off single 
 
 ## Related journeys
 
-Path-level `related_journeys` in `website.yaml` = **soft recommendations** on the landing page (helpful background, not required). Write "path", not "journey", in its `title` and `heading`.
+Path-level `related_journeys` in `website.yaml` = **soft recommendations** on the landing page (helpful background, not required). Where its items are learning paths, write "path", not "journey", in its `title` and `heading`. Keep "journey" when an item links to a Grafana Learn journey (`/docs/learning-hub/`), as in "This path is the hands-on part of the following journey:".
 
 | Acceptable | Problematic |
 |---|---|
