@@ -78,6 +78,20 @@ def write_yaml(path, data, force):
     return True
 
 
+def path_wording(text):
+    """Return text with "journey(s)" replaced by "path(s)", keeping capitalization.
+
+    Learning paths are "paths" in learner-facing text; "journey" is reserved for
+    Grafana Learn journeys. Only use this on text that refers to learning paths.
+    """
+    def replace(match):
+        word = match.group(0)
+        new = 'paths' if word.lower() == 'journeys' else 'path'
+        return new.capitalize() if word[0].isupper() else new
+
+    return re.sub(r'\b[Jj]ourneys?\b', replace, text)
+
+
 def build_path_frontmatter(index_fm, manifest):
     """Return the complete static frontmatter dict for a learning-path cover page."""
     data = {}
@@ -109,8 +123,8 @@ def build_path_frontmatter(index_fm, manifest):
     related = index_fm.get('related_journeys') or {}
     if related.get('items'):
         data['related_journeys'] = {
-            'title': related.get('title', 'Related journeys'),
-            'heading': related.get('heading', 'Consider taking the following journeys before you start this journey.'),
+            'title': path_wording(related.get('title', 'Related paths')),
+            'heading': path_wording(related.get('heading', 'Consider taking the following paths before you start this path.')),
             'items': [
                 {'title': i['title'], 'link': i['link']}
                 for i in related['items']
@@ -142,17 +156,9 @@ def build_milestone_frontmatter(milestone_fm):
     if 'keywords' in milestone_fm:
         data['keywords'] = list(milestone_fm['keywords'])
 
-    side = milestone_fm.get('side_journeys') or {}
-    if side.get('items'):
-        data['side_journeys'] = {
-            'title': side.get('title', 'More to explore (optional)'),
-            'heading': side.get('heading', 'At this point in your journey, you can explore the following paths:'),
-            'items': [
-                {'title': i['title'], 'link': i['link']}
-                for i in side['items']
-                if 'title' in i and 'link' in i
-            ],
-        }
+    # side_journeys ("More to explore (optional)") is deliberately not carried
+    # over: a guide is often opened on its own, where "At this point in your
+    # journey" is untrue. See grafana/interactive-tutorials#838.
 
     return data
 

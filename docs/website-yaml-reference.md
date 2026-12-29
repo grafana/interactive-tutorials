@@ -72,11 +72,13 @@ These fields appear in current `website.yaml` files but are not read by any temp
 | `cta.troubleshooting.title`         | string | Heading for the troubleshooting block shown after a `success` CTA when the user clicks the "not successful" option. Read by `success.html`. |
 | `cta.troubleshooting.items[].title` | string | Display title of a troubleshooting link.                                                                                                    |
 | `cta.troubleshooting.items[].link`  | string | URL of a troubleshooting link.                                                                                                              |
-| `side_journeys.title`               | string | Heading for the side-trip block. Conventionally `More to explore (optional)`. Rendered by `side-journeys.html`.                             |
-| `side_journeys.heading`             | string | Lead-in sentence above the list.                                                                                                            |
-| `side_journeys.items[].title`       | string | Display title of the side trip.                                                                                                             |
-| `side_journeys.items[].link`        | string | URL or site-relative path.                                                                                                                  |
-| `side_journeys.items[].anchor`      | string | Optional fragment appended to the link.                                                                                                     |
+| `related_journeys`                  | object | Final step (`end-journey/`) only: paths to take next. Same fields as the [path-level](#path-level-fields) `related_journeys`.                 |
+
+### Rendered but no longer written
+
+| Field           | Notes |
+| --------------- | ----- |
+| `side_journeys` | The step-level "More to explore (optional)" block (`title`, `heading`, `items[].title`, `items[].link`, `items[].anchor`), rendered by `side-journeys.html` when present. Don't add it to new or converted packages: a guide is often opened on its own, where its "At this point in your journey" lead-in is untrue. Existing occurrences are being removed ([#838](https://github.com/grafana/interactive-tutorials/issues/838)). |
 
 ### Not used by the website and to-be-removed
 
@@ -126,8 +128,9 @@ That would require:
 
 - The final step directory is conventionally named `end-journey/` (some paths use `end-<topic>/`).
   Its `cta.type` is `conclusion`.
-- A path's `related_journeys` lives only at the path level.
-  A step's analogous block is `side_journeys`.
+- `related_journeys` lives at the path level and, optionally, on the final step (`end-journey/`), where it suggests paths to take next.
+  Write "path", not "journey", in its `title` and `heading`.
+- Don't add `side_journeys` to steps (see [Rendered but no longer written](#rendered-but-no-longer-written)).
 - Path-level `weight` values are spaced (for example, 100, 200, 300) so paths can be reordered without renumbering.
 - `description` should be a single sentence and avoid duplicating `menuTitle`.
 
