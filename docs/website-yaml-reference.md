@@ -36,7 +36,7 @@ There are two kinds of `website.yaml`:
 | -------------------------------- | ------ | -------------------------------------------------------------------------------------------------------------------------------- |
 | `show_play`                      | bool   | Set to `false` to hide the play button. Defaults to shown when omitted. Read by `single-journey-main.html` and `path-card.html`. |
 | `show_cloud`                     | bool   | Set to `false` on a path that only works on Grafana Play, so the page doesn't offer **Open in Grafana Cloud**. Defaults to shown when omitted. The website must read this field on the path page, the path card, and the `learning-path` shortcode. |
-| `related_journeys.title`         | string | Heading for the related paths block. Conventionally `Related paths`. Rendered by `related-journeys.html`.                        |
+| `related_journeys.title`         | string | Heading for the related block. Use `Related guides` when the items are learning paths. Rendered by `related-journeys.html`.                        |
 | `related_journeys.heading`       | string | Lead-in sentence above the list.                                                                                                 |
 | `related_journeys.items[].title` | string | Display title of the related path.                                                                                               |
 | `related_journeys.items[].link`  | string | URL or site-relative path to the related path.                                                                                   |
@@ -129,8 +129,8 @@ That would require:
 - The final step directory is conventionally named `end-journey/` (some paths use `end-<topic>/`).
   Its `cta.type` is `conclusion`.
 - `related_journeys` lives at the path level and, optionally, on the final step (`end-journey/`), where it suggests paths to take next.
-  On the final step it is metadata only: when the page renders from `content.json`, the website skips it, so the visible "Related paths" links must also be a markdown block in that step's `content.json`.
-  Where its items are learning paths, write "path", not "journey", in its `title` and `heading`.
+  On the final step it is metadata only: when the page renders from `content.json`, the website skips it, so the visible "Related guides" links must also be a markdown block in that step's `content.json`.
+  Where its items are learning paths, use the `title` "Related guides" and a `heading` that doesn't call the set a "path", "learning path", or "journey".
   Keep "journey" when an item links to a Grafana Learn journey (`/docs/learning-hub/`).
 - Don't add `side_journeys` to steps (see [Rendered but no longer written](#rendered-but-no-longer-written)).
 - Path-level `weight` values are spaced (for example, 100, 200, 300) so paths can be reordered without renumbering.

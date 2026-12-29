@@ -38,7 +38,7 @@ Tag every finding when writing the workbook. **Author-facing change requests alw
 | Secrets auto-filled (`doIt: true`) | | |
 | Confirmed 404 in `website.yaml` supplementary fields | | |
 | Prose only in legacy markdown (conversion PR) | | |
-| Guide endings that only work in path order: next-milestone teaser, "More to explore" / `side_journeys`, "journey" for the path ([guide endings](learning-hub-standards.md#guide-endings)) | | |
+| Guide endings that only work in path order: next-milestone teaser, "More to explore" / `side_journeys`, naming the set of guides ([guide endings](learning-hub-standards.md#guide-endings)) | | |
 | Cover `## Troubleshooting` with no `hint` in any guide, or legacy cover `## More to explore` | | |
 
 **After live test:** promote remaining **internal** polish to **post inline** when Block Editor or Playwright failed on that step, or when the reviewer confirms an ambiguity (e.g. framing).
@@ -83,7 +83,7 @@ Run via [audit-guide](../audit-guide/SKILL.md) plus confirm every row:
 | Missing `verify` on save | internal until live fails |
 | "In the next milestone, you'll …" teaser, including inside another markdown block | **post inline** — remove it; see [guide endings](learning-hub-standards.md#guide-endings) |
 | "More to explore (optional)" block | **post inline** — remove it, and the step's `website.yaml` `side_journeys` |
-| "Journey" meaning the learning path, or doc links called "paths" | **post inline** — write "path" / "topics"; keep other senses such as "critical user journeys" |
+| Learner-facing text names the set of guides ("this journey", "this path", "learning path", "milestone"), or doc links called "paths" or "journeys" | **post inline** — use the set's title or "these guides"; call doc links topics or docs; keep "journey" for Grafana Learn journeys and other senses such as "critical user journeys" |
 | Ungated `image`/`video`/markdown `![]()` (no `renderer:website` conditional) | **post inline** — wrap in `conditional` (`renderer:website`, `whenFalse: []`; dual-branch for mixed prose+images). Do not flag plain YouTube text links or `website.yaml` `cta.image` — those are out of scope for this gate. See [learning-path-authoring.md](../../../docs/learning-path-authoring.md#screenshots-and-videos-website-only-in-pathfinder) |
 
 LH prose checks: [learning-hub-standards.md](learning-hub-standards.md) — **post inline** when the author must change structure or required fields; **internal** for wording polish only.

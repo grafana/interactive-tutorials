@@ -78,21 +78,25 @@ def write_yaml(path, data, force):
     return True
 
 
-def path_wording(text):
-    """Return text with "journey(s)" replaced by "path(s)", keeping capitalization.
+# Learner-facing text never names a set of guides ("learning path", "path",
+# "milestone", or "journey" for the set); see the glossary in
+# docs/learning-path-authoring.md. "Journey" means a Grafana Learn journey.
+SET_WORDS = re.compile(r'\b(learning paths?|paths?|milestones?|journeys?)\b', re.IGNORECASE)
+LEARN_JOURNEY_SET_WORDS = re.compile(r'\b(learning paths?|paths?|milestones?)\b', re.IGNORECASE)
+TEMPLATE_HEADING = re.compile(
+    r'^Consider taking the following (?:paths?|journeys?) '
+    r'(before you start|after you complete) this (?:path|journey|one)\.?$',
+    re.IGNORECASE,
+)
+HEADING_BEFORE = 'Consider taking the following guides before you start.'
+HEADING_AFTER = 'Consider taking the following guides next.'
+RELATED_TITLE = 'Related guides'
 
-    Learning paths are "paths" in learner-facing text; "journey" is reserved for
-    Grafana Learn journeys. Only use this on text that refers to learning paths.
-    """
-    def replace(match):
-        word = match.group(0)
-        new = 'paths' if word.lower() == 'journeys' else 'path'
-        return new.capitalize() if word[0].isupper() else new
-
-    return re.sub(r'\b[Jj]ourneys?\b', replace, text)
+# Headings copied as written that still need a person to reword them.
+WARNINGS = []
 
 
-def build_path_frontmatter(index_fm, manifest):
+def build_path_frontmatter(index_fm, manifest, label=''):
     """Return the complete static frontmatter dict for a learning-path cover page."""
     data = {}
 
@@ -120,22 +124,26 @@ def build_path_frontmatter(index_fm, manifest):
     if 'keywords' in index_fm:
         data['keywords'] = list(index_fm['keywords'])
 
-    related = build_related_journeys(
-        index_fm, 'Consider taking the following paths before you start this path.'
-    )
+    related = build_related_journeys(index_fm, HEADING_BEFORE, label)
     if related:
         data['related_journeys'] = related
 
     return data
 
 
-def build_related_journeys(fm, default_heading):
+def build_related_journeys(fm, default_heading, label=''):
     """Return the related_journeys block from frontmatter, or None if it has no items.
 
-    When every item links to a learning path, text that calls those paths
-    "journeys" is rewritten to "paths". When any item links elsewhere, such as
-    a Grafana Learn journey under /docs/learning-hub/, "journey" may be the
-    right word, so the title and heading are copied as written.
+    When every item links to a learning path, the title becomes "Related guides"
+    and a template heading ("Consider taking the following paths after you
+    complete this journey.") becomes the standard one. Any other heading is
+    copied as written, and a warning is recorded if it names a set of guides,
+    because rewording free text needs a person.
+
+    When any item links elsewhere, such as a Grafana Learn journey under
+    /docs/learning-hub/, "journey" may be the right word, so the title and
+    heading are copied as written, with a warning if they say "path" or
+    "milestone".
     """
     related = fm.get('related_journeys') or {}
     items = [
@@ -145,17 +153,22 @@ def build_related_journeys(fm, default_heading):
     ]
     if not items:
         return None
+
     if all(is_learning_path_link(i['link']) for i in items):
-        return {
-            'title': path_wording(related.get('title', 'Related paths')),
-            'heading': path_wording(related.get('heading', default_heading)),
-            'items': items,
-        }
-    return {
-        'title': related.get('title', 'Related journeys'),
-        'heading': related.get('heading', ''),
-        'items': items,
-    }
+        heading = related.get('heading', default_heading)
+        template = TEMPLATE_HEADING.match(heading.strip())
+        if template:
+            heading = HEADING_BEFORE if template.group(1).lower() == 'before you start' else HEADING_AFTER
+        elif SET_WORDS.search(heading):
+            WARNINGS.append(f"{label}: reword related_journeys heading by hand: {heading!r}")
+        return {'title': RELATED_TITLE, 'heading': heading, 'items': items}
+
+    title = related.get('title', 'Related journeys')
+    heading = related.get('heading', '')
+    for field, text in (('title', title), ('heading', heading)):
+        if LEARN_JOURNEY_SET_WORDS.search(text):
+            WARNINGS.append(f"{label}: reword related_journeys {field} by hand: {text!r}")
+    return {'title': title, 'heading': heading, 'items': items}
 
 
 def is_learning_path_link(link):
@@ -163,7 +176,7 @@ def is_learning_path_link(link):
     return '/docs/learning-paths/' in link
 
 
-def build_milestone_frontmatter(milestone_fm):
+def build_milestone_frontmatter(milestone_fm, label=''):
     """Return the complete static frontmatter dict for a milestone page."""
     data = {}
 
@@ -184,13 +197,11 @@ def build_milestone_frontmatter(milestone_fm):
     if 'keywords' in milestone_fm:
         data['keywords'] = list(milestone_fm['keywords'])
 
-    # The final (conclusion) step can suggest paths to take next. This is
+    # The final (conclusion) step can suggest guides to take next. This is
     # metadata only: the website skips it on pages rendered from content.json,
     # so visible links must also be a markdown block in that step's content.json.
     if cta_type == 'conclusion':
-        related = build_related_journeys(
-            milestone_fm, 'Consider taking the following paths after you complete this path.'
-        )
+        related = build_related_journeys(milestone_fm, HEADING_AFTER, label)
         if related:
             data['related_journeys'] = related
 
@@ -263,7 +274,7 @@ def main():
 
         manifest = read_json(lj_dir / 'manifest.json')
         index_fm = read_frontmatter(index_md)
-        path_data = build_path_frontmatter(index_fm, manifest)
+        path_data = build_path_frontmatter(index_fm, manifest, f"{lj_dir.name}/website.yaml")
 
         if not path_data:
             print(f"skip  {lj_dir.name}: no usable frontmatter in learning-paths/{slug}/_index.md")
@@ -285,7 +296,9 @@ def main():
             if not milestone_fm:
                 continue
 
-            milestone_data = build_milestone_frontmatter(milestone_fm)
+            milestone_data = build_milestone_frontmatter(
+                milestone_fm, f"{lj_dir.name}/{milestone_dir.name}/website.yaml"
+            )
             if not milestone_data:
                 continue
 
@@ -298,6 +311,10 @@ def main():
                 print(f"skip  {rel}: exists (use --force to overwrite)")
 
     print(f"\n{written} written, {skipped} skipped")
+    if WARNINGS:
+        print(f"\n{len(WARNINGS)} related_journeys texts to reword by hand:", file=sys.stderr)
+        for warning in WARNINGS:
+            print(f"  {warning}", file=sys.stderr)
 
 
 if __name__ == '__main__':

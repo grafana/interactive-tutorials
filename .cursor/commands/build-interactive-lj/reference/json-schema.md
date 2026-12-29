@@ -365,7 +365,7 @@ blocks at the END of the `blocks` array.
 
 | Frontmatter Key | Output Block Title | Description |
 |------------------|--------------------|-------------|
-| `related_journeys` | `### Related paths` | Links to other learning paths |
+| `related_journeys` | `### Related guides` | Links to other sets of guides |
 | `cta.troubleshooting` | `### Troubleshooting` | Links to troubleshooting documentation |
 
 ### Don't carry over
@@ -376,7 +376,7 @@ A guide is often opened on its own (from a Grafana Learn journey, a recommendati
 |--------|-----|
 | `side_journeys` ("More to explore (optional)", "At this point in your journey, you can explore the following paths:") | "Your journey" is untrue for a learner who came from a Learn journey, and the links are documentation, not paths. Don't write it to `content.json` or `website.yaml`. |
 | Next-milestone teasers ("In the next milestone, you'll …") | There is no next milestone on screen when the guide runs on its own, and Pathfinder's completion panel names it when there is. If the teaser shares a markdown block with other prose, remove only the teaser. |
-| "Journey" meaning the path ("Congratulations on completing this journey!") | Write "path". "Journey" means a Grafana Learn journey. |
+| Naming the set of guides: "this journey", "this path", "learning path", "milestone" ("Congratulations on completing this journey!") | Use the set's title, or "these guides" where the title is on screen. "Journey" means a Grafana Learn journey. |
 
 ### Formatting Rules
 
@@ -387,16 +387,16 @@ Each supplementary block uses a **horizontal rule divider** (`---`) followed by 
 Supplementary blocks MUST appear at the end of the `blocks` array, in this order:
 
 1. Main body content (markdown, interactive, multistep blocks)
-2. **Related paths** (from `related_journeys`)
+2. **Related guides** (from `related_journeys`)
 3. **Troubleshooting** (from `cta.troubleshooting`)
 
 ### Examples
 
-**Related paths** (from `related_journeys`):
+**Related guides** (from `related_journeys`):
 ```json
 {
   "type": "markdown",
-  "content": "---\n\n### Related paths\n\nConsider taking the following paths after you complete this path.\n\n- [Explore metrics using Metrics Drilldown](/docs/learning-paths/drilldown-metrics/)"
+  "content": "---\n\n### Related guides\n\nConsider taking the following guides next.\n\n- [Explore metrics using Metrics Drilldown](/docs/learning-paths/drilldown-metrics/)"
 }
 ```
 
@@ -429,10 +429,10 @@ Before proceeding to selector discovery, verify EACH content.json file:
 - [ ] Interactive blocks have empty `"reftarget": ""` (selectors added in Step 5)
 
 ### Supplementary Content:
-- [ ] **`related_journeys` from frontmatter** → included as "Related paths" markdown block (if present), with "path" rather than "journey" in its lead-in when the items are learning paths (keep "journey" for links to Grafana Learn journeys under `/docs/learning-hub/`)
+- [ ] **`related_journeys` from frontmatter** → included as "Related guides" markdown block (if present), with a lead-in that doesn't name the set (keep "journey" for links to Grafana Learn journeys under `/docs/learning-hub/`)
 - [ ] **`cta.troubleshooting` from frontmatter** → included as "Troubleshooting" markdown block (if present)
 - [ ] **No `side_journeys`** → no "More to explore (optional)" block in `content.json` and no `side_journeys` in `website.yaml`
 - [ ] **No next-milestone teaser** → no "In the next milestone, you'll …" anywhere, including inside other markdown blocks
-- [ ] **"Path", not "journey"** → guide prose calls the learning path a "path"
+- [ ] **Set not named** → no "path", "learning path", "milestone", or "journey" for the set in learner-facing text; use its title or "these guides"
 
 **If any check fails, fix before continuing.**

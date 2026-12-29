@@ -162,7 +162,7 @@ Final milestone should close the path.
 |---|---|
 | Exists | No `end-journey/` (or `end-<topic>/`) with `cta.type: conclusion` |
 | Summary | No recap of what the user accomplished |
-| Wording | Calls the learning path a "journey" ("Congratulations on completing this journey!") — write "path" |
+| Wording | Names the set of guides ("Congratulations on completing this journey!", "this path") — use its title |
 | `menuTitle` | Not "Destination reached!" (or peer-consistent variant) |
 
 `end-journey` recap must reference only milestones in path `manifest.json` `milestones` — not framing packages excluded from the array.
@@ -189,20 +189,22 @@ Final milestone should close the path.
 
 ## Guide endings
 
-A guide is often opened on its own — a Grafana Learn journey hands off single guides by ID, out of path order, and recommendations and search open single guides too. Pathfinder shows "Next in your path" only when the guide runs inside its path. Guide endings must read correctly both ways.
+A guide is often opened on its own — a Grafana Learn journey hands off single guides by ID, out of path order, and recommendations and search open single guides too. Pathfinder currently shows "Next in your path" only when the guide runs inside its path. Guide endings must read correctly both ways.
 
 | Check | Notes |
 |---|---|
 | "In the next milestone, you'll …" teaser, as its own block or inside another markdown block | Post inline — remove it. Pathfinder's completion panel already names the next milestone when there is one. |
 | "More to explore (optional)" block in `content.json`, or `side_journeys` in step `website.yaml` | Post inline — remove both. "At this point in your journey" is untrue for a guide opened on its own. If a doc link is essential, put it in the guide's prose where it's needed. |
-| "Journey" meaning the learning path ("this journey", "your journey", "Throughout this journey") | Post inline — write "path". In-product vocabulary: journey → sections → pages; path → milestones; guide → steps. "Journey" stays where it means something else (for example, "critical user journeys"). |
-| Documentation links called "paths" | Post inline — they're topics or docs, not learning paths. |
+| Learner-facing text names the set of guides: "this journey", "your journey", "this path", "learning path", "milestone" | Post inline — use the set's title, or "these guides" where the title is on screen. "Journey" stays for Grafana Learn journeys and other senses (for example, "critical user journeys"). |
+| Documentation links called "paths" or "journeys" | Post inline — they're topics or docs. |
+
+Learner-facing vocabulary: a journey has sections of pages; a guide has steps. A set of guides done in order is shown by its title, never as a "learning path" or its guides as "milestones". Internal names don't change: `type: "path"` manifests, `-lj` directories, `/docs/learning-paths/` URLs, and field names such as `related_journeys`.
 
 ---
 
 ## Related journeys
 
-Path-level `related_journeys` in `website.yaml` = **soft recommendations** on the landing page (helpful background, not required). Where its items are learning paths, write "path", not "journey", in its `title` and `heading`. Keep "journey" when an item links to a Grafana Learn journey (`/docs/learning-hub/`), as in "This path is the hands-on part of the following journey:".
+Path-level `related_journeys` in `website.yaml` = **soft recommendations** on the landing page (helpful background, not required). Where its items are learning paths, title it "Related guides" and use a lead-in that doesn't name the set. Keep "journey" when an item links to a Grafana Learn journey (`/docs/learning-hub/`), but not for the set itself: "These guides are the hands-on part of the following journey:", not "This path is …".
 
 | Acceptable | Problematic |
 |---|---|
@@ -306,7 +308,7 @@ Quick scan during Phase 1 (route via [finding routing](reference-checks.md#findi
 | Orphan links (404) | `website.yaml` supplementary fields |
 | Scope creep | Milestone tries to teach too much |
 | Abrupt ending | Missing or thin `end-journey` |
-| Endings that only work in path order | Next-milestone teasers, "More to explore" / `side_journeys`, "journey" for the path — see [Guide endings](#guide-endings) |
+| Endings that only work in path order | Next-milestone teasers, "More to explore" / `side_journeys`, naming the set ("this journey", "this path") — see [Guide endings](#guide-endings) |
 | Help that doesn't exist | Cover `## Troubleshooting` with no `hint` in any guide |
 | Made-up procedures | Steps not verified against product |
 | Path reads like docs | Long reference sections, no doing |

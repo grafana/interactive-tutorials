@@ -52,7 +52,7 @@ For background on how this command relates to `/create-learning-path`, refer to 
 Legacy website paths assume the learner reads every milestone in order from the cover. In Pathfinder, a guide is often opened on its own, so drop or rewrite template text that is only true in order:
 
 - **No next-milestone teaser.** Don't write "In the next milestone, you'll …", and remove it when it appears in the source prose. Pathfinder's completion panel already names the next milestone when there is one. If the teaser shares a markdown block with other prose, remove only the teaser sentence.
-- **"Path", not "journey".** In guide prose, a learning path is a "path" ("Congratulations on completing this path!", "In this path, you have:"). "Journey" means a Grafana Learn journey. Keep "journey" where it means something else, such as "critical user journeys".
+- **Don't name the set of guides.** In text a learner sees, don't call a learning path a "path", "learning path", "milestone", or "journey". Use its title ("Congratulations on completing Monitor a Linux server!"), or "these guides" where the title is already on screen ("In these guides, you:"). "Journey" means a Grafana Learn journey: keep it for links to `/docs/learning-hub/` and for other senses such as "critical user journeys".
 - **Cover template blocks.** Don't carry over the cover's "## More to explore" block ("We'll provide you opportunities where it makes sense."). Keep a "## Troubleshooting" block only when at least one guide in the path has a `hint` field.
 
 ---

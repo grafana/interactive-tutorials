@@ -456,7 +456,7 @@ Content transformation rules:
 - **Remove "Grafana Cloud account" prerequisites** — any prerequisite or requirement bullet point that says the user needs a Grafana Cloud account (e.g., "A Grafana Cloud account. To create an account, refer to...") is redundant for Pathfinder users, who are already in Grafana. Remove these bullet points entirely.
 - **Record gated media and removed prerequisites in migration notes** — for every screenshot/video wrapped in a `renderer:website` conditional, and for every prerequisite removed by the above rules, record the change under `## Content Removed During Migration` (or a `## Website-only media` subsection). This provides a clear audit trail.
 - **Drop the cover template blocks** — legacy covers end with "## More to explore" ("We'll provide you opportunities where it makes sense.") and "## Troubleshooting" ("If you get stuck, we've got your back! …"). Always drop "More to explore". Drop "Troubleshooting" unless at least one guide in the path has a `hint` field; otherwise it promises help that doesn't exist. Record each drop in migration notes.
-- **Say "path", not "journey"** — when the cover prose calls the learning path a "journey" ("this journey", "your journey"), write "path". "Journey" means a Grafana Learn journey.
+- **Don't name the set of guides** — when the cover prose calls the learning path a "journey", "path", or "learning path", or its guides "milestones", use the set's title or "these guides" instead. "Journey" means a Grafana Learn journey.
 - Do NOT add a markdown title (`## Title`) — the `title` field handles that
 
 #### 9. Validate
