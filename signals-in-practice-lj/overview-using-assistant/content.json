@@ -1,0 +1,92 @@
+{
+  "schemaVersion": "1.1.0",
+  "id": "signals-in-practice-overview-using-assistant",
+  "title": "Using Assistant",
+  "blocks": [
+    {
+      "type": "markdown",
+      "content": "Assistant takes a question in natural language, works out which connected data source can answer it, writes and runs the query, and returns the result."
+    },
+    {
+      "type": "markdown",
+      "content": "Look at the query behind the answer. To see it, read the reply first, because Assistant often names the data source and prints the query there. If the reply has a chart, the chart carries a **Panel actions** menu, the three dots at its top right: **Show query** gives you the query, and **Open in Explore** opens it with its data source and time range. The Reading the generated query section shows you what to look for."
+    },
+    {
+      "type": "markdown",
+      "content": "Assistant responds best to clear, action-oriented prompts. Here are the rules to keep in mind when prompting Assistant:\n\n- Start prompts with action verbs like **Create**, **Explain**, or **List**.\n- Add timeframe and scope after the verb.\n- Use @ to mention specific data sources, dashboards, or panels.\n- Break complex requests into smaller prompts.\n- Start a new conversation when you switch topics. A conversation carries its context forward, which helps while you circle one question and gets in your way once the subject has changed."
+    },
+    {
+      "type": "markdown",
+      "content": "### Mentions\n\nType @ in your message to mention a specific data source, dashboard, or panel. Mentions help Assistant query the right data and give more accurate answers, so \"Show me error rates\" becomes \"Show me error rates from @my-application-logs\". Mentions matter most when your Grafana has several data sources of the same type: type @ and the name, as in `@prometheus-prod`, and Assistant targets the one you mean."
+    },
+    {
+      "type": "markdown",
+      "content": "### Quickstarts\n\nQuickstart prompts let you trigger common prompts with one click, and you can create and save your own. Your Grafana administrator can publish team quickstarts in **Assistant settings**. Quickstarts are the fastest first moves in an unfamiliar Grafana stack, because they are already pointed at things that exist."
+    },
+    {
+      "type": "markdown",
+      "content": "### Prompts to start with\n\nAn example of a good first prompt for a new user is \"Show me CPU usage for the API service.\" Type it as written: CPU is the central processing unit, the part of a machine doing the computing, and the API service is whichever service in your systems answers requests from other software through an application programming interface. Assistant detects the right data source, generates the query, and presents results with visualizations and insights. Notice that the prompt leaves out a data source name, a query language, and a time range. That is on purpose: a broad prompt is what you want for a first look. It is also why this prompt skips the time range tip in the list below. Start wide to see what is there, then add the time range once you have a real question. Other starter prompts include:\n\n- \"Create a dashboard for monitoring my database performance\"\n- \"Help me build a query to find all error logs from the last hour\"\n- \"Show me dashboards related to Kubernetes monitoring\"\n- \"Why is my application responding slowly?\""
+    },
+    {
+      "type": "markdown",
+      "content": "A few habits will help you build good prompts:\n\n- **Include time ranges when possible:** A phrase like \"last 15 minutes\" or \"over the past 24 hours\" helps Assistant pick the right window and avoid scanning too much data.\n- **Start broad, then refine:** Ask for a general query first, then follow up with filters, groupings, or aggregations in later messages.\n- **Ask for explanations:** Paste an existing query and ask \"Explain this query\" to understand what it does before you modify it.\n- **Keep historical questions inside the supported window:** Assistant chat and Workspace support absolute timestamps up to three years in the past for query tools."
+    },
+    {
+      "type": "markdown",
+      "content": "When it comes to permissions, Assistant can only access dashboards, data sources, and features that you already have permission to use."
+    },
+    {
+      "type": "markdown",
+      "content": "The same thing holds from the other direction: if you cannot view a dashboard or dataset, neither can Assistant. Data source permissions are enforced the same way, so Assistant can only query sources you already have access to, and it cannot bypass existing restrictions. Even the search behind Assistant's memory is filtered, so you can only discover and reference dashboards you have access to view, and for infrastructure data, access is denied by default when permissions cannot be verified."
+    },
+    {
+      "type": "markdown",
+      "content": "### What this means for you\n\n- **Nothing to sign in to:** Assistant is already present in your stack. Click the sparkle icon at the top of the page to start, and nothing else is needed.\n- **Grafana sits between you and the model:** Assistant runs inside your stack, and Grafana Cloud routes all communication with external model providers through its own infrastructure, so you never connect to a model provider directly.\n- **Different answers for different people:** Assistant respects user access, so each user may get slightly different answers based on their permissions."
+    },
+    {
+      "type": "markdown",
+      "content": "**What you paste stays in the conversation:** The chat box is a record, so what you paste into it stays in it, and Assistant treats sensitive information you paste like any other conversation content. Contact Grafana Support if you shared something you did not intend to keep and need help with a data removal request."
+    },
+    {
+      "type": "markdown",
+      "content": "### Knowledge check (True/False)\n\nSelect one answer, then select **Check Answer**. A wrong answer tells you why, and you can try again."
+    },
+    {
+      "type": "quiz",
+      "id": "check-using-assistant",
+      "question": "Assistant can show you data you do not already have permission to see.",
+      "shuffle": false,
+      "choices": [
+        {
+          "id": "true",
+          "text": "True",
+          "hint": "Assistant can only access the dashboards, data sources, and features you already have permission to use, and it cannot bypass existing data source restrictions."
+        },
+        {
+          "id": "false",
+          "text": "False",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "type": "markdown",
+      "content": "### Exercise 5: three prompts, in this order\n\nFirst, type\n\n<pre><code>List the data sources available to me as a table.</code></pre>\n\nand keep one name from the result. Second, using that name, type a prompt in this shape: verb first, scope after it, target named with @. Something like\n\n<pre><code>Explain what @&lt;the name you found&gt; contains, and list the kinds of data it covers.</code></pre>\n\nThird, ask a broad question, read the reply, and then narrow it with a second message.\n\nGrafana Play alternative: [https://play.grafana.org/](https://play.grafana.org/) lets you explore Assistant workflows without signing in."
+    },
+    {
+      "type": "markdown",
+      "content": "Try it yourself first. Then select the heading to compare."
+    },
+    {
+      "type": "collapsible",
+      "title": "A good result",
+      "collapsed": true,
+      "blocks": [
+        {
+          "type": "markdown",
+          "content": "The second prompt comes back about the thing you named and nothing else, and your third message visibly narrows the second reply. If the reply drifts to a different data source, check whether the @ mention actually attached to a name in the list. If the first prompt returns nothing, you have no data sources assigned to you yet."
+        }
+      ]
+    }
+  ]
+}
