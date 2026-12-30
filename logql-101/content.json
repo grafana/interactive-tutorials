@@ -4,20 +4,26 @@
   "blocks": [
     {
       "type": "markdown",
-      "content": "Welcome to your hands-on introduction to LogQL - Grafana Loki's powerful query language for logs! This interactive guide will teach you how to search, filter, and analyze logs like a pro.\n\nLogQL is inspired by PromQL (Prometheus Query Language) and provides a simple yet powerful way to query and aggregate log data. Let's get started!"
+      "content": "LogQL is the query language of Grafana Loki. In this guide you write LogQL queries in Explore against sample Nginx web server logs on Grafana Play.\n\nYou will learn how to:\n\n- Select a Loki data source and a time range\n- Write a label selector\n- Narrow results with line filters\n- Parse JSON logs and filter on a field\n- Format log lines with line_format\n- Match patterns with regular expressions\n- Turn logs into a time series\n\nIf you leave Explore and come back, check that your data source, **Last 24 hours**, and **Code** mode are still selected before you continue."
     },
     {
-      "type": "markdown",
-      "content": "## 🎯 What You'll Learn\n\n- 🔍 **Basic log queries** - Search and filter logs\n- 🏷️ **Label selectors** - Filter by metadata\n- 📊 **Log aggregations** - Count and summarize log data\n- ⚡ **Advanced patterns** - Parse and extract values from logs"
-    },
-    {
-      "type": "markdown",
-      "content": "## 🚀 Let's Get Started\n\nIn this tutorial, you'll learn how to craft powerful LogQL queries to extract insights from your log data. We'll start with simple queries and progressively build up to more advanced use cases."
+      "type": "interactive",
+      "action": "navigate",
+      "reftarget": "/explore",
+      "requirements": [
+        "has-permission:datasources:explore"
+      ],
+      "verify": "on-page:/explore",
+      "objectives": [
+        "on-page:/explore"
+      ],
+      "tooltip": "Explore is where you run ad hoc queries against a data source.",
+      "content": "Open **Explore**."
     },
     {
       "type": "input",
       "id": "loki-source-choice",
-      "prompt": "Choose the Loki data source containing the Nginx sample logs used in this guide.",
+      "prompt": "Choose the Loki data source with the sample Nginx logs. The queries in this guide only return data from those logs, so on Grafana Play choose **LokiNGINXLogs**.",
       "inputType": "datasource",
       "variableName": "lokiSource",
       "datasourceFilter": "loki",
@@ -25,12 +31,15 @@
     },
     {
       "type": "markdown",
-      "content": "Before we can query logs, we need to select a Loki data source. The data source picker allows you to choose which Loki instance to query against."
+      "content": "To write your first LogQL query, complete the following steps:"
     },
     {
       "type": "section",
-      "id": "select-datasource",
-      "title": "Select Your Data Source",
+      "id": "write-first-logql-query",
+      "requirements": [
+        "has-datasource:LokiNGINXLogs"
+      ],
+      "title": "Write your first LogQL query",
       "blocks": [
         {
           "type": "interactive",
@@ -43,127 +52,569 @@
             "exists-reftarget"
           ],
           "doIt": true,
+          "tooltip": "Every query in this guide runs against this data source.",
           "content": "Select **{{lokiSource}}** in the **Data source** picker."
+        },
+        {
+          "type": "multistep",
+          "content": "Click the time picker, then click **Last 24 hours**.",
+          "requirements": [
+            "on-page:/explore"
+          ],
+          "steps": [
+            {
+              "action": "highlight",
+              "reftarget": "button[data-testid='data-testid TimePicker Open Button']",
+              "targetstate": "aria-expanded:true",
+              "requirements": [
+                "exists-reftarget"
+              ],
+              "tooltip": "Loki only searches logs inside the selected time range."
+            },
+            {
+              "action": "highlight",
+              "reftarget": "li[data-testid='data-testid TimePicker time range option now-24h to now'] label",
+              "requirements": [
+                "exists-reftarget"
+              ],
+              "tooltip": "A known, fixed window makes your results easier to compare."
+            }
+          ]
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "div[data-testid='QueryEditorModeToggle'] label[title='Code']",
+          "requirements": [
+            "on-page:/explore",
+            "exists-reftarget"
+          ],
+          "tooltip": "Code mode lets you type LogQL directly.",
+          "content": "Click **Code** to switch the query editor to Code mode."
+        },
+        {
+          "type": "multistep",
+          "content": "Every LogQL query starts with a label selector in curly braces. Enter this one and run it:\n\n`{service_name=\"nginx_access_log\"}`\n\nIt returns all logs in the time range whose service_name label is nginx_access_log. If you type it yourself, the editor adds the closing brace and quote for you. Learn more about [labels](https://grafana.com/docs/loki/latest/get-started/labels/)",
+          "requirements": [
+            "on-page:/explore"
+          ],
+          "steps": [
+            {
+              "action": "formfill",
+              "reftarget": "textarea.inputarea.monaco-mouse-cursor-text",
+              "targetvalue": "{service_name=\"nginx_access_log\"}",
+              "requirements": [
+                "exists-reftarget"
+              ],
+              "tooltip": "A label selector picks which log streams to read."
+            },
+            {
+              "action": "highlight",
+              "reftarget": "button[data-testid='data-testid RefreshPicker run button']",
+              "requirements": [
+                "exists-reftarget"
+              ],
+              "tooltip": "Each line shown comes from a stream with this label."
+            }
+          ]
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "input[data-testid='data-testid radio-button-option logs'] + label",
+          "requirements": [
+            "on-page:/explore",
+            "exists-reftarget"
+          ],
+          "tooltip": "The steps that follow read lines from the list view.",
+          "content": "Click **Logs** above the results so they show as a list of lines, not a table."
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "div[data-testid='data-testid panel content']:has(div[data-testid='logRows'])",
+          "requirements": [
+            "on-page:/explore",
+            "exists-reftarget"
+          ],
+          "doIt": false,
+          "tooltip": "These are the log lines that matched your query.",
+          "content": "Look at the results. Raw log lines are long, so next you open one to read it field by field."
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "div[data-testid='logRows'] div[data-log-index]:not(:has(div.log-line-inline-details)) span.log-line-body",
+          "requirements": [
+            "on-page:/explore",
+            "exists-reftarget"
+          ],
+          "skippable": true,
+          "lazyRender": true,
+          "scrollContainer": "div[data-testid='logRows'] div:has(> div > div > div[data-log-index])",
+          "tooltip": "Log details split a line into its parts.",
+          "content": "Click a log line to open its details. If no lines appear, use **Do it** on the previous step to run the exact query. If a line's details are already open, skip this step.",
+          "authorNote": "Targets the first rendered log row whose details are closed, so Do it never collapses details that are already open. The scroll container is the logs panel's virtualised list; both verified live on play.grafana.org (Grafana 13.4) on 2026-12-16."
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "div.log-line-inline-details button[aria-expanded]:contains('Log line')",
+          "requirements": [
+            "on-page:/explore",
+            "exists-reftarget"
+          ],
+          "doIt": false,
+          "skippable": true,
+          "tooltip": "This is the original, unmodified text.",
+          "content": "The **Log line** section shows the line exactly as Loki stored it.",
+          "authorNote": "The log details section headers have no data-testid in Grafana 13.4, so this matches the header text inside div.log-line-inline-details. Verified live on play.grafana.org on 2026-12-16; recheck on Grafana upgrades."
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "div.log-line-inline-details button[aria-expanded]:contains('Indexed labels')",
+          "requirements": [
+            "on-page:/explore",
+            "exists-reftarget"
+          ],
+          "doIt": false,
+          "skippable": true,
+          "tooltip": "Loki indexes labels, so filtering on them is fast.",
+          "content": "The **Indexed labels** section lists the labels that identify this log stream. Label selectors filter on these.",
+          "authorNote": "The log details section headers have no data-testid in Grafana 13.4, so this matches the header text inside div.log-line-inline-details. Verified live on play.grafana.org on 2026-12-16; recheck on Grafana upgrades."
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "div.log-line-inline-details button[aria-expanded]:contains('Structured metadata')",
+          "requirements": [
+            "on-page:/explore",
+            "exists-reftarget"
+          ],
+          "doIt": false,
+          "skippable": true,
+          "tooltip": "These fields do not change which stream a line belongs to.",
+          "content": "The **Structured metadata** section holds extra fields that are stored with the line but are not labels. Learn more about [structured metadata](https://grafana.com/docs/loki/latest/get-started/labels/structured-metadata/).",
+          "authorNote": "The log details section headers have no data-testid in Grafana 13.4, so this matches the header text inside div.log-line-inline-details. Verified live on play.grafana.org on 2026-12-16; recheck on Grafana upgrades."
         }
       ]
     },
     {
       "type": "markdown",
-      "content": "Now that we have our data source selected and Code mode enabled, let's write our first LogQL query! Every LogQL query starts with a label selector enclosed in curly braces."
+      "content": "You selected a data source and a time range, ran a label selector, and read a log line's details."
+    },
+    {
+      "type": "markdown",
+      "content": "By default, Explore shows up to 1,000 lines, which is a lot to read. To narrow the results with [line filters](https://grafana.com/docs/loki/latest/query/log_queries/#line-filter-expression), complete the following steps:"
     },
     {
       "type": "section",
-      "id": "first-query",
-      "title": "Write Your First LogQL Query",
-      "requirements": ["section-completed:select-datasource"],
+      "id": "line-filters",
+      "requirements": [
+        "section-completed:write-first-logql-query"
+      ],
+      "title": "Refine results with line filters",
       "blocks": [
         {
-          "type": "interactive",
-          "action": "highlight",
-          "reftarget": "div[data-testid=\"QueryEditorModeToggle\"] label[for^=\"option-code-radiogroup\"]",
-          "requirements": ["exists-reftarget"],
-          "tooltip": "The **Code mode** allows you to write LogQL queries directly as text, giving you full control over the query syntax. This is perfect for learning LogQL's powerful query language.",
-          "content": "Switch to **Code** mode by clicking the raw query toggle to write LogQL directly."
+          "type": "multistep",
+          "content": "Add a second label to the selector and run it:\n\n`{service_name=\"nginx_access_log\", host=\"appfelstrudel\"}`\n\nMore precise selectors return fewer lines, and the query runs faster and costs less.",
+          "requirements": [
+            "on-page:/explore"
+          ],
+          "steps": [
+            {
+              "action": "formfill",
+              "reftarget": "textarea.inputarea.monaco-mouse-cursor-text",
+              "targetvalue": "{service_name=\"nginx_access_log\", host=\"appfelstrudel\"}",
+              "requirements": [
+                "exists-reftarget"
+              ],
+              "tooltip": "Each extra label narrows the set of streams Loki reads."
+            },
+            {
+              "action": "highlight",
+              "reftarget": "button[data-testid='data-testid RefreshPicker run button']",
+              "requirements": [
+                "exists-reftarget"
+              ],
+              "tooltip": "Fewer lines match now that a second label narrows the streams."
+            }
+          ]
         },
         {
-          "type": "interactive",
-          "action": "formfill",
-          "reftarget": "textarea.inputarea",
-          "targetvalue": "{service_name=\"nginx_access_log\"}",
-          "requirements": ["exists-reftarget"],
-          "tooltip": "Always start a LogQL query with a label selector. They always appear within curly braces.",
-          "content": "Write your first query by typing `{service_name=\"nginx_access_log\"}` into the query field.\n\nThis query selects all log lines from the Nginx access log service. Label selectors use the format `{label_name=\"value\"}` to filter logs by specific attributes. Add as many label selectors as you can to filter your results down faster!"
+          "type": "multistep",
+          "content": "Add a line filter that keeps lines containing 500, and run it:\n\n`{service_name=\"nginx_access_log\", host=\"appfelstrudel\"} |= \"500\"`",
+          "requirements": [
+            "on-page:/explore"
+          ],
+          "steps": [
+            {
+              "action": "formfill",
+              "reftarget": "textarea.inputarea.monaco-mouse-cursor-text",
+              "targetvalue": "{service_name=\"nginx_access_log\", host=\"appfelstrudel\"} |= \"500\"",
+              "requirements": [
+                "exists-reftarget"
+              ],
+              "tooltip": "A line filter matches text anywhere in the line."
+            },
+            {
+              "action": "highlight",
+              "reftarget": "button[data-testid='data-testid RefreshPicker run button']",
+              "requirements": [
+                "exists-reftarget"
+              ],
+              "tooltip": "Every line left contains 500 somewhere in its text."
+            }
+          ]
         },
         {
-          "type": "interactive",
-          "action": "highlight",
-          "reftarget": "button[aria-label=\"Run query\"]",
-          "requirements": ["exists-reftarget"],
-          "tooltip": "The **Run query** button executes your LogQL query and displays the results. This is how you see the actual log data that matches your query criteria.",
-          "content": "Click the **Run query** button to execute your LogQL query and see the results."
-        },
-        {
-          "type": "interactive",
-          "action": "highlight",
-          "reftarget": "div[data-testid=\"data-testid panel content\"]",
-          "requirements": ["exists-reftarget"],
-          "doIt": false,
-          "tooltip": "The **panel content** area displays the results of your LogQL query. This is where you can see the actual log data that matches your query criteria.",
-          "content": "Notice the **panel content** area where your query results are displayed. You can see that the query returned 1000 log lines, which is the default limit. Let's try to narrow down our search further."
-        },
-        {
-          "type": "markdown",
-          "content": "The `|=` operator is a filter expression used to filter log lines by the presence of a specific string. Let's use it to try to find HTTP 500 errors in the logs."
-        },
-        {
-          "type": "interactive",
-          "action": "formfill",
-          "reftarget": "textarea.inputarea",
-          "targetvalue": "{service_name=\"nginx_access_log\", host=\"appfelstrudel\"} |= \"500\"",
-          "requirements": ["exists-reftarget"],
-          "tooltip": "Let's refine our query by adding more specific filters. We're adding a **host** label selector to filter by a specific server, and using the **line filter** `|= \"500\"` to only show log entries containing \"500\" (HTTP 500 errors).",
-          "content": "Type a more specific query: `{service_name=\"nginx_access_log\", host=\"appfelstrudel\"} |= \"500\"` to filter for 500 errors from a specific host."
-        },
-        {
-          "type": "interactive",
-          "action": "highlight",
-          "reftarget": "button[data-testid=\"data-testid RefreshPicker run button\"]",
-          "requirements": ["exists-reftarget"],
-          "tooltip": "Now let's execute this refined query to see the filtered results.",
-          "content": "Click the **Run query** button to execute the refined query and see the filtered results."
-        },
-        {
-          "type": "markdown",
-          "content": "Oops! We meant to filter for HTTP 500 errors, but the query returns lines that have \"500\" anywhere in the body. We'll have to be more specific."
-        },
-        {
-          "type": "interactive",
-          "action": "formfill",
-          "reftarget": "textarea.inputarea",
-          "targetvalue": "{service_name=\"nginx_access_log\", host=\"apfelstrudel\"} |= \"500\" != \"200\"",
-          "requirements": ["exists-reftarget"],
-          "tooltip": "Let's combine both approaches! We'll use **|= \"500\"** to include lines containing \"500\" and **!= \"200\"** to exclude lines containing \"200\". This gives us a more precise filter for HTTP 500 errors.",
-          "content": "Type a combined query: `{service_name=\"nginx_access_log\", host=\"apfelstrudel\"} |= \"500\" != \"200\"` to filter for lines containing \"500\" but not \"200\"."
-        },
-        {
-          "type": "interactive",
-          "action": "highlight",
-          "reftarget": "button[data-testid=\"data-testid RefreshPicker run button\"]",
-          "requirements": ["exists-reftarget"],
-          "tooltip": "Now let's execute this combined query to see the filtered results that contain \"500\" but not \"200\".",
-          "content": "Click the **Run query** button to execute the query and see the filtered error logs."
+          "type": "multistep",
+          "content": "The results are noisy: the filter matches 500 anywhere, not only in the status code. Exclude lines that contain 200 and run it:\n\n`{service_name=\"nginx_access_log\", host=\"appfelstrudel\"} |= \"500\" != \"200\"`",
+          "requirements": [
+            "on-page:/explore"
+          ],
+          "steps": [
+            {
+              "action": "formfill",
+              "reftarget": "textarea.inputarea.monaco-mouse-cursor-text",
+              "targetvalue": "{service_name=\"nginx_access_log\", host=\"appfelstrudel\"} |= \"500\" != \"200\"",
+              "requirements": [
+                "exists-reftarget"
+              ],
+              "tooltip": "Chaining include and exclude filters removes more noise."
+            },
+            {
+              "action": "highlight",
+              "reftarget": "button[data-testid='data-testid RefreshPicker run button']",
+              "requirements": [
+                "exists-reftarget"
+              ],
+              "tooltip": "Lines with 200 anywhere in them drop out."
+            }
+          ]
         }
       ]
     },
     {
       "type": "markdown",
-      "content": "Well, that narrows it down further-- we're now only seeing lines that have a \"500\" and do not have \"200\". But there's still a better way to write this query."
+      "content": "You narrowed results with line filters, and saw that they match text anywhere in the line, not a specific field."
+    },
+    {
+      "type": "markdown",
+      "content": "These Nginx logs are JSON, so the json [parser](https://grafana.com/docs/loki/latest/query/log_queries/#json) can extract fields such as status for an exact match. To filter on a parsed field, complete the following steps:"
     },
     {
       "type": "section",
       "id": "json-query",
-      "title": "Use JSON parsing for precise filtering",
-      "requirements": ["section-completed:first-query"],
+      "requirements": [
+        "section-completed:write-first-logql-query"
+      ],
+      "title": "Parse JSON for precise filtering",
       "blocks": [
         {
-          "type": "interactive",
-          "action": "formfill",
-          "reftarget": "textarea.inputarea",
-          "targetvalue": "{service_name=\"nginx_access_log\", host=\"appfelstrudel\"} | json | status = \"500\"",
-          "requirements": ["exists-reftarget"],
-          "tooltip": "Here's a much better approach! We'll use the **| json** parser to extract structured data from the log lines, then filter by the **status** field directly. This is more precise than string matching.",
-          "content": "Type a better query: `{service_name=\"nginx_access_log\", host=\"appfelstrudel\"} | json | status = \"500\"` to parse JSON and filter by the status field."
+          "type": "multistep",
+          "content": "Parse the JSON and keep only lines whose status field is 500, then run it:\n\n`{service_name=\"nginx_access_log\", host=\"appfelstrudel\"} | json | status = \"500\"`",
+          "requirements": [
+            "on-page:/explore"
+          ],
+          "steps": [
+            {
+              "action": "formfill",
+              "reftarget": "textarea.inputarea.monaco-mouse-cursor-text",
+              "targetvalue": "{service_name=\"nginx_access_log\", host=\"appfelstrudel\"} | json | status = \"500\"",
+              "requirements": [
+                "exists-reftarget"
+              ],
+              "tooltip": "Filtering on a parsed field avoids matching 500 elsewhere in the line."
+            },
+            {
+              "action": "highlight",
+              "reftarget": "button[data-testid='data-testid RefreshPicker run button']",
+              "requirements": [
+                "exists-reftarget"
+              ],
+              "tooltip": "Only lines whose parsed status is exactly 500 remain."
+            }
+          ]
         },
         {
           "type": "interactive",
           "action": "highlight",
-          "reftarget": "button[data-testid=\"data-testid RefreshPicker run button\"]",
-          "requirements": ["exists-reftarget"],
-          "tooltip": "Now let's execute this JSON-based query to see the precise HTTP 500 error logs.",
-          "content": "Click the **Run query** button to execute the JSON parsing query and see the filtered results."
+          "reftarget": "div[data-testid='logRows'] div[data-log-index]:not(:has(div.log-line-inline-details)) span.log-line-body",
+          "requirements": [
+            "on-page:/explore",
+            "exists-reftarget"
+          ],
+          "skippable": true,
+          "lazyRender": true,
+          "scrollContainer": "div[data-testid='logRows'] div:has(> div > div > div[data-log-index])",
+          "tooltip": "The details now include the fields your query parsed.",
+          "content": "Click a log line to open its details. If no lines appear, use **Do it** on the previous step to run the exact query. If a line's details are already open, skip this step.",
+          "authorNote": "Targets the first rendered log row whose details are closed, so Do it never collapses details that are already open. The scroll container is the logs panel's virtualised list; both verified live on play.grafana.org (Grafana 13.4) on 2026-12-16."
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "div.log-line-inline-details button[aria-expanded]:contains('Parsed fields')",
+          "requirements": [
+            "on-page:/explore",
+            "exists-reftarget"
+          ],
+          "doIt": false,
+          "skippable": true,
+          "tooltip": "You can filter on or format any of these fields.",
+          "content": "The **Parsed fields** section lists the fields the JSON parser extracted at query time, such as status and request_uri.",
+          "authorNote": "The log details section headers have no data-testid in Grafana 13.4, so this matches the header text inside div.log-line-inline-details. Verified live on play.grafana.org on 2026-12-16; recheck on Grafana upgrades."
         }
       ]
+    },
+    {
+      "type": "markdown",
+      "content": "You parsed JSON logs and filtered on a field instead of raw text."
+    },
+    {
+      "type": "markdown",
+      "content": "The matching lines are still long. To show only the fields you need, complete the following steps:"
+    },
+    {
+      "type": "section",
+      "id": "line-format",
+      "requirements": [
+        "section-completed:write-first-logql-query"
+      ],
+      "title": "Format output with line_format",
+      "blocks": [
+        {
+          "type": "multistep",
+          "content": "Add line_format to show only the status and the request URI, then run it:\n\n`{service_name=\"nginx_access_log\", host=\"appfelstrudel\"} | json | status = \"500\" | line_format \"{{.status}} {{.request_uri}}\"`",
+          "requirements": [
+            "on-page:/explore"
+          ],
+          "steps": [
+            {
+              "action": "formfill",
+              "reftarget": "textarea.inputarea.monaco-mouse-cursor-text",
+              "targetvalue": "{service_name=\"nginx_access_log\", host=\"appfelstrudel\"} | json | status = \"500\" | line_format \"{{.status}} {{.request_uri}}\"",
+              "requirements": [
+                "exists-reftarget"
+              ],
+              "tooltip": "Formatting changes how lines display, not which lines match."
+            },
+            {
+              "action": "highlight",
+              "reftarget": "button[data-testid='data-testid RefreshPicker run button']",
+              "requirements": [
+                "exists-reftarget"
+              ],
+              "tooltip": "Each line now shows only the status and the request URI."
+            }
+          ]
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "div[data-testid='logRows'] div[data-log-index]:not(:has(div.log-line-inline-details)) span.log-line-body",
+          "requirements": [
+            "on-page:/explore",
+            "exists-reftarget"
+          ],
+          "skippable": true,
+          "lazyRender": true,
+          "scrollContainer": "div[data-testid='logRows'] div:has(> div > div > div[data-log-index])",
+          "tooltip": "Any parsed field can go into a line_format template.",
+          "content": "Click a log line to open its details. If no lines appear, use **Do it** on the previous step to run the exact query. If a line's details are already open, skip this step.",
+          "authorNote": "Targets the first rendered log row whose details are closed, so Do it never collapses details that are already open. The scroll container is the logs panel's virtualised list; both verified live on play.grafana.org (Grafana 13.4) on 2026-12-16."
+        },
+        {
+          "type": "interactive",
+          "action": "highlight",
+          "reftarget": "div.log-line-inline-details button[aria-expanded]:contains('Parsed fields')",
+          "requirements": [
+            "on-page:/explore",
+            "exists-reftarget"
+          ],
+          "doIt": false,
+          "skippable": true,
+          "tooltip": "Wrap a field name in double braces with a leading dot to print its value.",
+          "content": "Any field in **Parsed fields** can go in the template as {{.fieldname}}. Next you add request_method.",
+          "authorNote": "The log details section headers have no data-testid in Grafana 13.4, so this matches the header text inside div.log-line-inline-details. Verified live on play.grafana.org on 2026-12-16; recheck on Grafana upgrades."
+        },
+        {
+          "type": "multistep",
+          "content": "Add request_method to the template and run it:\n\n`{service_name=\"nginx_access_log\", host=\"appfelstrudel\"} | json | status = \"500\" | line_format \"{{.request_method}} {{.status}} {{.request_uri}}\"`",
+          "requirements": [
+            "on-page:/explore"
+          ],
+          "steps": [
+            {
+              "action": "formfill",
+              "reftarget": "textarea.inputarea.monaco-mouse-cursor-text",
+              "targetvalue": "{service_name=\"nginx_access_log\", host=\"appfelstrudel\"} | json | status = \"500\" | line_format \"{{.request_method}} {{.status}} {{.request_uri}}\"",
+              "requirements": [
+                "exists-reftarget"
+              ],
+              "tooltip": "Each added field makes the formatted line more informative."
+            },
+            {
+              "action": "highlight",
+              "reftarget": "button[data-testid='data-testid RefreshPicker run button']",
+              "requirements": [
+                "exists-reftarget"
+              ],
+              "tooltip": "The request method now leads each formatted line."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "markdown",
+      "content": "You formatted each line to show only the fields you care about. The full line is still in the log details."
+    },
+    {
+      "type": "markdown",
+      "content": "When an exact match is not enough, use =~ to match a field against a regular expression, or !~ to exclude matches. To match patterns, complete the following steps:"
+    },
+    {
+      "type": "section",
+      "id": "regex-last-resort",
+      "requirements": [
+        "section-completed:write-first-logql-query"
+      ],
+      "title": "Use regex for complex patterns",
+      "blocks": [
+        {
+          "type": "multistep",
+          "content": "Keep only requests whose URI has a numeric page parameter, then run it:\n\n`{service_name=\"nginx_access_log\", host=\"appfelstrudel\"} | json | status = \"500\" | request_uri =~ \".*page=[0-9]+.*\" | line_format \"{{.request_method}} {{.status}} {{.request_uri}}\"`",
+          "requirements": [
+            "on-page:/explore"
+          ],
+          "steps": [
+            {
+              "action": "formfill",
+              "reftarget": "textarea.inputarea.monaco-mouse-cursor-text",
+              "targetvalue": "{service_name=\"nginx_access_log\", host=\"appfelstrudel\"} | json | status = \"500\" | request_uri =~ \".*page=[0-9]+.*\" | line_format \"{{.request_method}} {{.status}} {{.request_uri}}\"",
+              "requirements": [
+                "exists-reftarget"
+              ],
+              "tooltip": "A regex on one parsed field is more precise than a regex on the whole line."
+            },
+            {
+              "action": "highlight",
+              "reftarget": "button[data-testid='data-testid RefreshPicker run button']",
+              "requirements": [
+                "exists-reftarget"
+              ],
+              "tooltip": "Only requests with a numeric page parameter remain."
+            }
+          ]
+        },
+        {
+          "type": "multistep",
+          "content": "Match every 5xx server error instead of only 500. 5.. matches 500, 502, 503, and so on. Run it:\n\n`{service_name=\"nginx_access_log\", host=\"appfelstrudel\"} | json | status =~ \"5..\" | request_uri =~ \".*page=[0-9]+.*\" | line_format \"{{.request_method}} {{.status}} {{.request_uri}}\"`",
+          "requirements": [
+            "on-page:/explore"
+          ],
+          "steps": [
+            {
+              "action": "formfill",
+              "reftarget": "textarea.inputarea.monaco-mouse-cursor-text",
+              "targetvalue": "{service_name=\"nginx_access_log\", host=\"appfelstrudel\"} | json | status =~ \"5..\" | request_uri =~ \".*page=[0-9]+.*\" | line_format \"{{.request_method}} {{.status}} {{.request_uri}}\"",
+              "requirements": [
+                "exists-reftarget"
+              ],
+              "tooltip": "One pattern replaces a list of status codes."
+            },
+            {
+              "action": "highlight",
+              "reftarget": "button[data-testid='data-testid RefreshPicker run button']",
+              "requirements": [
+                "exists-reftarget"
+              ],
+              "tooltip": "Lines with 502, 503, and other 5xx codes now appear too."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "markdown",
+      "content": "You matched parsed fields with regular expressions. Regex costs more than an exact match, so prefer = and != when they are enough."
+    },
+    {
+      "type": "markdown",
+      "content": "count_over_time counts the lines that match a query in each time window, such as one hour, and returns a time series you can graph. To turn logs into a chart, complete the following steps:"
+    },
+    {
+      "type": "section",
+      "id": "metrics-teaser",
+      "requirements": [
+        "section-completed:write-first-logql-query"
+      ],
+      "title": "Turn logs into a chart",
+      "blocks": [
+        {
+          "type": "multistep",
+          "content": "Count the 5xx server errors per hour: wrap the JSON query in count_over_time with a one-hour window, then run it:\n\n`count_over_time({service_name=\"nginx_access_log\", host=\"appfelstrudel\"} | json | status =~ \"5..\" [1h])`",
+          "requirements": [
+            "on-page:/explore"
+          ],
+          "steps": [
+            {
+              "action": "formfill",
+              "reftarget": "textarea.inputarea.monaco-mouse-cursor-text",
+              "targetvalue": "count_over_time({service_name=\"nginx_access_log\", host=\"appfelstrudel\"} | json | status =~ \"5..\" [1h])",
+              "requirements": [
+                "exists-reftarget"
+              ],
+              "tooltip": "This counts matching lines per hour instead of listing them."
+            },
+            {
+              "action": "highlight",
+              "reftarget": "button[data-testid='data-testid RefreshPicker run button']",
+              "requirements": [
+                "exists-reftarget"
+              ],
+              "tooltip": "Each series counts matching lines per hour."
+            }
+          ]
+        },
+        {
+          "type": "multistep",
+          "content": "If you see **maximum number of series (500) reached**, the query returned too many series: each different set of parsed fields becomes its own series, and Loki limits how many one query can return. Wrap the query in sum() to combine all series into one, then run it:\n\n`sum(count_over_time({service_name=\"nginx_access_log\", host=\"appfelstrudel\"} | json | status =~ \"5..\" [1h]))`",
+          "requirements": [
+            "on-page:/explore"
+          ],
+          "steps": [
+            {
+              "action": "formfill",
+              "reftarget": "textarea.inputarea.monaco-mouse-cursor-text",
+              "targetvalue": "sum(count_over_time({service_name=\"nginx_access_log\", host=\"appfelstrudel\"} | json | status =~ \"5..\" [1h]))",
+              "requirements": [
+                "exists-reftarget"
+              ],
+              "tooltip": "Aggregating reduces many series to one."
+            },
+            {
+              "action": "highlight",
+              "reftarget": "button[data-testid='data-testid RefreshPicker run button']",
+              "requirements": [
+                "exists-reftarget"
+              ],
+              "tooltip": "The graph shows one line: all 5xx errors per hour."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "markdown",
+      "content": "You counted log lines over time and aggregated the series into one chart. The same pattern works for any log query you want to graph, on a dashboard or in an alert rule."
+    },
+    {
+      "type": "markdown",
+      "content": "A practical LogQL workflow:\n\n- Start with labels to narrow the search\n- Add line filters to refine it\n- Parse structured logs for precise filters\n- Format lines so they are quick to scan\n- Use regex only when an exact match is not enough\n- Aggregate when you turn logs into metrics\n\nFor more tips, see [Query best practices](https://grafana.com/docs/loki/latest/query/bp-query/)."
     }
   ]
 }
-
