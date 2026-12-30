@@ -22,7 +22,7 @@ Make sure you have:
 - `content.json`, `manifest.json`, and `website.yaml` at the path level
 - `[milestone]/content.json`, `[milestone]/manifest.json`, and `[milestone]/website.yaml` for each milestone
 
-The `website.yaml` files are used to create deploy previews so you can see the non-interactive path before it's published to the Learning Hub.
+The `website.yaml` files are used to create deploy previews so you can see the non-interactive path before it's published to the Learning Hub. PRs that touch a `*-lj/` package (or any `website.yaml`) get a Learning Hub deploy preview automatically — watch for the bot comment with the preview URL (`/docs/learning-paths/...`). You do not need to add the `deploy-preview` label yourself for learning path PRs; other PRs can opt in by adding that label.
 
 ## Run the command
 
@@ -75,7 +75,7 @@ Use the Block Builder **PR review tool** (dev tools, pathfinder-app 1.4.5+) to l
 
 The AI verifies factual claims against the docs, updates `.github/CODEOWNERS`, cross-links the path to every learning journey that surfaces it, and reminds you to add the `lh-learning-path` label so the PR appears on the Learning Hub project board. If this path came from a learning journey, it also runs `check-journey.py --embed-url` for you and hands you the embed shortcode for the journey's slide in `website`.
 
-**Your role:** Review the generated files, then open a PR in the `interactive-tutorials` repo. If you have an embed shortcode to add back to a journey, open that PR in `website` too, but only *after* this path's PR has merged — never before, or the published slide's embed points at nothing.
+**Your role:** Review the generated files, then open a PR in the `interactive-tutorials` repo. CI builds a Learning Hub deploy preview automatically; share the bot's preview URL with reviewers. If you have an embed shortcode to add back to a journey, open that PR in `website` too, but only *after* this path's PR has merged — never before, or the published slide's embed points at nothing.
 
 ## Tips
 
