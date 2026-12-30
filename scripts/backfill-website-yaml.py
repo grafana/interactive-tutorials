@@ -88,8 +88,8 @@ TEMPLATE_HEADING = re.compile(
     r'(before you start|after you complete) this (?:path|journey|one)\.?$',
     re.IGNORECASE,
 )
-HEADING_BEFORE = 'Consider taking the following guides before you start.'
-HEADING_AFTER = 'Consider taking the following guides next.'
+HEADING_BEFORE = 'Consider completing the following guides before you start.'
+HEADING_AFTER = 'Consider completing the following guides next.'
 RELATED_TITLE = 'Related guides'
 
 # Headings copied as written that still need a person to reword them.
