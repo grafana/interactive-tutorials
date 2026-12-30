@@ -68,8 +68,8 @@ TEMPLATE_RELATED_HEADING = re.compile(
     re.IGNORECASE,
 )
 RELATED_TITLE = 'Related guides'
-HEADING_BEFORE = 'Consider taking the following guides before you start.'
-HEADING_AFTER = 'Consider taking the following guides next.'
+HEADING_BEFORE = 'Consider completing the following guides before you start.'
+HEADING_AFTER = 'Consider completing the following guides next.'
 MARKDOWN_LINK = re.compile(r'\]\(([^)\s]+)\)')
 
 # The escaped form of a paragraph break inside a JSON string.

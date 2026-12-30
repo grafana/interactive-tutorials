@@ -23,7 +23,7 @@ Most fields carry over by name (`menuTitle`, `description`, `weight`, `step`, `j
 - `{{< pathfinder/json >}}` (page body) — the body is no longer rendered from the website; conceptual prose is captured in `content.json` markdown blocks instead.
 - `side_journeys` — the "More to explore (optional)" links. A guide is often opened on its own (from a Learn journey, a recommendation, or search), where "At this point in your journey" is untrue, so packages don't carry these links in `website.yaml` or as `content.json` markdown. The `migrate-guide` skill may still read them to derive manifest `suggests`.
 
-When carrying over `related_journeys` whose items are learning paths, title it "Related guides" and use a lead-in that doesn't name the set (for example, "Consider taking the following guides next."). Keep "journey" when an item links to a Grafana Learn journey (`/docs/learning-hub/`). In guide prose: Don't name the set of guides. In text a learner sees, don't call a learning path a "path", "learning path", "milestone", or "journey". Use its title ("Congratulations on completing Monitor a Linux server!"), or "these guides" where the title is already on screen ("In these guides, you:"). "Journey" means a Grafana Learn journey: keep it for links to `/docs/learning-hub/` and for other senses such as "critical user journeys".
+When carrying over `related_journeys` whose items are learning paths, title it "Related guides" and use a lead-in that doesn't name the set (for example, "Consider completing the following guides next."). Keep "journey" when an item links to a Grafana Learn journey (`/docs/learning-hub/`). In guide prose: Don't name the set of guides. In text a learner sees, don't call a learning path a "path", "learning path", "milestone", or "journey". Use its title ("Congratulations on completing Monitor a Linux server!"), or "these guides" where the title is already on screen ("In these guides, you:"). "Journey" means a Grafana Learn journey: keep it for links to `/docs/learning-hub/` and for other senses such as "critical user journeys".
 
 `title` from the source front matter maps to the content package title (`content.json` `title`); `website.yaml` uses `menuTitle` as its title field. Refer to `docs/website-yaml-reference.md` for which fields the website build actually consumes.
 
@@ -131,7 +131,7 @@ side_journeys:
 
 ## Related Journeys (Conclusion Milestones)
 
-Legacy source wording. In `website.yaml`, when the items are learning paths, use the title "Related guides" and a lead-in that doesn't name the set ("Consider taking the following guides next."); keep "journey" when an item links to a Grafana Learn journey (`/docs/learning-hub/`):
+Legacy source wording. In `website.yaml`, when the items are learning paths, use the title "Related guides" and a lead-in that doesn't name the set ("Consider completing the following guides next."); keep "journey" when an item links to a Grafana Learn journey (`/docs/learning-hub/`):
 
 ```yaml
 related_journeys:

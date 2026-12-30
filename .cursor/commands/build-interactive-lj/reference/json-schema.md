@@ -396,7 +396,7 @@ Supplementary blocks MUST appear at the end of the `blocks` array, in this order
 ```json
 {
   "type": "markdown",
-  "content": "---\n\n### Related guides\n\nConsider taking the following guides next.\n\n- [Explore metrics using Metrics Drilldown](/docs/learning-paths/drilldown-metrics/)"
+  "content": "---\n\n### Related guides\n\nConsider completing the following guides next.\n\n- [Explore metrics using Metrics Drilldown](/docs/learning-paths/drilldown-metrics/)"
 }
 ```
 
