@@ -39,7 +39,7 @@ Falsifiable statements about the product, including:
 
 - "In this milestone you will…" framing
 - UI click paths without a product assertion
-- Learning Hub boilerplate that matches standards verbatim
+- Learning Hub boilerplate required by the standards (for example, the "Destination reached!" title). Promises of help are claims: a cover `## Troubleshooting` block claims that troubleshooting exists, so check it against the path's `hint` fields and `cta.troubleshooting` links.
 
 ---
 

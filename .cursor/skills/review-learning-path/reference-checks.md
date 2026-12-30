@@ -38,6 +38,8 @@ Tag every finding when writing the workbook. **Author-facing change requests alw
 | Secrets auto-filled (`doIt: true`) | | |
 | Confirmed 404 in `website.yaml` supplementary fields | | |
 | Prose only in legacy markdown (conversion PR) | | |
+| Guide endings that only work in path order: next-milestone teaser, "More to explore" / `side_journeys`, naming the set of guides ([guide endings](learning-hub-standards.md#guide-endings)) | | |
+| Cover `## Troubleshooting` with no `hint` in any guide, or legacy cover `## More to explore` | | |
 
 **After live test:** promote remaining **internal** polish to **post inline** when Block Editor or Playwright failed on that step, or when the reviewer confirms an ambiguity (e.g. framing).
 
@@ -79,6 +81,9 @@ Run via [audit-guide](../audit-guide/SKILL.md) plus confirm every row:
 | Multistep singleton, focus-before-formfill, `noop` misuse | post inline if compliance; else internal |
 | Secrets `doIt: true` | post inline |
 | Missing `verify` on save | internal until live fails |
+| "In the next milestone, you'll …" teaser, including inside another markdown block | **post inline** — remove it; see [guide endings](learning-hub-standards.md#guide-endings) |
+| "More to explore (optional)" block | **post inline** — remove it, and the step's `website.yaml` `side_journeys` |
+| Learner-facing text names the set of guides ("this journey", "this path", "learning path", "milestone"), or doc links called "paths" or "journeys" | **post inline** — use the set's title or "these guides"; call doc links topics or docs; keep "journey" for Grafana Learn journeys and other senses such as "critical user journeys" |
 | Ungated `image`/`video`/markdown `![]()` (no `renderer:website` conditional) | **post inline** — wrap in `conditional` (`renderer:website`, `whenFalse: []`; dual-branch for mixed prose+images). Do not flag plain YouTube text links or `website.yaml` `cta.image` — those are out of scope for this gate. See [learning-path-authoring.md](../../../docs/learning-path-authoring.md#screenshots-and-videos-website-only-in-pathfinder) |
 
 LH prose checks: [learning-hub-standards.md](learning-hub-standards.md) — **post inline** when the author must change structure or required fields; **internal** for wording polish only.
@@ -158,6 +163,8 @@ When a prose milestone is ambiguous, note it under **Internal** as “is this fr
 |---|---|
 | `id` mismatch with manifest | post inline |
 | Prose only in legacy `index.md` (conversion) | post inline |
+| `## Troubleshooting` block when no guide in the path has a `hint` | post inline — remove it |
+| Legacy `## More to explore` block ("We'll provide you opportunities …") | post inline — remove it |
 | Before you begin gaps | internal |
 | Editorial intro prose | internal |
 
@@ -300,7 +307,7 @@ Record `stack_state` in state.
 
 ## Supplementary content
 
-Duplicated `side_journeys` in `website.yaml` and `content.json` → **internal**. Recap referencing framing not in path `milestones` → **internal**.
+Any `side_journeys` in `website.yaml` or "More to explore (optional)" block in `content.json` → **post inline** (remove; see [guide endings](learning-hub-standards.md#guide-endings)). Recap referencing framing not in path `milestones` → **internal**.
 
 ---
 

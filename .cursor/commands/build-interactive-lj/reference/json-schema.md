@@ -43,10 +43,6 @@ This document defines the structure and field requirements for `content.json` fi
       "action": "highlight",
       "reftarget": "a[href='/dashboards']",
       "content": "Navigate to **Dashboards**."
-    },
-    {
-      "type": "markdown",
-      "content": "---\n\n### More to explore (optional)\n\n- [Cost management docs](/docs/grafana-cloud/cost-management-and-billing/)"
     }
   ]
 }
@@ -359,19 +355,28 @@ Convert ALL content to `markdown` blocks:
 
 ---
 
-## CRITICAL: Include ALL Supplementary Content from Frontmatter
+## CRITICAL: Include Supplementary Content from Frontmatter
 
 **The content.json files are the source of truth for learning paths.** You MUST extract and include
-ALL supplementary content from the website milestone's YAML frontmatter. These appear as markdown
+the supplementary content listed below from the website milestone's YAML frontmatter. These appear as markdown
 blocks at the END of the `blocks` array.
 
 ### Frontmatter Sections to Extract
 
 | Frontmatter Key | Output Block Title | Description |
 |------------------|--------------------|-------------|
-| `side_journeys` | `### More to explore (optional)` | Links to related documentation |
-| `related_journeys` | `### Related paths` | Links to other learning paths |
+| `related_journeys` | `### Related guides` | Links to other sets of guides |
 | `cta.troubleshooting` | `### Troubleshooting` | Links to troubleshooting documentation |
+
+### Don't carry over
+
+A guide is often opened on its own (from a Grafana Learn journey, a recommendation, or search), not from its path cover in order. Leave out text that is only true when the path is run in order:
+
+| Source | Why |
+|--------|-----|
+| `side_journeys` ("More to explore (optional)", "At this point in your journey, you can explore the following paths:") | "Your journey" is untrue for a learner who came from a Learn journey, and the links are documentation, not paths. Don't write it to `content.json` or `website.yaml`. |
+| Next-milestone teasers ("In the next milestone, you'll …") | There is no next milestone on screen when the guide runs on its own, and Pathfinder's completion panel names it when there is. If the teaser shares a markdown block with other prose, remove only the teaser. |
+| Naming the set of guides: "this journey", "this path", "learning path", "milestone" ("Congratulations on completing this journey!") | Use the set's title, or "these guides" where the title is on screen. "Journey" means a Grafana Learn journey. |
 
 ### Formatting Rules
 
@@ -382,26 +387,16 @@ Each supplementary block uses a **horizontal rule divider** (`---`) followed by 
 Supplementary blocks MUST appear at the end of the `blocks` array, in this order:
 
 1. Main body content (markdown, interactive, multistep blocks)
-2. Transition text (e.g., "In the next milestone, you'll...")
-3. **More to explore** (from `side_journeys`)
-4. **Related paths** (from `related_journeys`)
-5. **Troubleshooting** (from `cta.troubleshooting`)
+2. **Related guides** (from `related_journeys`)
+3. **Troubleshooting** (from `cta.troubleshooting`)
 
 ### Examples
 
-**More to explore** (from `side_journeys`):
+**Related guides** (from `related_journeys`):
 ```json
 {
   "type": "markdown",
-  "content": "---\n\n### More to explore (optional)\n\nAt this point in your journey, you can explore the following paths:\n\n- [Labels and Fields](/docs/grafana-cloud/visualizations/simplified-exploration/logs/labels-and-fields/)"
-}
-```
-
-**Related paths** (from `related_journeys`):
-```json
-{
-  "type": "markdown",
-  "content": "---\n\n### Related paths\n\nConsider taking the following paths after you complete this journey.\n\n- [Explore metrics using Metrics Drilldown](/docs/learning-paths/drilldown-metrics/)"
+  "content": "---\n\n### Related guides\n\nConsider taking the following guides next.\n\n- [Explore metrics using Metrics Drilldown](/docs/learning-paths/drilldown-metrics/)"
 }
 ```
 
@@ -434,8 +429,10 @@ Before proceeding to selector discovery, verify EACH content.json file:
 - [ ] Interactive blocks have empty `"reftarget": ""` (selectors added in Step 5)
 
 ### Supplementary Content:
-- [ ] **`side_journeys` from frontmatter** → included as "More to explore" markdown block (if present)
-- [ ] **`related_journeys` from frontmatter** → included as "Related paths" markdown block (if present)
+- [ ] **`related_journeys` from frontmatter** → included as "Related guides" markdown block (if present), with a lead-in that doesn't name the set (keep "journey" for links to Grafana Learn journeys under `/docs/learning-hub/`)
 - [ ] **`cta.troubleshooting` from frontmatter** → included as "Troubleshooting" markdown block (if present)
+- [ ] **No `side_journeys`** → no "More to explore (optional)" block in `content.json` and no `side_journeys` in `website.yaml`
+- [ ] **No next-milestone teaser** → no "In the next milestone, you'll …" anywhere, including inside other markdown blocks
+- [ ] **Set not named** → no "path", "learning path", "milestone", or "journey" for the set in learner-facing text; use its title or "these guides"
 
 **If any check fails, fix before continuing.**

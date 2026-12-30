@@ -62,10 +62,14 @@ Common logo paths: `/static/img/menu/grafana2.svg` (generic), `/static/img/menu/
 | Introduction | Motivating overview of what the path teaches |
 | `## Here's what to expect` | Outcomes list — what user can do after completing |
 | `## Before you begin` | See [prerequisites](#before-you-begin-prerequisites) |
-| `## Troubleshooting` | Exact boilerplate: "If you get stuck, we've got your back! Where appropriate, troubleshooting information is just a click away." |
-| `## More to explore` | Exact boilerplate: "We understand you might want to explore other capabilities not strictly on this path. We'll provide you opportunities where it makes sense." |
+| `## Troubleshooting` | **Optional.** Include only when at least one guide in the path has a `hint` field, and say where the help is. Don't use the legacy boilerplate ("If you get stuck, we've got your back! …") on a path with no hints — it promises help that doesn't exist. |
 
-Do **not** put milestone-specific troubleshooting or side-path links on the path landing — those belong on step `website.yaml` ([side journeys](#side-journeys) / [troubleshooting](#troubleshooting-on-verification-steps)).
+Do **not** include the legacy `## More to explore` cover block ("We'll provide you opportunities where it makes sense."). Do **not** put milestone-specific troubleshooting on the path landing — that belongs on step `website.yaml` ([troubleshooting](#troubleshooting-on-verification-steps)).
+
+| Check | Notes |
+|---|---|
+| Cover has `## Troubleshooting` but no guide in the path has a `hint` | Post inline — remove the block |
+| Cover has the legacy `## More to explore` block | Post inline — remove the block |
 
 ### Landing screenshot
 
@@ -158,7 +162,7 @@ Final milestone should close the path.
 |---|---|
 | Exists | No `end-journey/` (or `end-<topic>/`) with `cta.type: conclusion` |
 | Summary | No recap of what the user accomplished |
-| Next steps | No related docs/paths in `side_journeys` or body markdown |
+| Wording | Names the set of guides ("Congratulations on completing this journey!", "this path") — use its title |
 | `menuTitle` | Not "Destination reached!" (or peer-consistent variant) |
 
 `end-journey` recap must reference only milestones in path `manifest.json` `milestones` — not framing packages excluded from the array.
@@ -183,37 +187,24 @@ Final milestone should close the path.
 
 ---
 
-## Side journeys
+## Guide endings
 
-Defined in step `website.yaml` → `side_journeys` (rendered by website; may also appear as trailing markdown in `content.json` from conversion — prefer **one source**).
+A guide is often opened on its own — a Grafana Learn journey hands off single guides by ID, out of path order, and recommendations and search open single guides too. Pathfinder currently shows "Next in your path" only when the guide runs inside its path. Guide endings must read correctly both ways.
 
-**Valid destinations:** documentation pages, blog posts, YouTube videos.
-
-**Not side journeys:** links to other learning paths (use path-level `related_journeys` or destination `side_journeys` for "what's next" docs).
-
-| When to include | When to skip |
+| Check | Notes |
 |---|---|
-| Milestone introduces a concept with deeper docs | No relevant doc exists |
-| User might ask "where can I learn more?" | Padding links without value |
+| "In the next milestone, you'll …" teaser, as its own block or inside another markdown block | Post inline — remove it. Pathfinder's completion panel already names the next milestone when there is one. |
+| "More to explore (optional)" block in `content.json`, or `side_journeys` in step `website.yaml` | Post inline — remove both. "At this point in your journey" is untrue for a guide opened on its own. If a doc link is essential, put it in the guide's prose where it's needed. |
+| Learner-facing text names the set of guides: "this journey", "your journey", "this path", "learning path", "milestone" | Post inline — use the set's title, or "these guides" where the title is on screen. "Journey" stays for Grafana Learn journeys and other senses (for example, "critical user journeys"). |
+| Documentation links called "paths" or "journeys" | Post inline — they're topics or docs. |
 
-**Quantity guideline:**
-
-| Milestone type | Side paths |
-|---|---|
-| Value / intro | 0–2 |
-| Action | 0–1 |
-| Verification | 0–1 |
-| Conclusion | 1–3 |
-
-Duplication between `website.yaml` `side_journeys` and trailing `content.json` markdown — see [supplementary content](reference-checks.md#supplementary-content).
+Learner-facing vocabulary: a journey has sections of pages; a guide has steps. A set of guides done in order is shown by its title, never as a "learning path" or its guides as "milestones". Internal names don't change: `type: "path"` manifests, `-lj` directories, `/docs/learning-paths/` URLs, and field names such as `related_journeys`.
 
 ---
 
 ## Related journeys
 
-Path-level `related_journeys` in `website.yaml` = **soft recommendations** on the landing page (helpful background, not required).
-
-Destination `side_journeys` = **next steps** after completing the path (docs or continued learning).
+Path-level `related_journeys` in `website.yaml` = **soft recommendations** on the landing page (helpful background, not required). Where its items are learning paths, title it "Related guides" and use a lead-in that doesn't name the set. Keep "journey" when an item links to a Grafana Learn journey (`/docs/learning-hub/`), but not for the set itself: "These guides are the hands-on part of the following journey:", not "This path is …".
 
 | Acceptable | Problematic |
 |---|---|
@@ -275,7 +266,7 @@ Scan milestone `content.json` interactive copy and path root prerequisites for c
 
 ## Outbound link verification
 
-Verify links that point **outside** the package: `side_journeys`, `related_journeys`, `cta.troubleshooting`, and documentation URLs in markdown blocks.
+Verify links that point **outside** the package: `related_journeys`, `cta.troubleshooting`, and documentation URLs in markdown blocks.
 
 | Check | Notes |
 |---|---|
@@ -284,7 +275,7 @@ Verify links that point **outside** the package: `side_journeys`, `related_journ
 | Page exists but title does not match link text | Editorial |
 | Deprecated / archived doc when current page exists | Editorial |
 
-During Phase 1, spot-check high-risk links on **conversion** PRs and any milestone with `cta.troubleshooting` or `side_journeys`. A suspected bad link is not posted until you confirm 404.
+During Phase 1, spot-check high-risk links on **conversion** PRs and any milestone with `cta.troubleshooting`. A suspected bad link is not posted until you confirm 404.
 
 ---
 
@@ -317,6 +308,8 @@ Quick scan during Phase 1 (route via [finding routing](reference-checks.md#findi
 | Orphan links (404) | `website.yaml` supplementary fields |
 | Scope creep | Milestone tries to teach too much |
 | Abrupt ending | Missing or thin `end-journey` |
+| Endings that only work in path order | Next-milestone teasers, "More to explore" / `side_journeys`, naming the set ("this journey", "this path") — see [Guide endings](#guide-endings) |
+| Help that doesn't exist | Cover `## Troubleshooting` with no `hint` in any guide |
 | Made-up procedures | Steps not verified against product |
 | Path reads like docs | Long reference sections, no doing |
 

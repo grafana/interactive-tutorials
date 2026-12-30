@@ -134,7 +134,19 @@ Pathfinder already highlights the live Grafana UI, so screenshots and embedded v
 }
 ```
 
-Do not gate plain YouTube *links* in “More to explore” (text links only). `website.yaml` `cta.image` is Learning Hub chrome and does not need this wrapper. See [`renderer:website`](https://github.com/grafana/grafana-pathfinder-app/blob/main/docs/developer/interactive-examples/requirements-reference.md#renderer-context-requirements) and [image / video / conditional blocks](https://github.com/grafana/grafana-pathfinder-app/blob/main/docs/developer/interactive-examples/json-guide-format.md).
+Do not gate plain YouTube *links* (text links only). `website.yaml` `cta.image` is Learning Hub chrome and does not need this wrapper. See [`renderer:website`](https://github.com/grafana/grafana-pathfinder-app/blob/main/docs/developer/interactive-examples/requirements-reference.md#renderer-context-requirements) and [image / video / conditional blocks](https://github.com/grafana/grafana-pathfinder-app/blob/main/docs/developer/interactive-examples/json-guide-format.md).
+
+## Write endings that work outside the path
+
+Grafana Learn journeys, recommendations, and search often open a single guide, out of path order. Pathfinder currently shows "Next in your path" only when the guide runs inside its path, so write guide endings that are true either way:
+
+- Don't end a guide with "In the next milestone, you'll …". When there is a next milestone, Pathfinder's completion panel already names it.
+- Don't add a "More to explore (optional)" block or `side_journeys` in `website.yaml`. If a doc link matters, put it in the prose where the learner needs it.
+- Don't name the set of guides. In text a learner sees, don't call a learning path a "path", "learning path", "milestone", or "journey". Use its title ("Congratulations on completing Monitor a Linux server!"), or "these guides" where the title is already on screen ("In these guides, you:"). "Journey" means a Grafana Learn journey: keep it for links to `/docs/learning-hub/` and for other senses such as "critical user journeys".
+  Learner-facing vocabulary: a journey has sections of pages; a guide has steps. A set of guides done in order is shown by its title, never as a "learning path" or its guides as "milestones". Internal names don't change: `type: "path"` manifests, `-lj` directories, `/docs/learning-paths/` URLs, and field names such as `related_journeys`.
+- On the path cover, add a "Troubleshooting" block only when at least one guide has a `hint` field. Don't add the cover's "More to explore" block.
+
+The review and preflight commands check for these.
 
 ## How to test and review
 

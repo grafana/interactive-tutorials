@@ -36,7 +36,7 @@ There are two kinds of `website.yaml`:
 | -------------------------------- | ------ | -------------------------------------------------------------------------------------------------------------------------------- |
 | `show_play`                      | bool   | Set to `false` to hide the play button. Defaults to shown when omitted. Read by `single-journey-main.html` and `path-card.html`. |
 | `show_cloud`                     | bool   | Set to `false` on a path that only works on Grafana Play, so the page doesn't offer **Open in Grafana Cloud**. Defaults to shown when omitted. The website must read this field on the path page, the path card, and the `learning-path` shortcode. |
-| `related_journeys.title`         | string | Heading for the related paths block. Conventionally `Related paths`. Rendered by `related-journeys.html`.                        |
+| `related_journeys.title`         | string | Heading for the related block. Use `Related guides` when the items are learning paths. Rendered by `related-journeys.html`.                        |
 | `related_journeys.heading`       | string | Lead-in sentence above the list.                                                                                                 |
 | `related_journeys.items[].title` | string | Display title of the related path.                                                                                               |
 | `related_journeys.items[].link`  | string | URL or site-relative path to the related path.                                                                                   |
@@ -72,11 +72,13 @@ These fields appear in current `website.yaml` files but are not read by any temp
 | `cta.troubleshooting.title`         | string | Heading for the troubleshooting block shown after a `success` CTA when the user clicks the "not successful" option. Read by `success.html`. |
 | `cta.troubleshooting.items[].title` | string | Display title of a troubleshooting link.                                                                                                    |
 | `cta.troubleshooting.items[].link`  | string | URL of a troubleshooting link.                                                                                                              |
-| `side_journeys.title`               | string | Heading for the side-trip block. Conventionally `More to explore (optional)`. Rendered by `side-journeys.html`.                             |
-| `side_journeys.heading`             | string | Lead-in sentence above the list.                                                                                                            |
-| `side_journeys.items[].title`       | string | Display title of the side trip.                                                                                                             |
-| `side_journeys.items[].link`        | string | URL or site-relative path.                                                                                                                  |
-| `side_journeys.items[].anchor`      | string | Optional fragment appended to the link.                                                                                                     |
+| `related_journeys`                  | object | Final step (`end-journey/`) only: paths to take next, as metadata. The website doesn't render this block on a page rendered from `content.json`, so put visible links in a `content.json` markdown block. Same fields as the [path-level](#path-level-fields) `related_journeys`.                 |
+
+### Rendered but no longer written
+
+| Field           | Notes |
+| --------------- | ----- |
+| `side_journeys` | The step-level "More to explore (optional)" block (`title`, `heading`, `items[].title`, `items[].link`, `items[].anchor`), rendered by `side-journeys.html` when present. Don't add it to new or converted packages: a guide is often opened on its own, where its "At this point in your journey" lead-in is untrue. Existing occurrences are being removed ([#838](https://github.com/grafana/interactive-tutorials/issues/838)). |
 
 ### Not used by the website and to-be-removed
 
@@ -126,8 +128,11 @@ That would require:
 
 - The final step directory is conventionally named `end-journey/` (some paths use `end-<topic>/`).
   Its `cta.type` is `conclusion`.
-- A path's `related_journeys` lives only at the path level.
-  A step's analogous block is `side_journeys`.
+- `related_journeys` lives at the path level and, optionally, on the final step (`end-journey/`), where it suggests paths to take next.
+  On the final step it is metadata only: when the page renders from `content.json`, the website skips it, so the visible "Related guides" links must also be a markdown block in that step's `content.json`.
+  Where its items are learning paths, use the `title` "Related guides" and a `heading` that doesn't call the set a "path", "learning path", or "journey".
+  Keep "journey" when an item links to a Grafana Learn journey (`/docs/learning-hub/`).
+- Don't add `side_journeys` to steps (see [Rendered but no longer written](#rendered-but-no-longer-written)).
 - Path-level `weight` values are spaced (for example, 100, 200, 300) so paths can be reordered without renumbering.
 - `description` should be a single sentence and avoid duplicating `menuTitle`.
 

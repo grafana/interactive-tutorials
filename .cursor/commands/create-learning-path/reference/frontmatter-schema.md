@@ -17,10 +17,13 @@ When converting a legacy learning path, read each source file and map its front 
 | Path overview `_index.md` | Path-level `<slug>-lj/website.yaml` |
 | Milestone `index.md` | Step-level `<slug>-lj/<milestone>/website.yaml` |
 
-Most fields carry over by name (`menuTitle`, `description`, `weight`, `step`, `journey`, `cta`, `related_journeys`, `side_journeys`). Two fields are legacy artifacts of Hugo/Pathfinder rendering and are **not** copied into `website.yaml`:
+Most fields carry over by name (`menuTitle`, `description`, `weight`, `step`, `journey`, `cta`, `related_journeys`). These fields are **not** copied into `website.yaml`:
 
 - `pathfinder_data` — the interactive package is located by directory convention, so this pointer isn't needed.
 - `{{< pathfinder/json >}}` (page body) — the body is no longer rendered from the website; conceptual prose is captured in `content.json` markdown blocks instead.
+- `side_journeys` — the "More to explore (optional)" links. A guide is often opened on its own (from a Learn journey, a recommendation, or search), where "At this point in your journey" is untrue, so packages don't carry these links in `website.yaml` or as `content.json` markdown. The `migrate-guide` skill may still read them to derive manifest `suggests`.
+
+When carrying over `related_journeys` whose items are learning paths, title it "Related guides" and use a lead-in that doesn't name the set (for example, "Consider taking the following guides next."). Keep "journey" when an item links to a Grafana Learn journey (`/docs/learning-hub/`). In guide prose: Don't name the set of guides. In text a learner sees, don't call a learning path a "path", "learning path", "milestone", or "journey". Use its title ("Congratulations on completing Monitor a Linux server!"), or "these guides" where the title is already on screen ("In these guides, you:"). "Journey" means a Grafana Learn journey: keep it for links to `/docs/learning-hub/` and for other senses such as "critical user journeys".
 
 `title` from the source front matter maps to the content package title (`content.json` `title`); `website.yaml` uses `menuTitle` as its title field. Refer to `docs/website-yaml-reference.md` for which fields the website build actually consumes.
 
@@ -63,7 +66,7 @@ The `_index.md` is the landing page. It points to the path-level `content.json` 
 | `pathfinder_data` | string | Yes | Path to content.json directory: `[slug]-lj/[milestone]` |
 | `keywords` | string[] | No | SEO keywords (3-5 terms) |
 | `grafana` | object | No | Grafana-specific metadata (e.g., `{ skip: true }`) |
-| `side_journeys` | object | No | Optional exploration links |
+| `side_journeys` | object | No | Optional exploration links. Read only; not carried over (see [Side Journeys](#side-journeys)) |
 | `related_journeys` | object | No | Related learning paths (typically conclusion only) |
 
 ---
@@ -113,6 +116,8 @@ cta:
 
 ## Side Journeys
 
+Legacy milestones often carry this block. Read it, but don't copy it into `website.yaml` or into `content.json` markdown:
+
 ```yaml
 side_journeys:
   title: More to explore (optional)
@@ -125,6 +130,8 @@ side_journeys:
 ---
 
 ## Related Journeys (Conclusion Milestones)
+
+Legacy source wording. In `website.yaml`, when the items are learning paths, use the title "Related guides" and a lead-in that doesn't name the set ("Consider taking the following guides next."); keep "journey" when an item links to a Grafana Learn journey (`/docs/learning-hub/`):
 
 ```yaml
 related_journeys:
@@ -139,9 +146,11 @@ related_journeys:
 
 ## Complete examples (legacy source markdown)
 
-The examples below show existing website markdown as it appears in the `website` repo. When converting, you read these files — you don't create or edit them. The `pathfinder_data` field and `{{< pathfinder/json >}}` body are legacy artifacts; the front matter fields map into a `website.yaml` (refer to `docs/website-yaml-reference.md`), and the conceptual prose maps into `content.json` markdown blocks.
+The examples below show existing website markdown as it appears in the `website` repo. When converting, you read these files — you don't create or edit them. The `pathfinder_data` field and `{{< pathfinder/json >}}` body are legacy artifacts; the front matter fields map into a `website.yaml` (refer to `docs/website-yaml-reference.md`), and the conceptual prose maps into `content.json` markdown blocks. The `content.json` examples show the converted package as it should be written.
 
 ### Path cover page
+
+Legacy covers end with two template blocks: "## Troubleshooting" ("If you get stuck, we've got your back! …") and "## More to explore" ("We'll provide you opportunities where it makes sense."). Don't carry over "More to explore". Add a short "Troubleshooting" block only when at least one guide in the path has a `hint` field; otherwise it promises help that doesn't exist.
 
 **linux-server-integration-lj/content.json:**
 ```json
@@ -152,23 +161,15 @@ The examples below show existing website markdown as it appears in the `website`
   "blocks": [
     {
       "type": "markdown",
-      "content": "Welcome to the Grafana learning path that provides best practices for monitoring your Linux server.\n\nThis path involves implementing an integration that provides helpful alerts and pre-built dashboards to monitor metrics and logs for Linux servers."
+      "content": "These guides show best practices for monitoring your Linux server.\n\nYou implement an integration that provides helpful alerts and pre-built dashboards to monitor metrics and logs for Linux servers."
     },
     {
       "type": "markdown",
-      "content": "## Here's what to expect\n\nWhen you complete this path, you'll be able to:\n\n- Describe the benefits of using Grafana Cloud as your observability solution\n- Set up a Linux server integration and view telemetry data from your Linux server\n- Use pre-built dashboards and alerts to identify and troubleshoot problems in your environment"
+      "content": "## Here's what to expect\n\nWhen you complete these guides, you'll be able to:\n\n- Describe the benefits of using Grafana Cloud as your observability solution\n- Set up a Linux server integration and view telemetry data from your Linux server\n- Use pre-built dashboards and alerts to identify and troubleshoot problems in your environment"
     },
     {
       "type": "markdown",
       "content": "## Before you begin\n\nBefore you monitor a Linux server, ensure you have:\n\n- A Grafana Cloud account. To create an account, refer to [Grafana Cloud](https://grafana.com/signup/cloud/connect-account).\n- A Linux server running a supported distribution.\n- Configured your firewall to allow outbound HTTPS (port 443) to `*.grafana.net`."
-    },
-    {
-      "type": "markdown",
-      "content": "## Troubleshooting\n\nIf you get stuck, we've got your back! Where appropriate, troubleshooting information is just a click away."
-    },
-    {
-      "type": "markdown",
-      "content": "## More to explore\n\nWe understand you might want to explore other capabilities not strictly on this path. We'll provide you opportunities where it makes sense."
     }
   ]
 }
@@ -275,7 +276,7 @@ pathfinder_data: linux-server-integration-lj/install-alloy
   "blocks": [
     {
       "type": "markdown",
-      "content": "Congratulations on completing this journey!..."
+      "content": "Congratulations on completing Monitor a Linux server!..."
     }
   ]
 }
